@@ -7,7 +7,7 @@ Saídas (na pasta deste script):
   TAC_Chefe_Imediato_legendas.srt  - legendas com marcação de tempo
   Roteiro_de_Locucao_TAC.docx      - roteiro de locução, cena a cena
 
-Requisitos: ffmpeg, RHVoice (voz Leticia-F123), Pillow, python-docx, fonte Inter.
+Requisitos: ffmpeg, Piper (voz pt_BR-faber-medium; RHVoice como reserva), Pillow, python-docx, fonte Inter.
 """
 import os, re, subprocess, sys, wave
 from PIL import Image, ImageDraw, ImageFont
@@ -27,7 +27,7 @@ INK = (28, 38, 58)
 GREY = (98, 110, 132)
 WHITE = (255, 255, 255)
 EMAIL = "diaco.df.coger@rfb.gov.br"
-EMAIL_SAY = "diaco, ponto, dê éfe, ponto, cogér, arroba, érre éfe bê, ponto, góv, ponto, bê érre"
+EMAIL_SAY = "diaco, ponto, dê éfe, ponto, coger, arroba, érre éfe bê, ponto, góv, ponto, bê érre"
 
 FD = "/usr/share/fonts/opentype/inter/"
 def F(size, w="Regular"):
@@ -432,16 +432,27 @@ def with_caption(base, text):
 # --------------------------------------------------------------------------
 def say_text(t):
     t = t.replace(EMAIL, EMAIL_SAY)
-    t = t.replace("Coger", "Cogér").replace("TAC", "Táqui")
+    t = t.replace("TAC", "Táqui")
     return t
 
+PIPER_MODEL = os.environ.get("PIPER_MODEL", os.path.join(HERE, "_voice", "pt_BR-faber-medium.onnx"))
+
 def tts(text, path):
+    """Locução neural (Piper, voz pt_BR-faber-medium); sem o modelo, usa RHVoice."""
     raw = path + ".raw.wav"
-    subprocess.run(["RHVoice-test", "-p", "Leticia-F123", "-r", "95", "-o", raw],
-                   input=say_text(text).encode(), check=True)
+    if os.path.exists(PIPER_MODEL):
+        subprocess.run(["piper", "-m", PIPER_MODEL, "-f", raw, "--length-scale", "1.06",
+                        "--sentence-silence", "0.32"],
+                       input=say_text(text).encode(), check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        subprocess.run(["RHVoice-test", "-p", "Leticia-F123", "-r", "95", "-o", raw],
+                       input=say_text(text).encode(), check=True)
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-ar", "44100", "-ac", "1",
                     "-af", "silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
-                           "silenceremove=start_periods=1:start_threshold=-50dB,areverse",
+                           "silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
+                           "highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120,"
+                           "volume=4dB,alimiter=limit=0.9",
                     path], check=True)
     os.remove(raw)
     with wave.open(path) as w:
