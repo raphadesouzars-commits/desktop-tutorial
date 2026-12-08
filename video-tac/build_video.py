@@ -432,7 +432,7 @@ def with_caption(base, text):
 # --------------------------------------------------------------------------
 def say_text(t):
     t = t.replace(EMAIL, EMAIL_SAY)
-    t = t.replace("TAC", "Táqui")
+    t = t.replace("TAC", "Táqui").replace("Coger", "Cogér").replace("coger", "cogér")
     return t
 
 PIPER_MODEL = os.environ.get("PIPER_MODEL", os.path.join(HERE, "_voice", "pt_BR-faber-medium.onnx"))
