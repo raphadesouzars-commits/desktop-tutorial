@@ -458,6 +458,12 @@ def tts(text, path):
     with wave.open(path) as w:
         return w.getnframes() / w.getframerate()
 
+# Narração gravada (variável NARRATION): grupos de cenas (índices) e trechos de fala
+# correspondentes na gravação, em segundos, delimitados pelas pausas longas.
+NARR_GROUPS = [(0, 0), (1, 1), (2, 2), (3, 3), (4, 5), (6, 7), (8, 8), (9, 10), (11, 12)]
+NARR_SECTIONS = [(0.9, 18.2), (20.2, 60.2), (61.2, 83.6), (85.2, 129.2), (131.2, 200.2),
+                 (203.2, 248.9), (252.2, 281.8), (284.2, 332.7), (334.2, 372.9)]
+
 LEAD, GAP_BEAT, TAIL = 0.7, 0.45, 0.9   # segundos
 XF = 10                                 # quadros de transição
 
@@ -474,11 +480,14 @@ def main():
         nonlocal t
         n = round((t + sec) * FPS) - round(t * FPS)
         if cap: srt.append((t, t + sec, cap))
+        events.append((t, sec, si, nv, hl, cap))
         timeline.append((n, si, nv, hl, cap)); t += sec
+    events, speech = [], []
     for si, sc in enumerate(SCENES):
         t0 = t
         first = sc["beats"][0]
         silence(LEAD); push(LEAD, si, first[1], first[2], None)
+        sp0 = t
         for bi, (text, nv, hl) in enumerate(sc["beats"]):
             wav = os.path.join(WORK, f"s{si:02d}b{bi:02d}.wav")
             dur = tts(text, wav)
@@ -490,9 +499,31 @@ def main():
             for ci, (c, wt) in enumerate(zip(chunks, wts)):
                 sec = dur * wt / sum(wts)
                 push(sec, si, nv, hl, c)
+            sp1 = t
             push(pad, si, nv, hl, None)
+        speech.append((sp0, sp1))
         script.append((si, sc, t0, t))
     total = t
+    narr = os.environ.get("NARRATION")
+    if narr:
+        # Ressincroniza a linha do tempo com uma narração gravada: as pausas longas da
+        # gravação (NARR_SECTIONS) marcam o início e o fim da fala de cada grupo de cenas.
+        ntotal = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
+                       "format=duration", "-of", "csv=p=0", narr]).decode())
+        pts = [(0.0, 0.0)]
+        for (a, b), (na, nb) in zip(NARR_GROUPS, NARR_SECTIONS):
+            pts += [(speech[a][0], na), (speech[b][1], nb)]
+        pts.append((total, ntotal))
+        def warp(x):
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                if x <= x1: return y0 + (x - x0) * (y1 - y0) / (x1 - x0)
+            return ntotal
+        timeline.clear(); srt.clear()
+        for (ts_, sec, si, nv, hl, cap) in events:
+            a, b = warp(ts_), warp(ts_ + sec)
+            timeline.append((round(b * FPS) - round(a * FPS), si, nv, hl, cap))
+            if cap: srt.append((a, b, cap))
+        total = ntotal
     wav_all = os.path.join(WORK, "locucao.wav")
     with wave.open(wav_all, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(bytes(pcm))
@@ -501,6 +532,12 @@ def main():
     # 2) vídeo
     silent = os.path.join(HERE, "TAC_Chefe_Imediato_sem_voz.mp4")
     voiced = os.path.join(HERE, "TAC_Chefe_Imediato_com_voz.mp4")
+    srt_path = os.path.join(HERE, "TAC_Chefe_Imediato_legendas.srt")
+    if narr:
+        silent = os.path.join(WORK, "narracao_sem_audio.mp4")
+        voiced = os.path.join(HERE, "TAC_Chefe_Imediato_narracao.mp4")
+        srt_path = os.path.join(HERE, "TAC_Chefe_Imediato_narracao_legendas.srt")
+        wav_all = narr
     ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                            "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-an",
                            "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
@@ -521,18 +558,20 @@ def main():
         prev, prev_key = img, key
     ff.stdin.close(); ff.wait()
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", silent, "-i", wav_all, "-c:v", "copy",
-                    "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", voiced], check=True)
+                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"]
+                   + (["-af", "volume=3.5dB,alimiter=limit=0.9"] if narr else ["-shortest"])
+                   + [voiced], check=True)
 
     # 3) legendas .srt
     def ts(x):
         ms = round(x * 1000)
         return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
-    with open(os.path.join(HERE, "TAC_Chefe_Imediato_legendas.srt"), "w", encoding="utf-8") as f:
+    with open(srt_path, "w", encoding="utf-8") as f:
         for i, (a, b, c) in enumerate(srt, 1):
             f.write(f"{i}\n{ts(a)} --> {ts(b)}\n{c}\n\n")
 
     # 4) roteiro de locução
-    roteiro(script, total)
+    if not narr: roteiro(script, total)
 
 def roteiro(script, total):
     from docx import Document
