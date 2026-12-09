@@ -460,9 +460,10 @@ def tts(text, path):
 
 # Narração gravada (variável NARRATION): grupos de cenas (índices) e trechos de fala
 # correspondentes na gravação, em segundos, delimitados pelas pausas longas.
-NARR_GROUPS = [(0, 0), (1, 1), (2, 2), (3, 3), (4, 5), (6, 7), (8, 8), (9, 10), (11, 12)]
-NARR_SECTIONS = [(0.9, 18.2), (20.2, 60.2), (61.2, 83.6), (85.2, 129.2), (131.2, 200.2),
-                 (203.2, 248.9), (252.2, 281.8), (284.2, 332.7), (334.2, 372.9)]
+NARR_GROUPS = [(i, i) for i in range(13)]
+NARR_SECTIONS = [(0.9, 18.1), (20.2, 59.3), (61.2, 83.6), (85.2, 126.3), (131.2, 155.38),
+                 (156.23, 200.23), (203.17, 228.54), (228.96, 248.86), (252.19, 279.82),
+                 (284.22, 309.78), (310.18, 332.10), (334.20, 349.1), (349.4, 374.95)]
 
 LEAD, GAP_BEAT, TAIL = 0.7, 0.45, 0.9   # segundos
 XF = 10                                 # quadros de transição
