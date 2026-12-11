@@ -1338,7 +1338,7 @@ const CATALOGO_OB = [
     faixas:['leve','leve_media'], prazo:6,
     rotulo:'Curso de Ética',
     descricaoCatalogo:'Conclusão de curso de ética e conduta no serviço público.',
-    clausulaBase:'concluir, com aproveitamento, {{detalhamento}}, no prazo de {{prazoIndividual}} meses, comprovado mediante {{formaComprovacao}}',
+    clausulaBase:'concluir, com aproveitamento, curso de ética e conduta no serviço público — {{detalhamento}}, no prazo de {{prazoIndividual}} meses, comprovado mediante certidão de conclusão ou {{formaComprovacao}}',
     exigeComprovacao:true,
   },
   {
@@ -2839,6 +2839,12 @@ const Tela8 = ({state, setState, onBack, onNext}) => {
 
 // Tela 9 — Resultado
 const Tela9 = ({state, setState, onBack, onNext}) => {
+  const handleNext=()=>{
+    if(!state.tacDescricaoFatos||!state.tacDescricaoFatos.trim()){
+      if(!window.confirm('O campo "Descrição dos Fatos" (Item II do TAC) está em branco.\n\nUma proposta sem a descrição dos fatos fica incompleta. Deseja prosseguir assim mesmo?')) return;
+    }
+    onNext();
+  };
   const pt=state.pontuacao;
   const danoMatTotal=Math.min(pt.danoMat.total||0,30);
   const danoImmTotal=Math.min(pt.danoImmat.total||0,30);
@@ -2958,7 +2964,21 @@ const Tela9 = ({state, setState, onBack, onNext}) => {
           </div>
         </Card>
       </div>
-      <NavBtns onBack={onBack} onNext={onNext} nextEnabled={reincidencia!==undefined} nextLabel={tacViavel?'Revisar Obrigações TAC':'Gerar Relatório'}/>
+      {!tacViavel&&(
+        <div style={{marginBottom:16,padding:'16px 20px',background:'#fff3cd',border:'2px solid #d4a017',borderRadius:'var(--rfb-r-lg)'}}>
+          <div style={{display:'flex',gap:12,alignItems:'flex-start'}}>
+            <Icon name="alert" size={24} style={{color:'#9c7510',flexShrink:0,marginTop:2}}/>
+            <div>
+              <div style={{fontFamily:'var(--rfb-font-display)',fontWeight:700,fontSize:15,color:'#7a5c0c',marginBottom:6}}>TAC Inviável — Próximos Passos</div>
+              <p style={{fontSize:13,color:'#6b5210',margin:0,lineHeight:1.6}}>
+                A penalidade calculada inviabiliza o TAC. Encaminhe os autos para <strong>julgamento pela autoridade julgadora competente</strong>, instruindo o processo com o relatório de dosimetria gerado por esta calculadora como peça de fundamentação.
+                {c1&&!c1.viavel&&c1.causa&&(<span> Motivo: {c1.causa}.</span>)}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+      <NavBtns onBack={onBack} onNext={handleNext} nextEnabled={reincidencia!==undefined} nextLabel={tacViavel?'Revisar Obrigações TAC':'Gerar Relatório'}/>
     </div>
   );
 };
