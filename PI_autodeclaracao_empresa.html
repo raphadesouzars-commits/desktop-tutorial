@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>PAR/Coger — Autodeclaração do Programa de Integridade (art. 23, V, do Decreto nº 11.129/2022)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+    :root {
+        --azul-escuro: #00205B;
+        --azul-medio: #1D3A78;
+        --verde: #64A70B;
+        --ambar: #B45A00;
+        --cinza-bg: #f4f6f8;
+        --cinza-borda: #d7dde3;
+    }
+    * { box-sizing: border-box; }
+    body {
+        font-family: Calibri, Arial, sans-serif;
+        margin: 0;
+        background: var(--cinza-bg);
+        color: #1a1a1a;
+    }
+    header {
+        background: var(--azul-escuro);
+        color: #fff;
+        padding: 28px 32px 24px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 20pt; font-weight: 700; }
+    header p { margin: 0; font-size: 10.5pt; color: #cfd9ec; max-width: 900px; line-height: 1.5; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px 80px; }
+    .card {
+        background: #fff;
+        border: 1px solid var(--cinza-borda);
+        border-radius: 8px;
+        padding: 20px 24px;
+        margin-bottom: 18px;
+    }
+    .card h2 {
+        font-size: 13pt;
+        color: var(--azul-escuro);
+        margin: 0 0 14px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--cinza-borda);
+    }
+    .id-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 640px) { .id-grid { grid-template-columns: 1fr; } }
+    .field label { display: block; font-size: 9.5pt; font-weight: 700; color: var(--azul-medio); margin-bottom: 5px; }
+    .field input[type=text] {
+        width: 100%; padding: 9px 11px; font-size: 10.5pt;
+        border: 1px solid var(--cinza-borda); border-radius: 5px;
+        font-family: Calibri, Arial, sans-serif;
+    }
+    .field input:invalid { border-color: var(--ambar); }
+    .field .hintf { font-size: 8.5pt; color: #888; margin-top: 3px; }
+    .prelim-q {
+        padding: 12px 0;
+        border-bottom: 1px solid #eef1f4;
+        display: flex; flex-direction: column; gap: 10px;
+    }
+    .prelim-q:last-child { border-bottom: none; }
+    .item-q {
+        padding: 12px 0;
+        border-bottom: 1px solid #eef1f4;
+        display: flex; flex-direction: column; gap: 10px;
+    }
+    .item-q:last-child { border-bottom: none; }
+    .item-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .qtext { flex: 1; font-size: 10pt; line-height: 1.45; }
+    .qtext .hint { display: block; font-size: 8.5pt; color: #888; font-style: italic; margin-top: 3px; }
+    .qctrl { display: flex; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+    .qctrl label {
+        padding: 6px 14px; font-size: 9.5pt; font-weight: 700; border-radius: 5px;
+        border: 1px solid var(--cinza-borda); cursor: pointer; user-select: none; color: #555;
+    }
+    .qctrl input { position: absolute; opacity: 0; pointer-events: none; }
+    .qctrl input:checked + label.lbl-sim { background: var(--verde); color: #fff; border-color: var(--verde); }
+    .qctrl input:checked + label.lbl-nao { background: #6b7280; color: #fff; border-color: #6b7280; }
+    .qctrl input:checked + label.lbl-parc { background: var(--ambar); color: #fff; border-color: var(--ambar); }
+    .qid { font-weight: 700; color: var(--azul-escuro); margin-right: 6px; }
+    .ib, .ib-demo {
+        display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--azul-medio);
+        background: #fff; color: var(--azul-medio); font: italic 700 8.5pt Georgia, serif; line-height: 16px;
+        text-align: center; padding: 0; margin-left: 6px; vertical-align: middle;
+    }
+    .ib { cursor: pointer; }
+    .ib.on, .ib:hover { background: var(--azul-medio); color: #fff; }
+    .ajuda { display: none; background: #eef3fa; border-left: 3px solid var(--azul-medio); border-radius: 0 5px 5px 0; padding: 8px 12px; font-size: 9.5pt; line-height: 1.5; color: #1a1a1a; }
+    .ajuda.show { display: block; }
+    .ajuda b { display: block; font-size: 8.5pt; color: var(--azul-medio); margin-bottom: 3px; }
+    .orient { background: #eef3fa; border: 1px solid #c9d6ea; border-radius: 6px; padding: 12px 16px; font-size: 9.5pt; color: #1d3a78; line-height: 1.55; margin-bottom: 18px; }
+    .aviso-mpe { display: none; background: #fff8e6; border: 1px solid #f0d488; border-radius: 6px; padding: 10px 14px; font-size: 9.5pt; color: #8a6d1f; line-height: 1.5; margin-top: 12px; }
+    .aviso-mpe.show { display: block; }
+    .evid-row { display: none; gap: 12px; background: #f7faf5; border: 1px solid #dcebd0; border-radius: 6px; padding: 10px 12px; }
+    .evid-row.show { display: flex; }
+    .evid-field { flex: 1; min-width: 0; }
+    .evid-field label { display: block; font-size: 8.5pt; font-weight: 700; color: var(--verde); margin-bottom: 4px; }
+    .evid-field input[type=text] {
+        width: 100%; padding: 7px 9px; font-size: 9.5pt;
+        border: 1px solid var(--cinza-borda); border-radius: 5px;
+        font-family: Calibri, Arial, sans-serif;
+    }
+    .evid-field .hintf { font-size: 8pt; color: #888; margin-top: 3px; }
+    .topic-title {
+        font-size: 10.5pt; font-weight: 700; color: var(--azul-escuro);
+        margin: 22px 0 4px; padding-top: 14px; border-top: 2px solid var(--azul-escuro);
+    }
+    .topic-title:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+    .item-q.inactive { display: none; }
+    .badge-count {
+        display: inline-block; background: var(--azul-medio); color: #fff; font-size: 8.5pt;
+        font-weight: 700; padding: 2px 9px; border-radius: 10px; margin-left: 8px;
+    }
+    .footbar {
+        position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--cinza-borda);
+        padding: 14px 24px; display: flex; justify-content: space-between; align-items: center;
+        box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+    }
+    .footbar .status { font-size: 9.5pt; color: #555; }
+    .footbar .status b { color: var(--ambar); }
+    button.export-btn {
+        background: var(--verde); color: #fff; border: none; padding: 12px 26px;
+        font-size: 11pt; font-weight: 700; border-radius: 6px; cursor: pointer;
+    }
+    button.export-btn:hover { filter: brightness(1.07); }
+    .disclaimer {
+        background: #fff8e6; border: 1px solid #f0d488; border-radius: 6px;
+        padding: 12px 16px; font-size: 9.5pt; color: #8a6d1f; line-height: 1.5; margin-bottom: 18px;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Autodeclaração — Programa de Integridade (art. 7º, VIII, da Lei nº 12.846/2013 e art. 23, V, do Decreto nº 11.129/2022)</h1>
+    <p>Formulário para preenchimento pela pessoa jurídica no âmbito do Processo Administrativo de Responsabilização (PAR). As respostas aqui prestadas são uma <b>pré-declaração</b> a ser conferida e avaliada pela Comissão do PAR — não substituem a análise documental da comissão nem constituem a avaliação final do programa de integridade.</p>
+</header>
+
+<div class="wrap">
+
+    <div class="disclaimer">
+        ⚠️ Este formulário coleta uma <b>autodeclaração</b> da pessoa jurídica sobre seu programa de integridade. Todas as respostas exportadas serão revisadas e confrontadas com a documentação comprobatória apresentada pela Comissão do PAR, que decidirá a avaliação final. Preencha com base na realidade e nos documentos que a PJ pretende apresentar como evidência.
+    </div>
+
+    <div class="orient">
+        <b>Como responder.</b> As perguntas reproduzem a Planilha de Avaliação da Controladoria-Geral da União (Anexo IV do Manual Prático de Avaliação de Programa de Integridade em PAR), a mesma utilizada pela Comissão. Responda <b>SIM</b> quando o requisito estiver integralmente atendido e comprovado, <b>PARCIALMENTE</b> quando atendido apenas em parte, e <b>NÃO</b> quando não atendido. Para cada resposta SIM ou PARCIALMENTE, indique o <b>documento</b> que a comprova e <b>onde encontrá-lo</b>. O botão <span class="ib-demo">i</span> mostra as formas de comprovação aceitas segundo o Manual da CGU. As perguntas preliminares definem quais quesitos se aplicam à PJ — responda-as primeiro.
+    </div>
+
+    <div class="card">
+        <h2>Identificação do processo</h2>
+        <div class="id-grid">
+            <div class="field">
+                <label for="in-processo">Nº do processo (PAR)</label>
+                <input type="text" id="in-processo" placeholder="10000.000000/2026-00" maxlength="20">
+                <div class="hintf">Formato: 10000.000000/2026-00</div>
+            </div>
+            <div class="field">
+                <label for="in-cnpj">CNPJ</label>
+                <input type="text" id="in-cnpj" placeholder="00.000.000/0000-00" maxlength="18">
+                <div class="hintf">Formato: 00.000.000/0000-00</div>
+            </div>
+            <div class="field">
+                <label for="in-razao">Razão social (opcional)</label>
+                <input type="text" id="in-razao" placeholder="Nome empresarial da PJ">
+            </div>
+            <div class="field">
+                <label for="in-resp">Responsável pelo preenchimento (opcional)</label>
+                <input type="text" id="in-resp" placeholder="Nome de quem está respondendo pela PJ">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>1. Perguntas preliminares</h2>
+        <div id="prelim-list"></div>
+        <div class="aviso-mpe" id="aviso-mpe">A PJ declarou ser microempresa ou empresa de pequeno porte. Nesse caso, a Planilha de Avaliação remete a instrumento específico (Portaria Conjunta CGU/SMPE nº 2.279/2015); a Comissão avaliará a pertinência. Prossiga com o preenchimento deste formulário, salvo orientação diversa da Comissão.</div>
+    </div>
+
+    <div class="card">
+        <h2>2. Quesitos do programa de integridade <span class="badge-count" id="active-count">0 aplicáveis</span></h2>
+        <div id="items-list"></div>
+    </div>
+
+</div>
+
+<div class="footbar">
+    <div class="status" id="status-text">0 de 0 quesitos aplicáveis respondidos.</div>
+    <button class="export-btn" onclick="exportarJSON()">⬇ Exportar respostas (JSON)</button>
+</div>
+
+<script>
+// Questões preliminares e quesitos: mesmos textos, identificadores ("c") e condições de aplicabilidade da
+// ferramenta "Avaliação de Programa de Integridade em PAR" da CGU (Planilha de Avaliação — Anexo IV do Manual Prático).
+// "id" é a chave usada no arquivo exportado (linha da planilha); a preliminar 17 corresponde à questão 1.7.b.
+const PI_PRELIM = [{"id": 10, "k": "p1", "q": "1.1. A PJ pode ser qualificada como microempresa ou empresa de pequeno porte, nos termos da Lei Complementar nº 123/2006?", "hint": "Se sim, deve-se utilizar planilha específica para MPE/EPP (Portaria Conjunta CGU/SMPE nº 2.279/2015)."}, {"id": 11, "k": "p2", "q": "1.2. A PJ realiza ou realizou fusões e aquisições?", "hint": "Se não, as questões do item 12 (MPI) são desconsideradas e a pontuação é redistribuída ao item 11."}, {"id": 12, "k": "p3", "q": "1.3. A PJ participa ou participou de coligações, joint ventures, consórcios ou outros tipos de associações?", "hint": "Se não, a questão 11.1.c é desconsiderada e sua pontuação é redistribuída."}, {"id": 13, "k": "p4", "q": "1.4. A PJ utiliza agentes intermediários em suas relações com a Administração Pública? Consideram-se agentes intermediários terceiros que atuam em nome da PJ.", "hint": "Se não, a questão 5.4.1 (COI) é desconsiderada."}, {"id": 14, "k": "p5", "q": "1.5. A PJ participa de licitações públicas e/ou celebra contratos e convênios com a Administração Pública; ou o objeto do presente processo está relacionado à apuração do ato lesivo tipificado no inciso IV do art. 5º da Lei nº 12.846/2013?", "hint": "Se não, as questões do item 9 (MPI) são desconsideradas e a pontuação é redistribuída ao item 8."}, {"id": 15, "k": "p6", "q": "1.6. Houve envolvimento de membros da alta direção nos atos lesivos investigados no presente PAR?", "hint": "Se não, as questões 2.5 e 2.6.1.b (COI) são desconsideradas."}, {"id": 16, "k": "p7", "q": "1.7.a. O programa de integridade foi instituído ANTES da ocorrência do ato lesivo investigado no PAR?", "hint": "Se sim, aplica-se o item 14 (APJ). Se não, aplica-se o item 15."}, {"id": 17, "k": "p8", "q": "1.7.b. O Programa de Integridade é global, ou seja: o mesmo programa é aplicado pela PJ nos diversos países em que atua?", "hint": "Se não, os redutores 8.6, 8.7, 9.7 e 9.8 são desconsiderados."}];
+const PI_ITEMS = [{"id": "q20", "c": "1.1", "b": "COI", "s": "1. Estrutura organizacional da PJ e sua relação com o programa de integridade", "q": "A PJ possui uma estrutura organizacional formalizada, isto é: prevista em estatuto, contrato social, regimento interno ou outro normativo?", "i": "Estatuto ou contrato social, regimento interno ou documento equivalente em que haja indicação das principais instâncias da organização. A apresentação apenas de organograma, sem que as estruturas estejam formalizadas em documento oficial, comprova a definição mas não a formalização — nesse caso, responder \"Parcialmente\"."}, {"id": "q21", "c": "1.2", "b": "COI", "s": "1. Estrutura organizacional da PJ e sua relação com o programa de integridade", "q": "A estrutura organizacional está divulgada para o público interno?", "i": "Cópias de tela da intranet que comprovem a divulgação interna, ou indicação da página eletrônica em que a divulgação é feita."}, {"id": "q22", "c": "1.3", "b": "COI", "s": "1. Estrutura organizacional da PJ e sua relação com o programa de integridade", "q": "A PJ disponibiliza informações sobre sua estrutura organizacional em sua página eletrônica (site)?", "i": "Indicação da página eletrônica; relatórios integrados, de sustentabilidade ou outro documento de transparência ao público externo. A divulgação tem de ser ostensiva — a alegação de consulta em juntas comerciais e registros públicos não deve ser aceita."}, {"id": "q23", "c": "1.4", "b": "COI", "s": "1. Estrutura organizacional da PJ e sua relação com o programa de integridade", "q": "A PJ possui em sua estrutura organizacional órgão(s) colegiado(s) para tratar de temas de ética e integridade que contam com a participação de membros da alta direção, como comitês e conselhos de ética?", "i": "Estatutos, regimentos, políticas internas e atas que indiquem a participação da alta direção em comitês e conselhos de integridade e ética. Não se avalia aqui a instância responsável pelo programa, e sim se existem colegiados ligados à alta direção que tratem do tema e se de fato funcionam."}, {"id": "q24", "c": "1.4.1", "b": "COI", "s": "1. Estrutura organizacional da PJ e sua relação com o programa de integridade", "q": "A forma como ocorre a participação dos membros da alta direção nesse(s) órgão(s) está formalizada?", "i": "Estatutos, regimentos ou políticas internas que formalizem a participação da alta direção no colegiado."}, {"id": "q25", "c": "1.4.2", "b": "COI", "s": "1. Estrutura organizacional da PJ e sua relação com o programa de integridade", "q": "Foram apresentados documentos que comprovam a realização de mais de uma reunião nos últimos doze meses, contados a partir da data de apresentação dos relatórios de perfil e conformidade no PAR?", "i": "Atas de reunião do colegiado referentes aos últimos doze meses."}, {"id": "q28", "c": "2.1", "b": "COI", "s": "2. Comprometimento e apoio da alta direção da PJ ao programa de integridade", "q": "A PJ possui critérios formalizados para escolha dos membros da alta direção que incluem elementos de integridade, como o não envolvimento em atos de corrupção?", "i": "Documento interno com previsão expressa. Estabelecer critérios de integridade para os ocupantes dos principais cargos demonstra o comprometimento da PJ e da alta direção com o tema."}, {"id": "q29", "c": "2.2", "b": "COI", "s": "2. Comprometimento e apoio da alta direção da PJ ao programa de integridade", "q": "A aprovação das principais políticas relacionadas ao programa de integridade é feita pelas mais elevadas instâncias decisórias da PJ?", "i": "Documento formal demonstrando a aprovação pelo conselho de administração ou pela mais alta instância: atas de reunião ou indicação, na própria norma, da área/pessoa responsável pela aprovação."}, {"id": "q30", "c": "2.3", "b": "COI", "s": "2. Comprometimento e apoio da alta direção da PJ ao programa de integridade", "q": "A alta direção da PJ participa da supervisão das atividades relacionadas à aplicação do programa de integridade?", "i": "Atas que demonstrem a abordagem do tema em reuniões com a alta direção; documentos de recebimento e análise de indicadores e estatísticas; assinaturas da alta direção em relatórios de atividades; comunicações internas entre a alta direção e os responsáveis pelo programa."}, {"id": "q31", "c": "2.4", "b": "COI", "s": "2. Comprometimento e apoio da alta direção da PJ ao programa de integridade", "q": "Os membros da alta direção da PJ participaram de treinamentos sobre o programa de integridade nos últimos 12 meses, contados a partir da data de apresentação dos relatórios de perfil e conformidade no PAR?", "i": "Listas de presença, materiais de estudo, testes aplicados, links de plataformas de treinamento on-line, planilhas ou outros instrumentos de controle de frequência."}, {"id": "q32", "c": "2.5", "b": "COI", "s": "2. Comprometimento e apoio da alta direção da PJ ao programa de integridade", "q": "Os membros da alta direção envolvidos nos atos lesivos ora investigados permanecem em seus cargos ou em outros cargos da alta direção da PJ?", "cond": ["p6"], "neg": 1}, {"id": "q33", "c": "2.6", "b": "COI", "s": "2. Comprometimento e apoio da alta direção da PJ ao programa de integridade", "q": "Foram apresentadas manifestações de apoio ao programa de integridade feitas pela PJ?", "i": "Mensagens de apoio em e-mails a empregados e terceiros, entrevistas, informativos internos, campanhas institucionais, mensagem da alta direção no Código de Ética e em políticas, mensagem no site sobre o compromisso com a ética."}, {"id": "q34", "c": "2.6.1a", "b": "COI", "s": "2. Comprometimento e apoio da alta direção da PJ ao programa de integridade", "q": "As manifestações de apoio ao programa apresentadas são pessoalizadas, isto é, são manifestações assinadas diretamente pelos membros da alta direção que atuam na PJ ora avaliada?", "i": "As manifestações devem ser feitas por membros da alta direção que atuem diretamente na PJ avaliada, conhecidos pelos empregados e com os quais possam se identificar."}, {"id": "q35", "c": "2.6.1b", "b": "COI", "s": "2. Comprometimento e apoio da alta direção da PJ ao programa de integridade", "q": "As manifestações foram feitas por membros da alta direção envolvidos nos atos lesivos investigados no PAR?", "cond": ["p6"], "neg": 1}, {"id": "q36", "c": "2.6.1c", "b": "COI", "s": "2. Comprometimento e apoio da alta direção da PJ ao programa de integridade", "q": "As manifestações foram feitas de forma periódica (não isolada) nos últimos 12 meses, contados a partir da data de apresentação dos relatórios de perfil e conformidade no PAR?"}, {"id": "q37", "c": "2.6.1d", "b": "COI", "s": "2. Comprometimento e apoio da alta direção da PJ ao programa de integridade", "q": "As manifestações possuem conteúdo que expressa uma mensagem de incentivo para os empregados adotarem uma conduta ética, seguindo os ditames do programa de integridade?"}, {"id": "q38", "c": "2.6.1e", "b": "COI", "s": "2. Comprometimento e apoio da alta direção da PJ ao programa de integridade", "q": "As manifestações são dirigidas ao público interno da PJ?"}, {"id": "q39", "c": "2.6.1f", "b": "COI", "s": "2. Comprometimento e apoio da alta direção da PJ ao programa de integridade", "q": "As manifestações são dirigidas ao público externo da PJ?"}, {"id": "q40", "c": "2.7", "b": "COI", "s": "2. Comprometimento e apoio da alta direção da PJ ao programa de integridade", "q": "A PJ deixou de apresentar evidências sobre o comprometimento e o apoio dos membros da alta direção ao programa de integridade. Para indicar SIM, o avaliador deve ter respondido NÃO a todas as demais perguntas do item 2.", "neg": 1}, {"id": "q43", "c": "3.1", "b": "COI", "s": "3. Instância interna responsável pelo programa de integridade", "q": "A PJ possui uma instância interna responsável pelo programa de integridade?", "i": "Documento interno indicando a existência da instância e suas atribuições; organogramas; atas de reunião de diretoria ou conselho criando a instância e/ou designando o responsável. É comum que a instância seja parte do jurídico, da auditoria ou do RH — isso não é desejável, pois o acúmulo de funções pode gerar conflitos. Verificar se a estrutura é adequada à realidade daquela PJ."}, {"id": "q44", "c": "3.1.1a", "b": "COI", "s": "3. Instância interna responsável pelo programa de integridade", "q": "A instância interna responsável pelo programa de integridade está formalmente constituída?"}, {"id": "q45", "c": "3.1.1b", "b": "COI", "s": "3. Instância interna responsável pelo programa de integridade", "q": "Tem suas atribuições expressamente previstas em documento formal, aprovado pela alta direção da PJ?"}, {"id": "q46", "c": "3.1.1c", "b": "COI", "s": "3. Instância interna responsável pelo programa de integridade", "q": "Constitui um departamento específico da PJ, com as atribuições relacionadas exclusivamente ao programa de integridade?"}, {"id": "q47", "c": "3.1.1d", "b": "COI", "s": "3. Instância interna responsável pelo programa de integridade", "q": "Possui autonomia decisória, não estando subordinada a outros departamentos como o Jurídico, Recursos Humanos, Auditoria Interna ou Financeiro?"}, {"id": "q48", "c": "3.2", "b": "COI", "s": "3. Instância interna responsável pelo programa de integridade", "q": "Existem empregados dedicados exclusivamente às atividades relacionadas ao programa de integridade?", "i": "Avaliar as atribuições dos empregados dedicados ao programa. Em muitas PJs, apesar de existir instância formalizada, não há empregados atuando exclusivamente na área."}, {"id": "q49", "c": "3.3", "b": "COI", "s": "3. Instância interna responsável pelo programa de integridade", "q": "O responsável pela instância interna possui como prerrogativa a possibilidade de se reportar diretamente ao nível hierárquico mais elevado da PJ?", "i": "Analisar o documento que comprova a existência da instância e a estrutura organizacional, a fim de verificar a quem o responsável se reporta."}, {"id": "q50", "c": "3.3.1", "b": "COI", "s": "3. Instância interna responsável pelo programa de integridade", "q": "Essa prerrogativa é de fato exercida, sendo possível constatar que nos últimos 12 (doze) meses, contados a partir da data de apresentação dos relatórios de perfil e conformidade no PAR, o representante da instância interna responsável pelo programa se reuniu com o nível hierárquico mais elevado da PJ mais de uma vez?", "i": "Atas de reunião entre os responsáveis pela instância e os membros da alta direção."}, {"id": "q51", "c": "3.4", "b": "COI", "s": "3. Instância interna responsável pelo programa de integridade", "q": "O responsável pela instância interna possui garantias expressas que possibilitam o exercício das suas atribuições com independência e autoridade, como proteção contra punições arbitrárias, mandato, autonomia para solicitar documentos e entrevistar empregados de qualquer departamento da PJ?", "i": "Normalmente constam no documento que define as atribuições da instância, mas podem ter sido conferidas diretamente pela mais alta instância — hipótese comprovável por ata de reunião, por exemplo."}, {"id": "q52", "c": "3.5", "b": "COI", "s": "3. Instância interna responsável pelo programa de integridade", "q": "A PJ deixou de apresentar evidências sobre a existência e funcionamento de uma instância interna responsável pelo programa de integridade. Para indicar SIM, o avaliador deve ter respondido NÃO a todas as demais perguntas do item 3.", "neg": 1}, {"id": "q55", "c": "4.1", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "A PJ apresentou Código de Ética e Conduta, ou documento equivalente, disponível em português?", "i": "Apresentação do Código de Ética/Conduta e dos demais normativos e políticas complementares, se existentes."}, {"id": "q56", "c": "4.1.1", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "A PJ deixou de apresentar Código de Ética e Conduta, ou documento equivalente, disponível em português. Se indicar SIM, o avaliador deve responder NÃO a todas as demais perguntas do item 4.", "neg": 1}, {"id": "q57", "c": "4.2", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "O documento apresentado foi formalmente aprovado pela alta direção da PJ?", "i": "Em geral a autoridade responsável pela aprovação consta no próprio Código; alternativamente, ata da reunião em que houve a aprovação."}, {"id": "q58", "c": "4.3a", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "Em relação ao conteúdo: inclui expressamente a ética e/ou a integridade entre os princípios ou valores da PJ?", "i": "Caberá ao avaliador ler o conteúdo do Código para responder às perguntas do item 4.3."}, {"id": "q59", "c": "4.3b", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "Está alinhado com as especificidades da PJ, como áreas de atuação e grau de interação com a administração pública?"}, {"id": "q60", "c": "4.3c", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "Está alinhado com a legislação anticorrupção brasileira, contendo vedações expressas à prática de corrupção e outros atos lesivos à administração pública?"}, {"id": "q61", "c": "4.3d", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "Indica expressamente os responsáveis para dirimir dúvidas sobre sua aplicação?"}, {"id": "q62", "c": "4.3e", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "Indica expressamente os canais para realização de denúncias de violações éticas/legais?"}, {"id": "q63", "c": "4.3f", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "Prevê expressamente as garantias para proteção do denunciante de boa-fé?"}, {"id": "q64", "c": "4.3g", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "Menciona a possibilidade de aplicação de sanções para aqueles que cometerem violações éticas/legais, independentemente do cargo ou função ocupado pelo infrator?"}, {"id": "q65", "c": "4.4a", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "Em relação à acessibilidade: possui uma linguagem de fácil compreensão?", "i": "A disponibilização pode ser comprovada por cópias da tela da intranet, indicação da página eletrônica ou termo de recebimento de cópias físicas. Se a PJ possui empregados sem acesso a computadores, deve disponibilizar cópias físicas."}, {"id": "q66", "c": "4.4b", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "Pode ser facilmente acessado pelos empregados da PJ, incluindo aqueles que não possuem acesso a computadores, se for o caso?"}, {"id": "q67", "c": "4.4c", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "Encontra-se disponível na página eletrônica (site) da PJ?"}, {"id": "q68", "c": "4.5", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "Foram realizadas ações de divulgação desse documento nos últimos 12 (doze) meses, contados a partir da data de apresentação dos relatórios de perfil e conformidade no PAR?", "i": "Peças de campanhas, e-mails, links de páginas eletrônicas, cartazes, vídeos institucionais."}, {"id": "q69", "c": "4.6", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "Foram realizados treinamentos sobre seu conteúdo para os empregados e administradores da PJ, nos últimos 12 (doze) meses, contados a partir da data de apresentação dos relatórios de perfil e conformidade no PAR?", "i": "Listas de presença, materiais de estudo, testes aplicados, links de plataformas on-line, planilhas ou outros instrumentos de controle de frequência e participação."}, {"id": "q70", "c": "4.6.1", "b": "COI", "s": "4. Código de Ética e Conduta ou documento(s) equivalente(s)", "q": "Esses treinamentos alcançaram, pelo menos, 50% dos empregados da PJ?"}, {"id": "q73", "c": "5.1a", "b": "COI", "s": "5. Aplicação do Código de Ética e Conduta a terceiros", "q": "O Código de Ética ou Conduta da PJ ou documento equivalente aplicável a terceiros proíbe expressamente a prática de corrupção e outros atos lesivos à administração pública por parte dos terceiros?", "i": "Apresentação do Código de Ética/Conduta com previsão expressa de aplicação a terceiros, ou de Código específico para terceiros."}, {"id": "q74", "c": "5.1b", "b": "COI", "s": "5. Aplicação do Código de Ética e Conduta a terceiros", "q": "Indica os canais de denúncias disponíveis para os terceiros?"}, {"id": "q75", "c": "5.1c", "b": "COI", "s": "5. Aplicação do Código de Ética e Conduta a terceiros", "q": "Menciona a possibilidade de aplicação de sanções para os terceiros que cometerem violações éticas/legais?"}, {"id": "q76", "c": "5.2", "b": "COI", "s": "5. Aplicação do Código de Ética e Conduta a terceiros", "q": "A PJ disponibiliza esse documento ou informa como ele pode ser acessado por esses terceiros?", "i": "E-mails enviados a terceiros com informações sobre o Código, links de páginas eletrônicas, termos de recebimento assinados, cláusula contratual indicando a localização do Código."}, {"id": "q77", "c": "5.3", "b": "COI", "s": "5. Aplicação do Código de Ética e Conduta a terceiros", "q": "A PJ solicita que os terceiros declarem expressamente estarem cientes da existência desse documento?", "i": "Cópias de contratos com cláusulas obrigando terceiros a seguir os padrões éticos da PJ; termos de recebimento assinados por terceiros."}, {"id": "q78", "c": "5.4", "b": "COI", "s": "5. Aplicação do Código de Ética e Conduta a terceiros", "q": "Foram oferecidos treinamentos sobre seu conteúdo aos principais terceiros com os quais a PJ se relaciona nos últimos 12 (doze) meses, contados a partir da data de apresentação dos relatórios de perfil e conformidade no PAR?"}, {"id": "q79", "c": "5.4.1", "b": "COI", "s": "5. Aplicação do Código de Ética e Conduta a terceiros", "q": "A PJ deixou de apresentar evidências de realização de treinamentos sobre os seus padrões de conduta e ética para os agentes intermediários que atuam em seu nome, nos últimos 12 (doze) meses, contados a partir da data de apresentação dos relatórios de perfil e conformidade no PAR?", "cond": ["p4"], "neg": 1}, {"id": "q82", "c": "6.1", "b": "COI", "s": "6. Estrutura para realização de treinamentos relacionados ao programa de integridade", "q": "A PJ apresentou um planejamento para realização de treinamentos relacionados ao programa de integridade?", "i": "Apresentação de plano ou de política de treinamentos."}, {"id": "q83", "c": "6.2", "b": "COI", "s": "6. Estrutura para realização de treinamentos relacionados ao programa de integridade", "q": "A instância responsável pelo programa de integridade participa do planejamento, elaboração, aplicação e/ou contratação dos treinamentos sobre temas de integridade?", "i": "Verificar nas atribuições da instância se estão incluídas as atividades de treinamento. Se não estiver formalmente incluída, mas for possível verificar participação indireta, responder \"Parcialmente\"."}, {"id": "q84", "c": "6.3", "b": "COI", "s": "6. Estrutura para realização de treinamentos relacionados ao programa de integridade", "q": "Existem controles para verificar a participação dos empregados nos treinamentos?", "i": "Planilhas de controle, relatórios, estatísticas."}, {"id": "q85", "c": "6.4", "b": "COI", "s": "6. Estrutura para realização de treinamentos relacionados ao programa de integridade", "q": "Existem mecanismos para verificar a retenção dos conteúdos abordados nos treinamentos?", "i": "Realização de testes e simulados, por exemplo."}, {"id": "q90", "c": "7.1", "b": "MPI", "s": "7. Análise de riscos para elaboração e/ou aperfeiçoamento do programa de integridade", "q": "A PJ realizou uma análise de riscos que contempla expressamente riscos relacionados a corrupção e fraude?", "i": "Matriz de riscos, laudos e relatórios produzidos pela própria PJ ou por terceiros contratados para essa finalidade."}, {"id": "q91", "c": "7.2", "b": "MPI", "s": "7. Análise de riscos para elaboração e/ou aperfeiçoamento do programa de integridade", "q": "A análise de riscos foi realizada (ou refeita) nos últimos 24 (vinte e quatro) meses, contados a partir da data de apresentação dos relatórios de perfil e conformidade no PAR?", "i": "Verificar a data em que a análise de riscos foi realizada."}, {"id": "q92", "c": "7.3", "b": "MPI", "s": "7. Análise de riscos para elaboração e/ou aperfeiçoamento do programa de integridade", "q": "Há planejamento para que a análise de riscos seja realizada de forma periódica?", "i": "Políticas e regimentos internos que demonstrem planejamento para realização da análise de riscos."}, {"id": "q95", "c": "8.1a", "b": "MPI", "s": "8. Prevenção de fraudes e ilícitos nas interações da PJ com a Administração Pública", "q": "A PJ apresentou políticas e procedimentos que vedam expressamente a concessão de vantagens indevidas, econômicas ou não, a agentes públicos?", "i": "Apresentação das políticas e procedimentos existentes. Parte delas pode estar no próprio Código de Ética, reunida em Política Anticorrupção ou de Integridade, ou em documentos específicos por tema."}, {"id": "q96", "c": "8.1b", "b": "MPI", "s": "8. Prevenção de fraudes e ilícitos nas interações da PJ com a Administração Pública", "q": "Tratam do oferecimento de presentes, brindes e hospitalidades (refeições, entretenimento, viagem e hospedagem) a agentes públicos?"}, {"id": "q97", "c": "8.1c", "b": "MPI", "s": "8. Prevenção de fraudes e ilícitos nas interações da PJ com a Administração Pública", "q": "Tratam da prevenção de conflito de interesses nas relações com a Administração Pública, incluindo contratações de agentes públicos e seus familiares?"}, {"id": "q98", "c": "8.1d", "b": "MPI", "s": "8. Prevenção de fraudes e ilícitos nas interações da PJ com a Administração Pública", "q": "Estabelecem orientações e controles sobre temas como realização de reuniões, encontros e outros tipos de interações entre administradores e empregados da PJ com agentes públicos?"}, {"id": "q99", "c": "8.1e", "b": "MPI", "s": "8. Prevenção de fraudes e ilícitos nas interações da PJ com a Administração Pública", "q": "Estabelecem orientações específicas para que seus administradores, empregados ou terceiros agindo em nome da PJ cooperem com eventuais investigações e fiscalizações realizadas por órgãos, entidades ou agentes públicos?"}, {"id": "q100", "c": "8.2", "b": "MPI", "s": "8. Prevenção de fraudes e ilícitos nas interações da PJ com a Administração Pública", "q": "As políticas e procedimentos existentes podem ser facilmente acessados pelos empregados da PJ?", "i": "Cópias da tela da intranet que comprovem a disponibilização interna."}, {"id": "q101", "c": "8.3", "b": "MPI", "s": "8. Prevenção de fraudes e ilícitos nas interações da PJ com a Administração Pública", "q": "Os conteúdos dessas políticas e procedimentos foram abordados nos treinamentos realizados pela PJ nos últimos 12 (doze) meses, contados a partir da data de apresentação dos relatórios de perfil e conformidade no PAR?", "i": "Verificar se há treinamentos específicos sobre os temas, ou se estão incluídos em treinamentos gerais — neste caso, é preciso examinar os materiais utilizados."}, {"id": "q102", "c": "8.4a", "b": "MPI", "s": "8. Prevenção de fraudes e ilícitos nas interações da PJ com a Administração Pública", "q": "Foram apresentados documentos que comprovam a aplicação, nos últimos 12 (doze) meses, das políticas e procedimentos que tratam do oferecimento de brindes, presentes e hospitalidade?", "i": "Formulários preenchidos, pedidos de autorização para oferecimento/recebimento de presentes, publicação de agenda de reuniões com agentes públicos."}, {"id": "q103", "c": "8.4b", "b": "MPI", "s": "8. Prevenção de fraudes e ilícitos nas interações da PJ com a Administração Pública", "q": "Foram apresentados documentos que comprovam a aplicação, nos últimos 12 (doze) meses, das políticas e procedimentos que tratam de conflito de interesses?"}, {"id": "q104", "c": "8.4c", "b": "MPI", "s": "8. Prevenção de fraudes e ilícitos nas interações da PJ com a Administração Pública", "q": "Foram apresentados documentos que comprovam a aplicação, nos últimos 12 (doze) meses, das políticas e procedimentos que tratam de interações com agentes públicos, como realização de reuniões e encontros?"}, {"id": "q105", "c": "8.5", "b": "MPI", "s": "8. Prevenção de fraudes e ilícitos nas interações da PJ com a Administração Pública", "q": "A PJ apresentou documentos que indicam o monitoramento da aplicação das políticas e procedimentos apresentados, como relatórios periódicos, estatísticas e indicadores?"}, {"id": "q106", "c": "8.6", "b": "MPI", "s": "8. Prevenção de fraudes e ilícitos nas interações da PJ com a Administração Pública", "q": "A PJ deixou de apresentar políticas e procedimentos adaptados à legislação brasileira.", "cond": ["p8"], "neg": 1}, {"id": "q107", "c": "8.7", "b": "MPI", "s": "8. Prevenção de fraudes e ilícitos nas interações da PJ com a Administração Pública", "q": "A PJ deixou de apresentar evidências de que disponibiliza versões em português de suas políticas e procedimentos para as partes interessadas.", "cond": ["p8"], "neg": 1}, {"id": "q108", "c": "8.8", "b": "MPI", "s": "8. Prevenção de fraudes e ilícitos nas interações da PJ com a Administração Pública", "q": "A PJ deixou de apresentar evidências sobre a existência de políticas e procedimentos relacionados às suas interações com a Administração Pública. Para indicar SIM, o avaliador deve ter respondido NÃO a todas as demais perguntas do item 8.", "neg": 1}, {"id": "q111", "c": "9.1a", "b": "MPI", "s": "9. Políticas e procedimentos específicos para processos licitatórios e contratos administrativos", "q": "Nas políticas e procedimentos apresentados existem orientações sobre a conduta esperada, nos processos licitatórios e na execução de contratos administrativos, dos empregados da PJ?", "cond": ["p5"], "i": "Políticas e procedimentos existentes, que podem estar reunidos em Política Anticorrupção ou de Integridade, ou em política específica sobre licitações e contratos administrativos."}, {"id": "q112", "c": "9.1b", "b": "MPI", "s": "9. Políticas e procedimentos específicos para processos licitatórios e contratos administrativos", "q": "Existem orientações sobre a conduta esperada dos terceiros que atuam em nome da PJ nos processos licitatórios e na execução de contratos administrativos?", "cond": ["p5"]}, {"id": "q113", "c": "9.2a", "b": "MPI", "s": "9. Políticas e procedimentos específicos para processos licitatórios e contratos administrativos", "q": "Em relação ao conteúdo: as políticas tratam da relação da PJ com seus concorrentes, a fim de evitar práticas anticoncorrenciais que possibilitem a fraude em processos licitatórios e na execução de contratos administrativos?", "cond": ["p5"]}, {"id": "q114", "c": "9.2b", "b": "MPI", "s": "9. Políticas e procedimentos específicos para processos licitatórios e contratos administrativos", "q": "Tratam do acompanhamento da execução dos contratos celebrados com a Administração Pública?", "cond": ["p5"]}, {"id": "q115", "c": "9.2c", "b": "MPI", "s": "9. Políticas e procedimentos específicos para processos licitatórios e contratos administrativos", "q": "Indicam expressamente os responsáveis por autorizar a adoção de medidas relacionadas à participação em licitações e celebração/prorrogação de contratos administrativos?", "cond": ["p5"]}, {"id": "q116", "c": "9.3", "b": "MPI", "s": "9. Políticas e procedimentos específicos para processos licitatórios e contratos administrativos", "q": "Foram realizados treinamentos específicos sobre as políticas e procedimentos existentes para o público responsável por sua aplicação, nos últimos 12 (doze) meses, contados a partir da data de apresentação dos relatórios de perfil e conformidade no PAR?", "cond": ["p5"], "i": "Treinamentos específicos, direcionados apenas aos empregados que tratam de licitações e contratos administrativos. Comprovação por listas de presença e materiais utilizados."}, {"id": "q117", "c": "9.4", "b": "MPI", "s": "9. Políticas e procedimentos específicos para processos licitatórios e contratos administrativos", "q": "Foram apresentados documentos que comprovam a aplicação, nos últimos 12 (doze) meses, das políticas e procedimentos que tratam de licitações e execução de contratos celebrados com a Administração Pública?", "cond": ["p5"], "i": "Formulários preenchidos, e-mails e comunicações internas tratando do tema, atas de reuniões."}, {"id": "q118", "c": "9.5", "b": "MPI", "s": "9. Políticas e procedimentos específicos para processos licitatórios e contratos administrativos", "q": "A PJ apresentou documentos que indicam o monitoramento da aplicação das políticas e procedimentos relacionados à participação em licitações e execução de contratos administrativos, como relatórios periódicos, estatísticas e indicadores?", "cond": ["p5"]}, {"id": "q119", "c": "9.6", "b": "MPI", "s": "9. Políticas e procedimentos específicos para processos licitatórios e contratos administrativos", "q": "A PJ disponibiliza ao público externo informações sobre participação em licitações e contratos celebrados com a Administração Pública?", "cond": ["p5"], "i": "Indicação da página eletrônica em que a divulgação é realizada; relatórios integrados ou de sustentabilidade. A divulgação tem de ser ostensiva — não se aceita a alegação de que a administração pública já divulga essas informações."}, {"id": "q122", "c": "9.9", "b": "MPI", "s": "9. Políticas e procedimentos específicos para processos licitatórios e contratos administrativos", "q": "A PJ deixou de apresentar evidências sobre a existência de políticas e procedimentos específicos para prevenção de fraudes e ilícitos em licitações e contratos administrativos. Para indicar SIM, o avaliador deve ter respondido NÃO a todas as demais perguntas do item 9.", "cond": ["p5"], "neg": 1}, {"id": "q120", "c": "9.7", "b": "MPI", "s": "9. Redutores aplicáveis a programas de integridade globais", "q": "A PJ deixou de apresentar políticas e procedimentos adaptados à legislação brasileira.", "cond": ["p8"], "neg": 1}, {"id": "q121", "c": "9.8", "b": "MPI", "s": "9. Redutores aplicáveis a programas de integridade globais", "q": "A PJ deixou de apresentar evidências de que disponibiliza versões em português de suas políticas e procedimentos para as partes interessadas.", "cond": ["p8"], "neg": 1}, {"id": "q125", "c": "10.1", "b": "MPI", "s": "10. Mecanismos e controles sobre registros contábeis e demonstrações financeiras", "q": "A PJ possui fluxos de trabalho para elaboração dos lançamentos contábeis?", "i": "Políticas e regimentos internos sobre a realização dos registros contábeis; fluxogramas, telas de sistemas, relatórios de auditorias e comunicações internas sobre o tema."}, {"id": "q126", "c": "10.2", "b": "MPI", "s": "10. Mecanismos e controles sobre registros contábeis e demonstrações financeiras", "q": "A PJ possui regras que estabelecem a segregação de funções e a definição de níveis de aprovação de receitas e despesas?"}, {"id": "q127", "c": "10.3", "b": "MPI", "s": "10. Mecanismos e controles sobre registros contábeis e demonstrações financeiras", "q": "A PJ possui mecanismos para detectar receitas e despesas fora do padrão e/ou red flags durante a realização de lançamentos contábeis?"}, {"id": "q128", "c": "10.4", "b": "MPI", "s": "10. Mecanismos e controles sobre registros contábeis e demonstrações financeiras", "q": "A PJ possui regras que exigem a verificação do cumprimento do objeto do contrato para realização do pagamento?"}, {"id": "q129", "c": "10.5", "b": "MPI", "s": "10. Mecanismos e controles sobre registros contábeis e demonstrações financeiras", "q": "A PJ possui uma área de auditoria interna formalmente estruturada?"}, {"id": "q130", "c": "10.6", "b": "MPI", "s": "10. Mecanismos e controles sobre registros contábeis e demonstrações financeiras", "q": "A PJ está submetida à auditoria contábil independente?"}, {"id": "q133", "c": "11.1a", "b": "MPI", "s": "11. Diligências para contratação e supervisão de terceiros", "q": "As diligências prévias realizadas pela PJ para contratação de terceiros incluem verificação do envolvimento de terceiros em casos de corrupção e práticas de fraude contra a administração pública?", "i": "Políticas disciplinando a realização de diligências; formulários; telas de consulta em bancos de dados governamentais (CEIS, CNEP, CEPIM); fluxogramas; relatórios sobre terceiros; telas de sistemas de verificação. Verificar se as diligências realmente abordam prevenção da corrupção e se são condizentes com o perfil e o porte da PJ."}, {"id": "q134", "c": "11.1b", "b": "MPI", "s": "11. Diligências para contratação e supervisão de terceiros", "q": "Incluem verificação da existência de programas de integridade implementados nos terceiros avaliados, para mitigar os riscos de corrupção e fraude contra a administração pública?"}, {"id": "q135", "c": "11.1c", "b": "MPI", "s": "11. Diligências para contratação e supervisão de terceiros", "q": "Incluem a realização de diligências aprofundadas em relação aos terceiros para celebração de parcerias, como consórcios, associações, joint ventures e sociedades de propósito específico?", "cond": ["p3"]}, {"id": "q136", "c": "11.2a", "b": "MPI", "s": "11. Diligências para contratação e supervisão de terceiros", "q": "As regras sobre a realização de diligências prévias à contratação de terceiros favorecem a contratação de terceiros que apresentam baixo risco de integridade?"}, {"id": "q137", "c": "11.2b", "b": "MPI", "s": "11. Diligências para contratação e supervisão de terceiros", "q": "Estabelecem a necessidade de adoção de medidas para minimizar o risco da contratação de terceiro, caso o resultado das diligências realizadas indique alto risco de integridade na contratação?"}, {"id": "q138", "c": "11.2c", "b": "MPI", "s": "11. Diligências para contratação e supervisão de terceiros", "q": "Podem impossibilitar a contratação ou a formação da parceria, caso seja verificado alto risco de integridade do terceiro?"}, {"id": "q139", "c": "11.3", "b": "MPI", "s": "11. Diligências para contratação e supervisão de terceiros", "q": "Há segregação de função entre aqueles que realizam as diligências e os responsáveis por solicitar e autorizar a contratação?"}, {"id": "q140", "c": "11.4", "b": "MPI", "s": "11. Diligências para contratação e supervisão de terceiros", "q": "Há participação da área responsável pelo programa de integridade na realização das diligências?"}, {"id": "q141", "c": "11.5", "b": "MPI", "s": "11. Diligências para contratação e supervisão de terceiros", "q": "Foram apresentados documentos demonstrando que as diligências de terceiros são aplicadas pela PJ, como formulários preenchidos por terceiros, e-mails solicitando informações a terceiros e avaliações do perfil de risco dos terceiros?", "i": "Documentos que comprovem a avaliação do terceiro. Por sigilo, é comum que venham com informações pessoais descaracterizadas — não há problema, desde que seja possível depreender que houve avaliação."}, {"id": "q142", "c": "11.6a", "b": "MPI", "s": "11. Diligências para contratação e supervisão de terceiros", "q": "Nos contratos celebrados com terceiros há cláusula estabelecendo a obrigatoriedade do cumprimento de normas éticas e a vedação de práticas de fraude e corrupção (cláusula anticorrupção)?", "i": "Minutas de contratos com cláusulas que exijam comprometimento com a integridade, previsão de rescisão caso a contratada pratique atos lesivos e pagamento de indenização em caso de responsabilização da contratante por ato do contratado."}, {"id": "q143", "c": "11.6b", "b": "MPI", "s": "11. Diligências para contratação e supervisão de terceiros", "q": "Há previsão de aplicação de penalidades e/ou de rescisão contratual em caso de descumprimento de normas éticas e prática de fraude e corrupção?"}, {"id": "q144", "c": "11.7", "b": "MPI", "s": "11. Diligências para contratação e supervisão de terceiros", "q": "A PJ apresentou cópias de contratos celebrados comprovando a existência de cláusula anticorrupção e da previsão de aplicação de penalidade pelo seu descumprimento?", "i": "Cópias de contratos assinados, mesmo com informações pessoais descaracterizadas, a fim de verificar a aplicação da cláusula."}, {"id": "q145", "c": "11.8", "b": "MPI", "s": "11. Diligências para contratação e supervisão de terceiros", "q": "A PJ deixou de apresentar evidências de realização de diligências para contratação e supervisão de terceiros. Para indicar SIM, o avaliador deve ter respondido NÃO a todas as demais perguntas do item 11.", "neg": 1}, {"id": "q148", "c": "12.1", "b": "MPI", "s": "12. Diligências prévias a processos de fusões e aquisições", "q": "A PJ realiza diligências específicas para verificar se as pessoas jurídicas envolvidas nas operações de fusão e aquisição possuem histórico de prática de atos lesivos previstos na Lei nº 12.846/2013 e outros ilícitos relacionados a corrupção e fraude a licitações e contratos administrativos?", "cond": ["p2"], "i": "Em geral, PJs que realizam essas operações possuem política definida. Também podem ser apresentados formulários, relatórios de consultorias contratadas e consultas a bases de dados."}, {"id": "q149", "c": "12.2", "b": "MPI", "s": "12. Diligências prévias a processos de fusões e aquisições", "q": "A PJ realiza diligências para verificar se os sócios das pessoas jurídicas envolvidas nas operações de fusão e aquisição possuem histórico de prática de ilícitos relacionados a corrupção e fraude a licitações e contratos administrativos?", "cond": ["p2"]}, {"id": "q150", "c": "12.3", "b": "MPI", "s": "12. Diligências prévias a processos de fusões e aquisições", "q": "Caso o resultado das diligências indique a presença de histórico de prática de atos relacionados à corrupção e fraude a licitações e contratos administrativos, os procedimentos a serem adotados pela PJ para realização da operação estão previamente definidos?", "cond": ["p2"]}, {"id": "q151", "c": "12.4", "b": "MPI", "s": "12. Diligências prévias a processos de fusões e aquisições", "q": "Há participação da área responsável pelo programa de integridade na decisão sobre realização ou não da operação?", "cond": ["p2"]}, {"id": "q154", "c": "13.1a", "b": "MPI", "s": "13. Canais de denúncia de irregularidades", "q": "A PJ disponibiliza, no idioma português, canais para realização de denúncias para os seus empregados?", "i": "Indicação dos canais: telefone, endereço da página eletrônica, e-mail. É comum a PJ informar que possui canal no site, mas, analisado, verifica-se tratar de canal de reclamações de clientes — o avaliador deve examinar os canais indicados."}, {"id": "q155", "c": "13.1b", "b": "MPI", "s": "13. Canais de denúncia de irregularidades", "q": "A PJ disponibiliza, no idioma português, canais para realização de denúncias para o público externo em geral?"}, {"id": "q156", "c": "13.2a", "b": "MPI", "s": "13. Canais de denúncia de irregularidades", "q": "Os canais de denúncia existentes indicam expressamente que podem ser utilizados para realização de denúncias relacionadas à corrupção e demais irregularidades previstas na Lei nº 12.846/2013?"}, {"id": "q157", "c": "13.2b", "b": "MPI", "s": "13. Canais de denúncia de irregularidades", "q": "Indicam expressamente as garantias de proteção oferecidas aos denunciantes?"}, {"id": "q158", "c": "13.2c", "b": "MPI", "s": "13. Canais de denúncia de irregularidades", "q": "Possibilitam o acompanhamento da apuração da denúncia pelo denunciante?"}, {"id": "q159", "c": "13.3", "b": "MPI", "s": "13. Canais de denúncia de irregularidades", "q": "Nos últimos 12 (doze) meses, contados a partir da data de apresentação dos relatórios de perfil e conformidade no PAR, a PJ realizou ações de divulgação dos canais de denúncia?", "i": "Materiais de campanhas de divulgação; telas da intranet ou da internet; indicação dos canais no Código de Ética e em documentos disponibilizados para terceiros."}, {"id": "q160", "c": "13.4a", "b": "MPI", "s": "13. Canais de denúncia de irregularidades", "q": "A PJ apresentou procedimentos formalizados que regulamentam a apuração da denúncia realizada?"}, {"id": "q161", "c": "13.4b", "b": "MPI", "s": "13. Canais de denúncia de irregularidades", "q": "A PJ apresentou procedimentos formalizados que estabelecem as sanções a serem aplicadas?"}, {"id": "q162", "c": "13.5", "b": "MPI", "s": "13. Canais de denúncia de irregularidades", "q": "Foram apresentadas estatísticas sobre denúncias recebidas e apuradas e/ou outras informações que indicam que os canais de denúncia são monitorados?", "i": "Relatórios produzidos com base na utilização dos canais, para verificar se são monitorados e se as denúncias recebidas são de fato apuradas."}, {"id": "q163", "c": "13.5.1", "b": "MPI", "s": "13. Canais de denúncia de irregularidades", "q": "A partir das estatísticas apresentadas é possível verificar uma proporcionalidade entre o número de denúncias recebidas e o número de denúncias apuradas?"}, {"id": "q164", "c": "13.6", "b": "MPI", "s": "13. Canais de denúncia de irregularidades", "q": "A PJ deixou de apresentar evidências de que disponibiliza canal para realização de denúncias; ou, ainda que disponibilize, deixou de apresentar evidências de existência de uma estrutura mínima para que as denúncias apresentadas sejam apuradas?", "neg": 1}, {"id": "q171", "c": "14.1", "b": "APJ_ANT", "s": "14. Programa de Integridade ANTERIOR à ocorrência do ato lesivo", "q": "A PJ, por meio dos controles existentes, conseguiu evitar a consumação da infração?", "i": "Esta e as duas perguntas seguintes já constam dos incisos I, II e III do art. 18 do Decreto e já contribuem para a redução da multa, sendo verificadas pela Comissão antes da avaliação do programa. Por demonstrarem atuação efetiva, foram repetidas aqui com peso reduzido."}, {"id": "q172", "c": "14.2", "b": "APJ_ANT", "s": "14. Programa de Integridade ANTERIOR à ocorrência do ato lesivo", "q": "A PJ comunicou o fato às autoridades competentes previamente à instauração do PAR?"}, {"id": "q173", "c": "14.3", "b": "APJ_ANT", "s": "14. Programa de Integridade ANTERIOR à ocorrência do ato lesivo", "q": "A PJ reparou integralmente o dano causado?"}, {"id": "q174", "c": "14.4a", "b": "APJ_ANT", "s": "14. Programa de Integridade ANTERIOR à ocorrência do ato lesivo", "q": "Em relação aos envolvidos no ato lesivo: a PJ afastou de seus quadros funcionais os envolvidos no ato lesivo?", "i": "Cópia do termo de rescisão do contrato ou outro documento oficial que comprove o desligamento ou afastamento do cargo; relatórios de monitoramento."}, {"id": "q175", "c": "14.4b", "b": "APJ_ANT", "s": "14. Programa de Integridade ANTERIOR à ocorrência do ato lesivo", "q": "Os envolvidos no ato lesivo, ainda que mantidos na PJ, foram afastados de cargos com poderes de administração, gestão e representação legal?"}, {"id": "q176", "c": "14.4c", "b": "APJ_ANT", "s": "14. Programa de Integridade ANTERIOR à ocorrência do ato lesivo", "q": "Os envolvidos no ato lesivo, ainda que mantidos na PJ, estão sendo monitorados?"}, {"id": "q177", "c": "14.5", "b": "APJ_ANT", "s": "14. Programa de Integridade ANTERIOR à ocorrência do ato lesivo", "q": "A PJ implementou procedimentos específicos (ou aprimorou os já existentes) para evitar que atos semelhantes ao investigado no PAR ocorram novamente?", "i": "Dependerá do ato lesivo objeto da apuração. Trata-se de importante medida de prevenção para evitar a repetição de atos semelhantes."}, {"id": "q178", "c": "14.5.1", "b": "APJ_ANT", "s": "14. Programa de Integridade ANTERIOR à ocorrência do ato lesivo", "q": "Os empregados responsáveis pela aplicação desses procedimentos receberam treinamentos específicos para implementá-los?"}, {"id": "q179", "c": "14.5.2", "b": "APJ_ANT", "s": "14. Programa de Integridade ANTERIOR à ocorrência do ato lesivo", "q": "A PJ apresentou documentos que comprovam a aplicação desses procedimentos específicos em sua rotina?"}, {"id": "q180", "c": "14.6", "b": "APJ_ANT", "s": "14. Programa de Integridade ANTERIOR à ocorrência do ato lesivo", "q": "A PJ realizou ou está realizando internamente investigação/auditoria para verificar se ocorreram atos semelhantes ao investigado no PAR? Ou contratou uma organização independente para realizar essa atividade?", "i": "Documentos oficiais que indiquem a designação interna de investigação ou auditoria; cópia de contrato com empresa especializada; relatórios com os resultados."}, {"id": "q181", "c": "14.7", "b": "APJ_ANT", "s": "14. Programa de Integridade ANTERIOR à ocorrência do ato lesivo", "q": "A PJ deixou de demonstrar qualquer atuação do programa de integridade em relação ao ato lesivo? Para indicar SIM, o avaliador deve ter respondido NÃO a todas as demais perguntas do item 14.", "neg": 1}, {"id": "q184", "c": "15.1a", "b": "APJ_POST", "s": "15. Programa de Integridade POSTERIOR à ocorrência do ato lesivo", "q": "Em relação aos envolvidos no ato lesivo: a PJ afastou de seus quadros funcionais os envolvidos no ato lesivo?", "i": "Mesmo sendo o programa posterior ao ato lesivo, é importante que os riscos e danos causados tenham sido considerados na sua implementação. Cópia do termo de rescisão ou documento oficial de desligamento; relatórios de monitoramento."}, {"id": "q185", "c": "15.1b", "b": "APJ_POST", "s": "15. Programa de Integridade POSTERIOR à ocorrência do ato lesivo", "q": "Os envolvidos no ato lesivo, ainda que mantidos na PJ, foram afastados de cargos com poderes de administração, gestão e representação legal?"}, {"id": "q186", "c": "15.1c", "b": "APJ_POST", "s": "15. Programa de Integridade POSTERIOR à ocorrência do ato lesivo", "q": "Os envolvidos no ato lesivo, ainda que mantidos na PJ, estão sendo monitorados?"}, {"id": "q187", "c": "15.2", "b": "APJ_POST", "s": "15. Programa de Integridade POSTERIOR à ocorrência do ato lesivo", "q": "A PJ implementou procedimentos específicos para evitar que atos semelhantes ao investigado no PAR ocorram novamente?"}, {"id": "q188", "c": "15.2.1", "b": "APJ_POST", "s": "15. Programa de Integridade POSTERIOR à ocorrência do ato lesivo", "q": "Os empregados responsáveis pela aplicação desses procedimentos receberam treinamentos específicos para implementá-los?"}, {"id": "q189", "c": "15.2.2", "b": "APJ_POST", "s": "15. Programa de Integridade POSTERIOR à ocorrência do ato lesivo", "q": "A PJ apresentou documentos que comprovam a aplicação desses procedimentos específicos em sua rotina?"}, {"id": "q190", "c": "15.3", "b": "APJ_POST", "s": "15. Programa de Integridade POSTERIOR à ocorrência do ato lesivo", "q": "A PJ realizou ou está realizando internamente investigação/auditoria para verificar se ocorreram atos semelhantes ao investigado no PAR? Ou contratou uma organização independente para realizar essa atividade?"}, {"id": "q191", "c": "15.4", "b": "APJ_POST", "s": "15. Programa de Integridade POSTERIOR à ocorrência do ato lesivo", "q": "A PJ deixou de demonstrar qualquer atuação do programa de integridade em relação ao ato lesivo? Para indicar SIM, o avaliador deve ter respondido NÃO a todas as demais perguntas do item 15.", "neg": 1}];
+const VERSAO_FORMULARIO = "PI-autodeclaracao-v4";
+
+const state = { prelim: {}, prelimEvidencias: {}, respostas: {}, evidencias: {} };
+
+function renderPrelim() {
+    const c = document.getElementById('prelim-list');
+    c.innerHTML = '';
+    PI_PRELIM.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'prelim-q';
+        div.innerHTML = `
+            <div class="item-row">
+                <div class="qtext"><span class="qt"></span><span class="hint"></span></div>
+                <div class="qctrl">
+                    <input type="radio" name="prelim-${p.id}" id="prelim-${p.id}-nao" value="0">
+                    <label for="prelim-${p.id}-nao" class="lbl-nao">NÃO</label>
+                    <input type="radio" name="prelim-${p.id}" id="prelim-${p.id}-sim" value="2">
+                    <label for="prelim-${p.id}-sim" class="lbl-sim">SIM</label>
+                </div>
+            </div>
+            <div class="evid-row" data-pid="${p.id}">
+                <div class="evid-field">
+                    <label for="pdoc-${p.id}">Documento</label>
+                    <input type="text" id="pdoc-${p.id}" placeholder="ex.: Código de Conduta da Empresa">
+                </div>
+                <div class="evid-field">
+                    <label for="ponde-${p.id}">Onde encontrar</label>
+                    <input type="text" id="ponde-${p.id}" placeholder="ex.: Anexo III da Defesa / fls. 45 - 47 (se disponível)">
+                </div>
+            </div>
+        `;
+        div.querySelector('.qt').textContent = p.q;
+        div.querySelector('.hint').textContent = p.hint;
+        c.appendChild(div);
+        const evidRow = div.querySelector('.evid-row');
+        div.querySelectorAll('input[type=radio]').forEach(r => {
+            r.addEventListener('change', () => {
+                const val = parseInt(r.value);
+                state.prelim[p.id] = val;
+                evidRow.classList.toggle('show', val === 2);
+                if (p.id === 10) document.getElementById('aviso-mpe').classList.toggle('show', val === 2);
+                updateVisibility();
+            });
+        });
+        const docInput = div.querySelector(`#pdoc-${p.id}`);
+        const ondeInput = div.querySelector(`#ponde-${p.id}`);
+        function syncEvid() {
+            state.prelimEvidencias[p.id] = { documento: docInput.value.trim(), ondeEncontrar: ondeInput.value.trim() };
+        }
+        docInput.addEventListener('input', syncEvid);
+        ondeInput.addEventListener('input', syncEvid);
+    });
+}
+
+// Aplicabilidade: mesma regra da ferramenta da CGU. Enquanto a preliminar não for respondida, o quesito é exibido.
+function condOk(k) {
+    const p = PI_PRELIM.find(x => x.k === k);
+    const cur = state.prelim[p.id];
+    return cur === undefined || cur === 2;
+}
+function isItemActive(item) {
+    const ant = state.prelim[16]; // 1.7.a — programa anterior ao ato lesivo?
+    if (item.b === 'APJ_ANT' && ant !== undefined && ant !== 2) return false;
+    if (item.b === 'APJ_POST' && ant === 2) return false;
+    return (item.cond || []).every(condOk);
+}
+
+function renderItems() {
+    const c = document.getElementById('items-list');
+    c.innerHTML = '';
+    let lastTopic = null;
+    PI_ITEMS.forEach(item => {
+        if (item.s !== lastTopic) {
+            const h = document.createElement('div');
+            h.className = 'topic-title';
+            h.textContent = item.s;
+            c.appendChild(h);
+            lastTopic = item.s;
+        }
+        const div = document.createElement('div');
+        div.className = 'item-q';
+        div.dataset.qid = item.id;
+        // Redutores admitem apenas SIM ou NÃO; os demais quesitos, SIM, PARCIALMENTE ou NÃO.
+        const parc = item.neg ? '' : `
+                    <input type="radio" name="item-${item.id}" id="item-${item.id}-parc" value="1">
+                    <label for="item-${item.id}-parc" class="lbl-parc">PARCIALMENTE</label>`;
+        div.innerHTML = `
+            <div class="item-row">
+                <div class="qtext"><span class="qid"></span><span class="qt"></span></div>
+                <div class="qctrl">
+                    <input type="radio" name="item-${item.id}" id="item-${item.id}-nao" value="0">
+                    <label for="item-${item.id}-nao" class="lbl-nao">NÃO</label>${parc}
+                    <input type="radio" name="item-${item.id}" id="item-${item.id}-sim" value="2">
+                    <label for="item-${item.id}-sim" class="lbl-sim">SIM</label>
+                </div>
+            </div>
+            <div class="ajuda"><b>Formas de comprovação — Manual Prático (CGU, 2018)</b><span class="ajuda-txt"></span></div>
+            <div class="evid-row" data-qid="${item.id}">
+                <div class="evid-field">
+                    <label for="doc-${item.id}">Documento</label>
+                    <input type="text" id="doc-${item.id}" placeholder="ex.: Código de Conduta da Empresa">
+                </div>
+                <div class="evid-field">
+                    <label for="onde-${item.id}">Onde encontrar</label>
+                    <input type="text" id="onde-${item.id}" placeholder="ex.: Anexo III da Defesa / fls. 45 - 47 (se disponível)">
+                </div>
+            </div>
+        `;
+        div.querySelector('.qid').textContent = '[' + item.c + ']';
+        div.querySelector('.qt').textContent = item.q;
+        const ajuda = div.querySelector('.ajuda');
+        if (item.i) {
+            ajuda.querySelector('.ajuda-txt').textContent = item.i;
+            const ib = document.createElement('button');
+            ib.type = 'button'; ib.className = 'ib'; ib.textContent = 'i'; ib.title = 'Formas de comprovação (Manual CGU)';
+            ib.addEventListener('click', () => { ib.classList.toggle('on'); ajuda.classList.toggle('show'); });
+            div.querySelector('.qtext').appendChild(ib);
+        } else {
+            ajuda.remove();
+        }
+        c.appendChild(div);
+        const evidRow = div.querySelector('.evid-row');
+        div.querySelectorAll('input[type=radio]').forEach(r => {
+            r.addEventListener('change', () => {
+                const val = parseInt(r.value);
+                state.respostas[item.id] = val;
+                evidRow.classList.toggle('show', val === 2 || val === 1);
+                updateStatus();
+            });
+        });
+        const docInput = div.querySelector(`#doc-${item.id}`);
+        const ondeInput = div.querySelector(`#onde-${item.id}`);
+        function syncEvid() {
+            state.evidencias[item.id] = { documento: docInput.value.trim(), ondeEncontrar: ondeInput.value.trim() };
+        }
+        docInput.addEventListener('input', syncEvid);
+        ondeInput.addEventListener('input', syncEvid);
+    });
+}
+
+function updateVisibility() {
+    document.querySelectorAll('.item-q[data-qid]').forEach(el => {
+        const item = PI_ITEMS.find(x => x.id === el.dataset.qid);
+        const active = isItemActive(item);
+        el.classList.toggle('inactive', !active);
+    });
+    // esconder títulos de tópico sem nenhum item visível
+    document.querySelectorAll('.topic-title').forEach(h => {
+        let sib = h.nextElementSibling;
+        let hasVisible = false;
+        while (sib && !sib.classList.contains('topic-title')) {
+            if (!sib.classList.contains('inactive')) { hasVisible = true; break; }
+            sib = sib.nextElementSibling;
+        }
+        h.style.display = hasVisible ? '' : 'none';
+    });
+    updateStatus();
+}
+
+function updateStatus() {
+    const activeItems = PI_ITEMS.filter(isItemActive);
+    const answered = activeItems.filter(it => state.respostas[it.id] !== undefined);
+    document.getElementById('active-count').textContent = `${activeItems.length} aplicáveis`;
+    const missing = activeItems.length - answered.length;
+    document.getElementById('status-text').innerHTML =
+        `${answered.length} de ${activeItems.length} quesitos aplicáveis respondidos.` +
+        (missing > 0 ? ` <b>${missing} pendente(s).</b>` : ' ✓ Tudo respondido.');
+}
+
+function maskProcesso(v) {
+    v = v.replace(/\D/g, '').slice(0, 17);
+    let out = v.slice(0, 5);
+    if (v.length > 5) out += '.' + v.slice(5, 11);
+    if (v.length > 11) out += '/' + v.slice(11, 15);
+    if (v.length > 15) out += '-' + v.slice(15, 17);
+    return out;
+}
+function maskCnpj(v) {
+    v = v.replace(/\D/g, '').slice(0, 14);
+    let out = v;
+    if (v.length > 2) out = v.slice(0,2) + '.' + v.slice(2);
+    if (v.length > 5) out = out.slice(0,6) + '.' + out.slice(6);
+    if (v.length > 8) out = out.slice(0,10) + '/' + out.slice(10);
+    if (v.length > 12) out = out.slice(0,15) + '-' + out.slice(15);
+    return out;
+}
+document.getElementById('in-processo').addEventListener('input', e => { e.target.value = maskProcesso(e.target.value); });
+document.getElementById('in-cnpj').addEventListener('input', e => { e.target.value = maskCnpj(e.target.value); });
+
+// Serialização canônica (chaves ordenadas recursivamente) — usada tanto para calcular
+// quanto para conferir o hash, de forma idêntica em quem exporta e em quem importa.
+function canonicalStringify(value) {
+    if (value === null || typeof value !== 'object') return JSON.stringify(value);
+    if (Array.isArray(value)) return '[' + value.map(canonicalStringify).join(',') + ']';
+    const keys = Object.keys(value).sort();
+    return '{' + keys.map(k => JSON.stringify(k) + ':' + canonicalStringify(value[k])).join(',') + '}';
+}
+
+async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function exportarJSON() {
+    const activeItems = PI_ITEMS.filter(isItemActive);
+    const respostasAtivas = {};
+    const semReferencia = [];
+    activeItems.forEach(it => {
+        const val = state.respostas[it.id];
+        if (val === undefined) return;
+        const entry = { resposta: val };
+        if (val === 2 || val === 1) {
+            const ev = state.evidencias[it.id] || {};
+            entry.documento = ev.documento || '';
+            entry.ondeEncontrar = ev.ondeEncontrar || '';
+            if (!entry.documento && !entry.ondeEncontrar) semReferencia.push(it.id);
+        }
+        respostasAtivas[it.id] = entry;
+    });
+    const pendentes = activeItems.filter(it => state.respostas[it.id] === undefined).map(it => it.id);
+
+    const prelimAtivos = {};
+    PI_PRELIM.forEach(p => {
+        const val = state.prelim[p.id];
+        if (val === undefined) return;
+        const entry = { resposta: val };
+        if (val === 2) {
+            const ev = state.prelimEvidencias[p.id] || {};
+            entry.documento = ev.documento || '';
+            entry.ondeEncontrar = ev.ondeEncontrar || '';
+            if (!entry.documento && !entry.ondeEncontrar) semReferencia.push('prelim-' + p.id);
+        }
+        prelimAtivos[p.id] = entry;
+    });
+
+    const data = {
+        versaoFormulario: VERSAO_FORMULARIO,
+        geradoEm: new Date().toISOString(),
+        processo: document.getElementById('in-processo').value,
+        cnpj: document.getElementById('in-cnpj').value,
+        razaoSocial: document.getElementById('in-razao').value,
+        responsavelPreenchimento: document.getElementById('in-resp').value,
+        prelim: prelimAtivos,
+        respostas: respostasAtivas,
+        quesitosPendentes: pendentes
+    };
+
+    if (!data.processo || !data.cnpj) {
+        alert('Preencha o Nº do processo (PAR) e o CNPJ antes de exportar.');
+        return;
+    }
+    const prelimPendentes = PI_PRELIM.filter(p => state.prelim[p.id] === undefined).length;
+    if (prelimPendentes > 0) {
+        if (!confirm(`Há ${prelimPendentes} pergunta(s) preliminar(es) sem resposta. Elas definem quais quesitos se aplicam à PJ. Deseja exportar mesmo assim?`)) return;
+    }
+    if (pendentes.length > 0) {
+        if (!confirm(`Há ${pendentes.length} quesito(s) aplicável(is) ainda não respondido(s). Deseja exportar mesmo assim?`)) return;
+    }
+    if (semReferencia.length > 0) {
+        if (!confirm(`Há ${semReferencia.length} resposta(s) SIM ou PARCIALMENTE sem "Documento" nem "Onde encontrar" preenchidos. Recomendamos indicar a referência para agilizar a análise da comissão. Deseja exportar mesmo assim?`)) return;
+    }
+
+    // Hash de verificação: calculado sobre o conteúdo canônico (chaves ordenadas), sem o próprio campo de hash.
+    data.hashSHA256 = await sha256Hex(canonicalStringify(data));
+
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const cnpjLimpo = (data.cnpj || 'sem-cnpj').replace(/\D/g, '');
+    a.href = url;
+    a.download = `PI_autodeclaracao_${cnpjLimpo}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+renderPrelim();
+renderItems();
+updateVisibility();
+</script>
+
+</body>
+</html>
