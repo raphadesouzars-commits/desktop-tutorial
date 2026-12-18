@@ -688,33 +688,49 @@ Atenuante de **até 2%** pela **admissão voluntária da responsabilidade objeti
 ### Teoria
 Atenuante de **até 5%** pela **comprovada existência e efetiva aplicação** de programa de integridade (*compliance*), avaliado conforme o Capítulo V do Decreto nº 11.129/2022 e a IN CGU nº 1/2015.
 
-> **Regra temporal (Art. 23, parágrafo único, III):** o percentual **máximo de 5%** somente é atribuível a programa **anterior** ao ato lesivo. Programas instituídos após o ato recebem percentual reduzido (bloco APJ-Posterior).
+> **Regra temporal (Art. 23, parágrafo único, III):** o percentual **máximo de 5%** somente é atribuível a programa **anterior** ao ato lesivo. Programas instituídos após o ato recebem percentual reduzido (item 15 do bloco APJ).
 
 ### Fórmula de cálculo
 
 ```
-Resultado da planilha = [COI × MPI] + APJ
-Se resultado ≥ 1%  →  × 1,25   (fator multiplicador)
-Atenuante final    =  min(resultado ajustado, 5%)   (teto)
+1ª etapa  =  COI × MPI
+2ª etapa  =  (COI × MPI) + APJ
+Se 2ª etapa ≥ 1,0%  →  × 1,25  (fator multiplicador), limitado a 5%
+Se 2ª etapa < 1,0%  →  programa meramente formal: 0% (não gera redução)
 ```
 
-- **COI** — Cultura Organizacional e Instâncias de Governança;
-- **MPI** — Mecanismos, Políticas e Procedimentos de Integridade;
-- **APJ** — Atuação da Pessoa Jurídica em relação ao ato lesivo.
+- **COI** — Cultura Organizacional de Integridade (teto 1,80%);
+- **MPI** — Mecanismos, Políticas e Procedimentos de Integridade (teto 1,50%);
+- **APJ** — Atuação da Pessoa Jurídica em relação ao ato lesivo (teto 1,30% no item 14 — programa anterior; 0,30% no item 15 — programa posterior).
 
-### Fator multiplicador de 1,25 (Portaria Conjunta CGU nº 6/2022)
+Cada quesito pontua **Peso × Resposta** (Não = 0 · Parcialmente = 1 · Sim = 2). Os **redutores** (peso negativo) admitem apenas Sim ou Não.
 
-> **Atualização Manual CGU (3ª ed., jun/2026):** conforme a **Portaria Conjunta CGU nº 6/2022** (Adendo nº 1 ao Manual Prático de Avaliação de Programa de Integridade), ao resultado da planilha `[COI × MPI] + APJ` aplica-se um **fator multiplicador de 1,25** sempre que esse resultado for **igual ou superior a 1%**, respeitado o teto de 5%.
+### Reprodução integral da ferramenta da CGU
 
-Regras de aplicação do fator:
+A etapa reproduz a ferramenta **"Avaliação de Programa de Integridade em PAR"** da CGU (Planilha de Avaliação — Anexo IV do Manual Prático): mesmas questões preliminares, quesitos, pesos, redutores, condições de aplicabilidade, redistribuições e fórmula.
 
-| Resultado da planilha | Fator 1,25 | Resultado final |
+**Questões preliminares (8)** — definem os quesitos aplicáveis:
+
+| Questão | Se a resposta for NÃO |
+|---|---|
+| 1.1 PJ é ME/EPP? | (se SIM, a planilha remete a instrumento específico — Portaria Conjunta CGU/SMPE nº 2.279/2015) |
+| 1.2 Realiza fusões e aquisições? | Item 12 desconsiderado; seus 0,04 vão para 11.1.a, 11.1.b, 11.5 e 11.7 |
+| 1.3 Participa de consórcios, *joint ventures* etc.? | Questão 11.1.c desconsiderada; seus 0,02 vão para 11.3 e 11.4 |
+| 1.4 Utiliza agentes intermediários? | Questão 5.4.1 desconsiderada |
+| 1.5 Participa de licitações/contratos administrativos? | Item 9 desconsiderado; os pesos do item 8 dobram |
+| 1.6 Houve envolvimento da alta direção? | Questões 2.5 e 2.6.1.b desconsideradas |
+| 1.7.a Programa instituído ANTES do ato lesivo? | Aplica-se o item 15 (em vez do 14) |
+| 1.7.b Programa é global? | Redutores 8.6, 8.7, 9.7 e 9.8 desconsiderados |
+
+### Fator multiplicador de 1,25 e programa meramente formal
+
+| Resultado da 2ª etapa | Consequência | Percentual de redução |
 |---|---|---|
-| Inferior a 1% (ex.: 0,8%) | **Não** incide | 0,8% |
-| Igual ou superior a 1% (ex.: 1,0%) | Incide | 1,0% × 1,25 = **1,25%** |
-| Alto, próximo ao teto (ex.: 4,2%) | Incide, mas o teto prevalece | 4,2% × 1,25 = 5,25% → **5,0%** (teto) |
+| Inferior a 1,0% (ex.: 0,8%) | Programa **meramente formal** — art. 5º, § 2º, da Portaria CGU nº 909/2015; o fator **não** incide | **0%** |
+| Igual ou superior a 1,0% (ex.: 1,0%) | Incide o fator 1,25 — Portaria Conjunta CGU nº 6/2022 | 1,0% × 1,25 = **1,25%** |
+| Máximo da planilha (4,0%) | Incide o fator 1,25 | 4,0% × 1,25 = **5,0%** (teto) |
 
-> **Ponto de atenção:** o teto de 5% é aplicado **depois** do multiplicador — do contrário, o fator de 1,25 nunca surtiria efeito nos casos próximos ao teto. A calculadora exibe o valor **pré** e **pós**-multiplicador no painel, no relatório e na minuta, para transparência do cálculo.
+> **Ponto de atenção:** o percentual é levado à dosimetria com as **quatro casas decimais** do relatório da avaliação (ex.: 2,4799%), de modo que a multa seja reproduzível a partir do número impresso.
 
 ### Fluxo
 
@@ -723,11 +739,20 @@ Existe programa de integridade?
 │
 ├─ NÃO (ou não comprovado) → 0%
 │
-└─ SIM → Abrir avaliação completa (planilha CGU — Anexo IV)
-          → Resultado calculado automaticamente (teto de 5%)
+└─ SIM → Abrir avaliação completa
+          → Identificação → Preliminares → Bloco COI → Bloco MPI → Bloco APJ → Resultado
+          → "Aplicar e fechar" leva o percentual à dosimetria
 ```
 
-> A avaliação usa questionário estruturado com dezenas de perguntas nos blocos COI, MPI e APJ, com orientações sobre quais itens se aplicam (MPE, M&A, licitações etc.). Um programa "de papel", sem efetividade comprovada, não gera atenuação.
+### Recursos da avaliação
+
+- **Evidência e observações por quesito:** registre o documento/folha do processo de toda resposta "Sim" ou "Parcialmente"; o botão **i** mostra as formas de comprovação do Manual da CGU.
+- **Salvar avaliação (.json):** mesmo formato da ferramenta da CGU — o arquivo pode ser aberto em qualquer das duas.
+- **Reavaliação:** carrega a avaliação anterior, mostra item a item o que foi ampliado, mantido ou reduzido e gera o comparativo.
+- **Relatório em PDF/Word:** identificação, preliminares, avaliação detalhada e resultado, no modelo da CGU.
+- **Importar autodeclaração da PJ:** lê o arquivo gerado pelo formulário `PI_autodeclaracao_empresa.html` (v4; versões anteriores são aceitas com aviso). As respostas são uma pré-declaração a ser conferida pela comissão.
+
+> Casos salvos em versão anterior da calculadora são recalculados pela metodologia atual ao serem importados, com aviso do percentual antes e depois.
 
 ---
 
@@ -743,26 +768,15 @@ A **publicação extraordinária** é sanção **autônoma**, de caráter pedag�
 - Meio de comunicação de grande circulação local ou nacional (mínimo de 1 dia);
 - Painel visível ao público no próprio estabelecimento.
 
-O prazo de afixação é dosimetrado a partir da **Alíquota de Referência**, calculada após a multa final.
+O prazo de afixação é dosimetrado a partir da **Alíquota de Referência**.
 
 ### Apuração da Alíquota de Referência
 
-| Cenário | Regra | Alíquota de Referência |
-|---|---|---|
-| **A — Regra Geral** | Multa final resultou da aplicação direta da alíquota preliminar (Arts. 22/23), sem interferência dos limites do Art. 25 | A própria **alíquota preliminar** da dosimetria |
-| **B — Regra de Exceção** | Multa final foi alterada pelos limites mínimo/máximo ou pela vantagem auferida (Art. 25) | **(Valor Final da Multa ÷ Faturamento Bruto) × 100** |
+A Alíquota de Referência é **sempre o índice de dosimetria** (agravantes − atenuantes dos arts. 22 e 23), apurado **antes** da incidência dos limites do art. 25.
 
-> A identificação do cenário e o cálculo são automáticos. O instrumento processual deve registrar qual cenário se aplicou e a alíquota resultante.
+> Conforme o Manual de Responsabilização de Entes Privados da CGU (3ª ed.), ainda que o valor final da multa seja definido pelos limites mínimo ou máximo, a duração da publicação é aferida pela alíquota calculada antes de qualquer limite: as balizas do art. 25 buscam a proporcionalidade do **valor** da multa; a proporcionalidade da **duração** da publicação decorre diretamente das agravantes e atenuantes. **Não** se recalcula a alíquota por (Multa Final ÷ Faturamento).
 
-### Proporcionalidade quando aplicados limites legais
-
-Sempre que a multa for balizada pelos limites (piso ou teto), **recalcula-se a alíquota de proporção** para a publicação:
-
-```
-Alíquota de Proporção = (Multa Final ÷ Faturamento Bruto) × 100
-```
-
-> **Exemplo:** Multa fixada no piso de R$ 90.000.000,00 sobre faturamento de R$ 1.060.112.110,00 → Alíquota ≈ **8,5%** → **75 dias** (maior do que os 60 dias correspondentes aos 6% originais). Isso evita que a empresa beneficiada pelo piso receba prazo de publicação menor do que a gravidade real merece.
+> **Exemplo:** índice de 6% e multa fixada no piso de R$ 90.000.000,00 → Alíquota de Referência = **6%** → **60 dias**.
 
 ---
 
@@ -816,7 +830,7 @@ O botão **"Imprimir Relatório Final (PDF)"** aciona o modo de impressão do na
 
 | Botão | Função |
 |---|---|
-| **Imprimir Avaliação PI** | Imprime somente a avaliação do programa de integridade (Etapa 12) |
+| **Imprimir Avaliação PI** | Gera o relatório da avaliação do programa de integridade (Etapa 12), no modelo da CGU |
 | **Gerar Minuta de Relatório** | Gera texto dissertativo técnico-jurídico para a peça processual |
 | **← Recomeçar** | Reinicia o formulário (zera todos os campos) |
 
@@ -851,7 +865,7 @@ A minuta produz texto técnico-jurídico fluido descrevendo: a base de cálculo 
    II  Ressarcimento/Devolução         (0% a 1,0%)
    III Colaboração                     (0% a 1,5%) ← 1-2 cond.: faixa 0,5-1,0%; 3 cond.: 1,5% fixo
    IV  Admissão voluntária             (0% a 2,0%)
-   V   Programa de integridade         (0% a 5,0%) ← [COI×MPI]+APJ × 1,25 (se ≥1%); 5% só se anterior
+   V   Programa de integridade         (0% a 5,0%) ← [(COI×MPI)+APJ] × 1,25 se ≥1%; se <1%: 0% (meramente formal)
 
 5. Índice Final = Σ Agravantes − Σ Atenuantes
 6. Multa Bruta = Faturamento × Índice Final
@@ -861,7 +875,7 @@ A minuta produz texto técnico-jurídico fluido descrevendo: a base de cálculo 
    └─ Se índice ≤ 0: multa = piso mínimo (VA)
    └─ Piso absoluto: R$ 6.000,00
 8. Alíquota de Referência (Publicação):
-   └─ Cenário A: alíquota preliminar │ Cenário B: (Multa Final ÷ Faturamento) × 100
+   └─ Sempre o Índice Final (antes dos limites do Art. 25)
 9. Prazo da Publicação Extraordinária (30 a 120/135 dias)
 ```
 
@@ -958,7 +972,7 @@ A preliminar (R$ 63.606.726,60) está entre piso (R$ 60M) e teto (R$ 212M) → n
 > **Multa Final (Caso I): R$ 63.606.726,60**
 
 #### Passo 6 — Publicação Extraordinária
-Cenário A (multa não limitada) → alíquota 6,0% → **60 dias**.
+Alíquota de Referência = índice de dosimetria = 6,0% → **60 dias**.
 
 ---
 
@@ -974,9 +988,9 @@ Cenário A (multa não limitada) → alíquota 6,0% → **60 dias**.
 A preliminar (R$ 63.606.726,60) ficou **abaixo do piso** → elevada obrigatoriamente:
 > **Multa Final (Caso II): R$ 90.000.000,00**
 
-**Publicação (Cenário B):**
+**Publicação:** a prevalência do piso não altera a Alíquota de Referência.
 ```
-Alíquota = R$ 90.000.000,00 ÷ R$ 1.060.112.110,00 ≈ 8,5% → 75 dias
+Alíquota de Referência = índice de dosimetria = 6,0% → 60 dias
 ```
 
 ---
@@ -1000,7 +1014,7 @@ Multa Preliminar = R$ 74.588,17 × 0% = R$ 0,00
 Piso absoluto (Art. 20, §4º):
 > **Multa Final (Caso III): R$ 6.000,00**
 ```
-Alíquota de Proporção = R$ 6.000,00 ÷ R$ 74.588,17 ≈ 8,0% → 75 dias
+Alíquota de Referência = índice de dosimetria = 0% → 30 dias
 ```
 
 ---
@@ -1050,13 +1064,13 @@ Pelo Art. 25, §2º, a multa é fixada no valor mínimo (vantagem auferida). Se 
 Conforme a Tabela 6 do Manual CGU: **uma ou duas** condições ensejam percentual **discricionário de 0,5% a 1,0%**, que a autoridade fixa segundo a utilidade da colaboração; as **três** condições, simultaneamente, ensejam **1,5% fixo**. A calculadora abre um campo editável (faixa 0,5–1,0%) quando há 1 ou 2 condições e trava em 1,5% quando há 3.
 
 ### O que é o fator de 1,25 no Programa de Integridade?
-Conforme a **Portaria Conjunta CGU nº 6/2022**, ao resultado da planilha `[COI × MPI] + APJ` aplica-se um **fator multiplicador de 1,25** sempre que esse resultado for **igual ou superior a 1%**, respeitado o teto de 5%. O fator **não** incide sobre resultados abaixo de 1%, e o teto de 5% é aplicado **depois** do multiplicador (ex.: 4,2% × 1,25 = 5,25% → limitado a 5,0%).
+Conforme a **Portaria Conjunta CGU nº 6/2022**, ao resultado da planilha `[COI × MPI] + APJ` aplica-se um **fator multiplicador de 1,25** sempre que esse resultado for **igual ou superior a 1%**, respeitado o teto de 5%. Resultado **inferior a 1%** caracteriza programa **meramente formal** e **não gera redução** (art. 5º, § 2º, da Portaria CGU nº 909/2015). O máximo da planilha (4,0%) × 1,25 corresponde exatamente ao teto de 5,0%.
 
 ### O programa de integridade posterior ao ato lesivo pode atenuar?
-Sim, mas com percentual reduzido (bloco APJ-Posterior). O máximo de 5% é exclusivo de programas preexistentes.
+Sim, mas com percentual reduzido (item 15 do bloco APJ, teto de 0,30% em vez de 1,30%). O máximo de 5% é exclusivo de programas preexistentes.
 
 ### Como funciona a publicação quando a multa é ajustada pelos limites?
-Aplica-se o Cenário B: alíquota de referência = (Multa Final ÷ Faturamento) × 100, garantindo que o prazo reflita a gravidade proporcional real.
+A Alíquota de Referência **não muda**: é sempre o índice de dosimetria (agravantes − atenuantes), apurado antes dos limites do art. 25. A prevalência do piso ou do teto afeta o valor da multa, não o prazo da publicação.
 
 ### Qual o efeito do acordo de leniência na dosimetria?
 Reduz **até 2/3** da multa, **isenta** da publicação extraordinária e da proibição de receber incentivos públicos. Exige admissão integral da responsabilidade e cooperação plena.
