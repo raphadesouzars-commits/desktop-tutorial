@@ -18,7 +18,11 @@
   "licença sem remuneração",
   "afastamento judicial",
   "empresa inativa",
-  "empresa familiar"
+  "empresa familiar",
+  "administrar a empresa",
+  "sócio-administrador",
+  "sócia-administradora",
+  "gerir empresa"
  ],
  "variantes": [
   {
@@ -231,6 +235,49 @@
     {
      "t": "p",
      "x": "Portanto, afastada a incidência da Lei de Conflito de Interesses, este caso será tratado como uma consulta a esta Corregedoria que, em decorrência de previsões legais expressas, esclarece que não é permitido o exercício da atividade de administração de empresa mesmo na situação em que {{g:o servidor|a servidora}} se encontra {{g:afastado|afastada}} da função pública por determinação judicial, pois o vínculo com a administração pública permanece vigente, inclusive com a percepção da remuneração a que tem direito como ocupante do cargo de {{cargo}}."
+    }
+   ]
+  },
+  {
+   "id": "gerencia_em_exercicio_vedada",
+   "rotulo": "Gerência ou administração de empresa por servidor em exercício, inclusive de fato ou por procuração – vedada (art. 117, X)",
+   "resultado": "outro",
+   "quandoUsar": "Servidor em exercício que pretende ser sócio-administrador, gerente ou administrador, ou conduzir de fato empresa em nome de familiar.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "GERÊNCIA OU ADMINISTRAÇÃO DE SOCIEDADE PRIVADA.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Vedação prevista no art. 117, inciso X, da Lei nº 8.112, de 1990."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 8.112, de 11 de dezembro de 1990, dispõe:"
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 117. Ao servidor é proibido:",
+      "(...)",
+      "X - participar de gerência ou administração de sociedade privada, personificada ou não personificada, exercer o comércio, exceto na qualidade de acionista, cotista ou comanditário;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "A vedação alcança o exercício efetivo da gerência, ainda que o servidor não figure no contrato social ou atue por procuração, e independe do ramo ou do porte da empresa. É admitida somente a condição de acionista, cotista ou comanditário, sem atos de gestão."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, a situação relatada ({{atividade_caso}}) não pode ser autorizada, por configurar gerência ou administração de sociedade privada, vedada pelo art. 117, inciso X, da Lei nº 8.112, de 1990. Nada obsta a que {{g:o servidor|a servidora}} participe do capital como cotista, sem exercer a gerência, desde que a empresa não tenha interesse em decisão sua."
     }
    ]
   }

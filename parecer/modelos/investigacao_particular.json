@@ -1,0 +1,71 @@
+{
+ "id": "investigacao_particular",
+ "nome": "Detetive ou investigador particular; pesquisa de bens e pessoas",
+ "grupo": "Atuar ou interagir com o mercado (A.1)",
+ "descricao": "Usar quando o servidor pretende atuar como detetive particular, localizar pessoas ou bens ou fazer levantamento patrimonial.",
+ "palavrasChave": [
+  "detetive",
+  "investigação particular",
+  "investigador",
+  "levantamento patrimonial",
+  "localização de bens",
+  "inteligência privada"
+ ],
+ "variantes": [
+  {
+   "id": "investigacao_conflito",
+   "rotulo": "Investigação particular ou levantamento patrimonial – conflito",
+   "resultado": "conflito",
+   "quandoUsar": "Servidor com acesso a bases de dados da RFB que pretende prestar serviços de investigação, localização de pessoas ou bens ou levantamento patrimonial.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "INVESTIGAÇÃO PARTICULAR.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Configura conflito de interesses."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    },
+    {
+     "id": "relacao_funcao",
+     "rotulo": "Relação com o trabalho do servidor na RFB (completa \"No caso concreto, ...\")",
+     "exemplo": "o servidor atua na conferência de bagagens no mesmo aeroporto em que receberia os clientes",
+     "obrigatorio": true,
+     "multilinha": true
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
+      "I - divulgar ou fazer uso de informação privilegiada, em proveito próprio ou de terceiro, obtida em razão das atividades exercidas;",
+      "(...)",
+      "III - exercer, direta ou indiretamente, atividade que em razão da sua natureza seja incompatível com as atribuições do cargo ou emprego, considerando-se como tal, inclusive, a atividade desenvolvida em áreas ou matérias correlatas;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "A coleta de informações sobre pessoas, vínculos e patrimônio é atividade próxima das desempenhadas pela RFB e tem como matéria-prima dados do mesmo tipo dos protegidos pelo sigilo fiscal. Há risco relevante de uso, ou de aparência de uso, de informações e técnicas obtidas em razão do cargo, o que não se afasta com o compromisso de não consultar sistemas."
+    },
+    {
+     "t": "p",
+     "x": "No caso concreto, {{relacao_funcao}}."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}}, concomitante com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º da Lei nº 12.813, de 2013."
+    }
+   ]
+  }
+ ]
+}

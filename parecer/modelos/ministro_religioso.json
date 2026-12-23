@@ -1,0 +1,61 @@
+{
+ "id": "ministro_religioso",
+ "nome": "Ministro religioso (pastor, padre, diácono, dirigente espiritual)",
+ "grupo": "Outras situações",
+ "descricao": "Usar quando o servidor pretende exercer função de culto ou assistência religiosa. Para presidência ou tesouraria da entidade, use os modelos próprios.",
+ "palavrasChave": [
+  "pastor",
+  "ministro religioso",
+  "diácono",
+  "padre",
+  "sacerdote",
+  "culto",
+  "capelão",
+  "missionário"
+ ],
+ "variantes": [
+  {
+   "id": "culto_assistencia_religiosa",
+   "rotulo": "Função de culto ou assistência religiosa – sem conflito, com ressalvas",
+   "resultado": "sem_conflito_ressalvas",
+   "quandoUsar": "Função religiosa sem gestão financeira ou representação da entidade, ainda que com ajuda de custo.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "FUNÇÃO RELIGIOSA.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+    },
+    {
+     "t": "p",
+     "x": "O exercício de culto e a assistência religiosa são livres (art. 5º, inciso VI, da Constituição Federal) e não guardam relação com as atribuições do cargo ocupado {{g:pelo servidor|pela servidora}}."
+    },
+    {
+     "t": "p",
+     "x": "{{g:O servidor|A servidora}} não deve representar a entidade perante a RFB ou outra repartição pública, inclusive em assuntos de imunidade, cadastro ou débitos (art. 5º, inciso IV, da Lei nº 12.813, de 2013, e art. 117, inciso XI, da Lei nº 8.112, de 1990)."
+    },
+    {
+     "t": "p",
+     "x": "Caso pessoa ou empresa com quem {{g:o servidor|a servidora}} se relacione na atividade privada figure em procedimento ou processo sob sua atuação na RFB, deverá declarar-se {{g:impedido|impedida}} e comunicar o fato à chefia imediata."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
+    }
+   ]
+  }
+ ]
+}

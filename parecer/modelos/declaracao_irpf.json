@@ -18,7 +18,9 @@
   "certificado digital",
   "sigilo fiscal",
   "declaração pré-preenchida",
-  "elaborar declaração"
+  "elaborar declaração",
+  "declarações de terceiros",
+  "declaração de vizinhos"
  ],
  "variantes": [
   {
@@ -117,6 +119,53 @@
     {
      "t": "p",
      "x": "Ante o exposto, a {{orgao_corregedoria}} entende que o exercício da atividade descrita {{g:pelo servidor|pela servidora}} é compatível com as atribuições do cargo de {{cargo}}, observadas as ressalvas acima."
+    }
+   ]
+  },
+  {
+   "id": "dirpf_terceiros_conflito",
+   "rotulo": "Elaborar declarações de terceiros (clientes, vizinhos, colegas), com ou sem pagamento – conflito",
+   "resultado": "conflito",
+   "quandoUsar": "A declaração não é do cônjuge, companheiro ou parente até o segundo grau, ou há contraprestação.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "ELABORAÇÃO DE DECLARAÇÕES DE TERCEIROS.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Configura conflito de interesses."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
+      "(...)",
+      "II - exercer atividade que implique a prestação de serviços ou a manutenção de relação de negócio com pessoa física ou jurídica que tenha interesse em decisão do agente público ou de colegiado do qual este participe;",
+      "(...)",
+      "III - exercer, direta ou indiretamente, atividade que em razão da sua natureza seja incompatível com as atribuições do cargo ou emprego, considerando-se como tal, inclusive, a atividade desenvolvida em áreas ou matérias correlatas;",
+      "(...)",
+      "IV - atuar, ainda que informalmente, como procurador, consultor, assessor ou intermediário de interesses privados nos órgãos ou entidades da administração pública direta ou indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "A elaboração de declarações de terceiros é prestação de assessoria em matéria própria das atribuições da RFB, a contribuintes com interesse em decisões do órgão. A incompatibilidade existe com ou sem remuneração e independe de registro profissional em contabilidade, atividade que a Portaria RFB nº 444, de 23 de março de 2015, declara incompatível com a Carreira."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}}, concomitante com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º da Lei nº 12.813, de 2013."
     }
    ]
   }

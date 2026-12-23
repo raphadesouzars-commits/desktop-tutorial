@@ -1,0 +1,126 @@
+{
+ "id": "turismo",
+ "nome": "Guia de turismo, agente de viagens e excursões",
+ "grupo": "Atuar ou interagir com o mercado (A.1)",
+ "descricao": "Usar quando o servidor pretende atuar como guia, organizar excursões ou vender viagens.",
+ "palavrasChave": [
+  "guia de turismo",
+  "excursão",
+  "excursões",
+  "agente de viagens",
+  "agência de viagens",
+  "turismo"
+ ],
+ "variantes": [
+  {
+   "id": "turismo_ressalvas",
+   "rotulo": "Guia ou agente de viagens, sem relação com a fiscalização de bagagem – sem conflito, com ressalvas",
+   "resultado": "sem_conflito_ressalvas",
+   "quandoUsar": "Turismo nacional ou receptivo, sem relação com a unidade ou as atribuições do servidor.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "ATIVIDADE DE TURISMO.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
+      "(...)",
+      "II - exercer atividade que implique a prestação de serviços ou a manutenção de relação de negócio com pessoa física ou jurídica que tenha interesse em decisão do agente público ou de colegiado do qual este participe;",
+      "(...)",
+      "III - exercer, direta ou indiretamente, atividade que em razão da sua natureza seja incompatível com as atribuições do cargo ou emprego, considerando-se como tal, inclusive, a atividade desenvolvida em áreas ou matérias correlatas;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "A atividade de turismo, por si só, não é materialmente incompatível com o cargo ocupado {{g:pelo servidor|pela servidora}}. Não deve, contudo, envolver orientação a viajantes sobre a fiscalização de bagagem ou o contorno de limites e controles aduaneiros."
+    },
+    {
+     "t": "p",
+     "x": "Caso pessoa ou empresa com quem {{g:o servidor|a servidora}} se relacione na atividade privada figure em procedimento ou processo sob sua atuação na RFB, deverá declarar-se {{g:impedido|impedida}} e comunicar o fato à chefia imediata."
+    },
+    {
+     "t": "p",
+     "x": "Ressalta-se que a atividade não pode implicar gerência ou administração de sociedade privada nem o exercício do comércio, vedados ao servidor em atividade pelo art. 117, inciso X, da Lei nº 8.112, de 1990."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
+    }
+   ]
+  },
+  {
+   "id": "turismo_compras_conflito",
+   "rotulo": "Excursões de compras ou ao exterior por servidor que atua no controle aduaneiro – conflito",
+   "resultado": "conflito",
+   "quandoUsar": "Os viajantes ou suas bagagens se sujeitam à fiscalização da unidade do servidor, ou o serviço inclui orientação sobre bagagem.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "EXCURSÕES DE COMPRAS.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Configura conflito de interesses."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    },
+    {
+     "id": "relacao_funcao",
+     "rotulo": "Relação com o trabalho do servidor na RFB (completa \"No caso concreto, ...\")",
+     "exemplo": "o servidor atua na conferência de bagagens no mesmo aeroporto em que receberia os clientes",
+     "obrigatorio": true,
+     "multilinha": true
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
+      "I - divulgar ou fazer uso de informação privilegiada, em proveito próprio ou de terceiro, obtida em razão das atividades exercidas;",
+      "(...)",
+      "II - exercer atividade que implique a prestação de serviços ou a manutenção de relação de negócio com pessoa física ou jurídica que tenha interesse em decisão do agente público ou de colegiado do qual este participe;",
+      "(...)",
+      "III - exercer, direta ou indiretamente, atividade que em razão da sua natureza seja incompatível com as atribuições do cargo ou emprego, considerando-se como tal, inclusive, a atividade desenvolvida em áreas ou matérias correlatas;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "Os participantes das viagens têm interesse direto no controle de bagagem e de mercadorias exercido pela RFB, e o servidor conhece os critérios de seleção e conferência."
+    },
+    {
+     "t": "p",
+     "x": "No caso concreto, {{relacao_funcao}}."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}}, concomitante com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º da Lei nº 12.813, de 2013."
+    }
+   ]
+  }
+ ]
+}

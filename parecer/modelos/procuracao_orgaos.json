@@ -1,0 +1,120 @@
+{
+ "id": "procuracao_orgaos",
+ "nome": "Procuração e representação de terceiros perante órgãos públicos",
+ "grupo": "Consultoria e procuração (A.2)",
+ "descricao": "Usar quando o servidor pretende representar pessoa ou empresa, inclusive de familiar, perante a RFB ou outra repartição.",
+ "palavrasChave": [
+  "procuração",
+  "procurador",
+  "representar",
+  "representante",
+  "intermediário",
+  "e-cac",
+  "parcelamento",
+  "regularizar"
+ ],
+ "variantes": [
+  {
+   "id": "procuracao_conflito",
+   "rotulo": "Atuar como procurador ou intermediário de pessoa ou empresa perante repartição pública – vedado",
+   "resultado": "conflito",
+   "quandoUsar": "Servidor que pretende usar procuração, inclusive eletrônica, protocolar pedidos, negociar débitos ou acompanhar processos de terceiros, com ou sem remuneração.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "ATUAÇÃO COMO PROCURADOR PERANTE REPARTIÇÃO PÚBLICA.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Configura conflito de interesses."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
+      "(...)",
+      "IV - atuar, ainda que informalmente, como procurador, consultor, assessor ou intermediário de interesses privados nos órgãos ou entidades da administração pública direta ou indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "A Lei nº 8.112, de 11 de dezembro de 1990, também veda a conduta:"
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 117. Ao servidor é proibido:",
+      "(...)",
+      "XI - atuar como procurador ou intermediário, junto a repartições públicas, salvo quando se tratar de benefícios previdenciários ou assistenciais de parentes até o segundo grau, e de cônjuge ou companheiro;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "A exceção legal alcança somente benefícios previdenciários ou assistenciais de parentes até o segundo grau, cônjuge ou companheiro. Não abrange interesses de empresa nem matéria tributária, mesmo que a atuação seja gratuita e em favor de familiar, e independe de ser presencial ou eletrônica."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}}, concomitante com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º da Lei nº 12.813, de 2013."
+    }
+   ]
+  },
+  {
+   "id": "beneficio_previdenciario_parente",
+   "rotulo": "Requerer benefício previdenciário ou assistencial de parente até o segundo grau, cônjuge ou companheiro – permitido",
+   "resultado": "sem_conflito_ressalvas",
+   "quandoUsar": "A representação se limita a benefício previdenciário ou assistencial das pessoas indicadas na exceção legal.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "BENEFÍCIO PREVIDENCIÁRIO DE FAMILIAR.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+    },
+    {
+     "t": "p",
+     "x": "A Lei nº 8.112, de 11 de dezembro de 1990, assim dispõe:"
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 117. Ao servidor é proibido:",
+      "(...)",
+      "XI - atuar como procurador ou intermediário, junto a repartições públicas, salvo quando se tratar de benefícios previdenciários ou assistenciais de parentes até o segundo grau, e de cônjuge ou companheiro;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "A situação relatada está na exceção prevista na parte final do dispositivo. A atuação deve limitar-se ao benefício, sem invocar a condição de {{g:servidor|servidora}} e sem uso de sistemas ou informações a que tenha acesso em razão do cargo."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
+    }
+   ]
+  }
+ ]
+}

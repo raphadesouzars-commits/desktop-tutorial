@@ -8,6 +8,7 @@
    parecer/precedentes_cgu.json (ementas da CGU; atualize com atualizar_precedentes.py)
    parecer/app.casos.js  (versão 2: casos guardados, desfazer, campos pendentes, edição na prévia, tempos)
    parecer/situacoes_tracos.json (o que distingue cada situação dentro da atividade)
+   parecer/app.juizo.js  (o que o gerador presume e o que deixa para o parecerista; regras em juizo.json, geradas por gerar_juizo.py)
    parecer/kb_local.json (instruções, regras e normativos para o prompt do Copilot Chat; gerar_kb_local.py)
 Uso:  python3 parecer/build.py
 """
@@ -40,6 +41,7 @@ def main():
         sys.exit("ids de atividade repetidos")
     logo = (AQUI / "cabecalho.jpg").read_bytes()
     html = (AQUI / "app.src.html").read_text(encoding="utf8")
+    html = html.replace("/*__APP_JUIZO__*/", (AQUI / "app.juizo.js").read_text(encoding="utf8").replace('/*__JUIZO__*/{"nucleo":{},"vedadas":[],"temas":[]}', json.dumps(json.loads((AQUI / "juizo.json").read_text(encoding="utf8")), ensure_ascii=False, separators=(",", ":"))))
     html = html.replace("/*__APP_CASOS__*/", (AQUI / "app.casos.js").read_text(encoding="utf8"))
     tracos = {k: v for k, v in json.loads((AQUI / "situacoes_tracos.json").read_text(encoding="utf8")).items() if k[0] != "_"}
     variantes = {m["id"]: {v["id"] for v in m["variantes"]} for m in modelos}

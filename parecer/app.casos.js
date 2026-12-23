@@ -33,7 +33,7 @@ const E_CHK = ["converter","incluirEnc","termo","resumo","novaConsulta", ...ROMA
 function temConteudo(){ return !!atv || E_VAL.some(id => !["data","cargoSel","genero","tipo","cidade"].includes(id) && $(id).value.trim()); }
 function capturar(){
   const v = {}, c = {}; E_VAL.forEach(id => v[id] = $(id).value); E_CHK.forEach(id => c[id] = $(id).checked);
-  return {v, c, atv: atv ? atv.id : "", vari: vari ? vari.id : "", res: resPrincipal, rot: rotPrincipal, extras: extras.map(e => ({a: e.a.id, v: e.v.id, res: e.res, rot: e.rot})),
+  return {v, c, atv: atv ? atv.id : "", vari: vari ? vari.id : "", res: resPrincipal, dec: DECIDIDO, auto: AUTO_ATV, seg: ATV_SEGURA, rot: rotPrincipal, extras: extras.map(e => ({a: e.a.id, v: e.v.id, res: e.res, rot: e.rot})),
     campos: {...valoresCampos}, opc: {...valoresOpc}, citados: [...citados].sort(), itens: itensPedido.map(i => ({...i})), porItem: $("porItem") ? $("porItem").checked : true,
     ementa: ementaEditada ? $("ementaTxt").value : null, ementaDe, ed: [...EDICOES], fund: fundExterno, e1: LOC.e1, termos: LOC.termos, aplicado: LOC.aplicado, info: $("arqInfo").innerHTML};
 }
@@ -53,7 +53,7 @@ function aplicarEstado0(e, mesmoCaso){
   if (e.vari && (!vari || vari.id !== e.vari)) toast("A situação usada neste caso não existe mais nesta versão; confira a escolha.");
   resPrincipal = e.res || ""; rotPrincipal = e.rot || null;
   extras.length = 0; (e.extras || []).forEach(x => { const a = MODELOS.find(m => m.id === x.a); if (a) extras.push({a, v: a.variantes.find(v => v.id === x.v) || a.variantes[0], res: x.res, rot: x.rot}); });
-  itensPedido = (e.itens || []).map(i => ({...i})); itensSig = $("q2").value + "|" + (vari ? vari.id : "");
+  itensPedido = (e.itens || []).map(i => ({...i})); itensSig = sigItens(); DECIDIDO = e.dec !== undefined ? e.dec : true; AUTO_ATV = !!e.auto; ATV_SEGURA = e.seg !== false; juizoSig = ""; { const r = resPrincipal, dd = DECIDIDO; DECIDIDO = true; julgarPrincipal(); resPrincipal = r; DECIDIDO = dd; juizoSig = sigJuizo(); }
   montarItens(); if ($("porItem")) $("porItem").checked = e.porItem !== false;
   const ef = vari ? resEf() : []; sigRes = [...new Set(ef)].sort().join(",");
   $("lblTermo").style.display = ef.some(r => r.startsWith("sem_")) ? "" : "none";
@@ -165,14 +165,14 @@ function desenharFaltas(rotulos){
       const a = alvo(f), sg = ehSig(f.k), d = document.createElement("div"), l = document.createElement("label");
       const c = document.createElement(!sg && /^(TEXTAREA|SELECT)$/.test(a.tagName) ? a.tagName : "input"); if (c.tagName === "SELECT") c.innerHTML = a.innerHTML; else if (c.tagName === "INPUT") c.type = !sg && a.type === "date" ? "date" : "text"; else c.rows = 3;
       const orig = !sg && a.id && document.querySelector(`label[for="${a.id}"]`), t = f.k === "cidade" || sg ? f.rot : orig ? orig.textContent : !sg && a.previousElementSibling && a.previousElementSibling.tagName === "LABEL" ? a.previousElementSibling.textContent : f.rot;
-      const itf = f.k.match(/^(conclusao do|fundamento do impedimento,) item (\S+)$/); l.textContent = itf ? (itf[1][0] === "c" ? "Conclusão da atividade " : "Fundamento do impedimento da atividade ") + itf[2] + ")" : f.k === "respostas do formulario seci" ? "O que o servidor pretende fazer (pergunta 2)" : t; c.id = "falta" + i; l.htmlFor = c.id; c.dataset.rot = chaveRot(f.r); c.dataset.k = f.k; if (!sg && a.placeholder) c.placeholder = a.placeholder;
+      const itf = f.k.match(/^(conclusao do|fundamento do impedimento,) item (\S+)$/); l.textContent = itf ? (itf[1][0] === "c" ? "Conclusão da atividade " : "Fundamento do impedimento da atividade ") + itf[2] + ")" : f.k === "conclusao da analise" ? "Conclusão deste caso" : f.k === "respostas do formulario seci" ? "O que o servidor pretende fazer (pergunta 2)" : t; c.id = "falta" + i; l.htmlFor = c.id; c.dataset.rot = chaveRot(f.r); c.dataset.k = f.k; if (!sg && a.placeholder) c.placeholder = a.placeholder;
       c.oninput = () => { const x = alvo(f); if (!x) return; if (sg){ x.nome = c.value; salvarCfg(); montarCfg(); render(); } else { x.value = c.value; x.dispatchEvent(new Event(x.tagName === "SELECT" ? "change" : "input", {bubbles: true})); if (f.k === "cidade") salvarUltimos(); } };
       if (!["nº", "processo", "data", "ano", "matricula"].includes(f.k)) d.className = "larga"; d.append(l, c); if (sg && !FALTAS.slice(0, i).some(o => ehSig(o.k))){ const h = document.createElement("p"); h.className = "hint"; h.textContent = "Os nomes dos signatários ficam salvos neste navegador; só são pedidos uma vez."; d.append(h); }
       box.appendChild(d);
     });
   }
   let n = 0;
-  box.querySelectorAll("[data-k]").forEach(c => { const f = FALTAS.find(f => f.k === c.dataset.k), a = alvo(f), v = (ehSig(f.k) ? a.nome : a.value) || ""; if (c !== document.activeElement && c.value !== v) c.value = v; const ok = !!v.trim(); if (!ok) n++; c.parentElement.classList.toggle("falta-ok", ok); });
+  box.querySelectorAll("[data-k]").forEach(c => { const f = FALTAS.find(f => f.k === c.dataset.k), a = alvo(f), v = (ehSig(f.k) ? a.nome : a.value) || ""; if (c !== document.activeElement && c.value !== v) c.value = v; const ok = f.k === "conclusao da analise" ? v !== "pendente" : !!v.trim(); if (!ok) n++; c.parentElement.classList.toggle("falta-ok", ok); });
   $("faltasTit").textContent = n ? `Falta preencher (${n})` : "Tudo preenchido"; $("faltasDica").style.display = n ? "" : "none";
 }
 function resumoServidor(){ const d = dados(); $("servResumo").textContent = d.nome ? "- " + [d.nome, d.sigla, d.matricula, d.unidade].filter(Boolean).join(" · ") : ""; }

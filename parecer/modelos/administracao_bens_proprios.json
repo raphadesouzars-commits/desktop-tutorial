@@ -17,7 +17,12 @@
   "gerente delegado",
   "administrador não sócio",
   "antecipação de legítima",
-  "gerência de aluguel"
+  "gerência de aluguel",
+  "aluguel",
+  "alugar",
+  "temporada",
+  "airbnb",
+  "apartamento"
  ],
  "variantes": [
   {
@@ -221,6 +226,45 @@
     {
      "t": "p",
      "x": "Feitas as considerações acima, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de administração de bens próprios no formato de Eireli com constituição de administrador não configura conflito de interesses, desde que observadas as ressalvas acima."
+    }
+   ]
+  },
+  {
+   "id": "imovel_proprio_pessoa_fisica",
+   "rotulo": "Aluguel de imóvel próprio como pessoa física, inclusive por temporada – sem conflito, com ressalvas",
+   "resultado": "sem_conflito_ressalvas",
+   "quandoUsar": "Exploração do próprio bem pela pessoa física, sem empresa e sem serviços de hospedagem organizados.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "LOCAÇÃO DE IMÓVEL PRÓPRIO.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+    },
+    {
+     "t": "p",
+     "x": "A locação de imóvel próprio pela pessoa física é ato de administração do patrimônio pessoal, sem relação com as atribuições do cargo. A situação seria diversa se houvesse organização empresarial da atividade sob gerência {{g:do servidor|da servidora}}, em razão do art. 117, inciso X, da Lei nº 8.112, de 1990."
+    },
+    {
+     "t": "p",
+     "x": "Caso pessoa ou empresa com quem {{g:o servidor|a servidora}} se relacione na atividade privada figure em procedimento ou processo sob sua atuação na RFB, deverá declarar-se {{g:impedido|impedida}} e comunicar o fato à chefia imediata."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
     }
    ]
   }

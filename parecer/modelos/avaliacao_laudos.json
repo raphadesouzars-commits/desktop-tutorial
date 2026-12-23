@@ -1,0 +1,126 @@
+{
+ "id": "avaliacao_laudos",
+ "nome": "Avaliação de bens e laudos técnicos para particulares",
+ "grupo": "Atuar ou interagir com o mercado (A.1)",
+ "descricao": "Usar quando o servidor pretende elaborar laudos ou avaliações de imóveis, terras, obras, máquinas ou outros bens para particulares. Para nomeação por juiz, use perito judicial.",
+ "palavrasChave": [
+  "laudo",
+  "laudos",
+  "avaliação de imóveis",
+  "avaliador",
+  "parecer técnico",
+  "terra nua",
+  "vistoria"
+ ],
+ "variantes": [
+  {
+   "id": "laudo_ressalvas",
+   "rotulo": "Laudos sem finalidade tributária ou aduaneira – sem conflito, com ressalvas",
+   "resultado": "sem_conflito_ressalvas",
+   "quandoUsar": "Laudos para finalidade particular, sem uso perante a RFB e sem relação com a função do servidor.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "LAUDOS E AVALIAÇÕES.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
+      "(...)",
+      "II - exercer atividade que implique a prestação de serviços ou a manutenção de relação de negócio com pessoa física ou jurídica que tenha interesse em decisão do agente público ou de colegiado do qual este participe;",
+      "(...)",
+      "III - exercer, direta ou indiretamente, atividade que em razão da sua natureza seja incompatível com as atribuições do cargo ou emprego, considerando-se como tal, inclusive, a atividade desenvolvida em áreas ou matérias correlatas;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "A elaboração de laudos e avaliações técnicas, por si só, não é materialmente incompatível com o cargo ocupado {{g:pelo servidor|pela servidora}}. Os laudos não podem destinar-se a instruir declaração, defesa, pedido ou processo perante a RFB."
+    },
+    {
+     "t": "p",
+     "x": "Caso pessoa ou empresa com quem {{g:o servidor|a servidora}} se relacione na atividade privada figure em procedimento ou processo sob sua atuação na RFB, deverá declarar-se {{g:impedido|impedida}} e comunicar o fato à chefia imediata."
+    },
+    {
+     "t": "p",
+     "x": "Ressalta-se que a atividade não pode implicar gerência ou administração de sociedade privada nem o exercício do comércio, vedados ao servidor em atividade pelo art. 117, inciso X, da Lei nº 8.112, de 1990."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
+    }
+   ]
+  },
+  {
+   "id": "laudo_conflito",
+   "rotulo": "Laudos que podem ser usados perante a RFB ou em matéria da função do servidor – conflito",
+   "resultado": "conflito",
+   "quandoUsar": "O laudo serve de prova a contribuintes perante a RFB, ou o servidor analisa documentos do mesmo tipo.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "LAUDOS PARA CONTRIBUINTES.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Configura conflito de interesses."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    },
+    {
+     "id": "relacao_funcao",
+     "rotulo": "Relação com o trabalho do servidor na RFB (completa \"No caso concreto, ...\")",
+     "exemplo": "o servidor atua na conferência de bagagens no mesmo aeroporto em que receberia os clientes",
+     "obrigatorio": true,
+     "multilinha": true
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
+      "(...)",
+      "II - exercer atividade que implique a prestação de serviços ou a manutenção de relação de negócio com pessoa física ou jurídica que tenha interesse em decisão do agente público ou de colegiado do qual este participe;",
+      "(...)",
+      "III - exercer, direta ou indiretamente, atividade que em razão da sua natureza seja incompatível com as atribuições do cargo ou emprego, considerando-se como tal, inclusive, a atividade desenvolvida em áreas ou matérias correlatas;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "Ao produzir laudo destinado a comprovar fatos perante a RFB, o servidor presta serviço a interessado em decisão do órgão e elabora prova do mesmo tipo da que o órgão examina."
+    },
+    {
+     "t": "p",
+     "x": "No caso concreto, {{relacao_funcao}}."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}}, concomitante com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º da Lei nº 12.813, de 2013."
+    }
+   ]
+  }
+ ]
+}

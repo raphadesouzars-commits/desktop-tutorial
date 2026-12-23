@@ -1,0 +1,62 @@
+{
+ "id": "conselho_administracao",
+ "nome": "Conselho de administração ou diretoria de empresa",
+ "grupo": "Atuar ou interagir com o mercado (A.1)",
+ "descricao": "Usar quando o servidor é convidado para conselho de administração, conselho consultivo ou diretoria de sociedade empresária.",
+ "palavrasChave": [
+  "conselho de administração",
+  "conselheiro independente",
+  "companhia",
+  "diretor de empresa",
+  "conselho consultivo"
+ ],
+ "variantes": [
+  {
+   "id": "conselho_administracao_vedado",
+   "rotulo": "Membro de conselho de administração ou diretor de sociedade privada – vedado (art. 117, X)",
+   "resultado": "outro",
+   "quandoUsar": "Órgão de administração de sociedade privada. Se a empresa tiver interesse em decisões do servidor ou da sua unidade, troque a conclusão para conflito.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "ADMINISTRAÇÃO DE SOCIEDADE PRIVADA.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Vedação prevista no art. 117, inciso X, da Lei nº 8.112, de 1990."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 8.112, de 11 de dezembro de 1990, dispõe:"
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 117. Ao servidor é proibido:",
+      "(...)",
+      "X - participar de gerência ou administração de sociedade privada, personificada ou não personificada, exercer o comércio, exceto na qualidade de acionista, cotista ou comanditário;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "O conselho de administração é órgão de administração da companhia (art. 138 da Lei nº 6.404, de 15 de dezembro de 1976). A participação como membro desse órgão ou como diretor enquadra-se, assim, na vedação legal, ainda que na condição de conselheiro independente."
+    },
+    {
+     "t": "p",
+     "x": "Se a empresa tiver interesse em decisão {{g:do servidor|da servidora}} ou for acompanhada pela unidade em que atua, a situação configura também conflito de interesses (art. 5º, incisos I, II e III, da Lei nº 12.813, de 2013)."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, a situação relatada ({{atividade_caso}}) não pode ser autorizada, por configurar participação na administração de sociedade privada, vedada pelo art. 117, inciso X, da Lei nº 8.112, de 1990."
+    }
+   ]
+  }
+ ]
+}

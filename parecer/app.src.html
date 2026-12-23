@@ -100,6 +100,8 @@ nav.tabs button.on{background:var(--gold);border-color:var(--gold);color:var(--n
 nav.tabs button.on small{color:var(--navy-800)}
 details>summary{color:var(--navy-900)}
 .aviso{border:1px solid #f0d9a8}
+.juizo{border:1px solid #c0392b;border-left-width:5px;background:#fdf1ef;color:#5b1a12;border-radius:6px;padding:9px 11px;margin-top:10px;font-size:13px}
+.juizo.leve{border-color:#d8a72b;background:#fff9e8;color:#5a4300}.juizo ul{margin:5px 0 7px 18px;padding:0}.juizo p{margin:4px 0 6px}.juizo button{margin:2px 0}
 .pchip{color:var(--navy-700)}
 .actions{background:var(--bg)}
 #paneAI{max-width:1500px;margin:0 auto;padding:18px}
@@ -176,6 +178,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 
   <div class="card">
     <h2><span class="n">3</span>Atividade e situação</h2>
+    <div id="juizoBox" aria-live="polite"></div>
     <div id="sugestoes"></div>
     <details id="trocarBox" open>
       <summary id="trocarTit">Escolher a atividade</summary>
@@ -524,22 +527,24 @@ let fundExterno = null;  // fundamentação vinda do Copilot Chat (validada), qu
 let rotPrincipal = null;  // como citar a atividade principal quando há mais de uma
 const rotPadrao = m => { const t = m.nome.replace(/\s*\(.*?\)/g,"").replace(/\s+–.*$/,"").trim(); return /^[A-ZÀ-Ý]{2}/.test(t) ? t : t[0].toLowerCase() + t.slice(1); };
 let resPrincipal = "";   // conclusão escolhida para a atividade principal ("" = a do modelo)
-const RES_ROT = {sem_conflito:"Sem conflito de interesses (autorização sem ressalvas)", sem_conflito_ressalvas:"Sem conflito, com ressalvas (autorização condicionada a Termo de Compromisso)", conflito:"Risco relevante de conflito de interesses (não autorizar)", outro:"Impedimento de outra ordem / devolução"};
+const RES_ROT = {sem_conflito:"Sem conflito de interesses (autorização sem ressalvas)", sem_conflito_ressalvas:"Sem conflito, com ressalvas (autorização condicionada a Termo de Compromisso)", conflito:"Risco relevante de conflito de interesses (não autorizar)", outro:"Impedimento de outra ordem / devolução", complementar:"Faltam informações (pedir complementação antes de concluir)"};
 /* troca a conclusão do modelo pela escolhida no caso concreto: ementa e parágrafo final mudam; os fundamentos do modelo permanecem para revisão */
 function efetiva(p){
   const v = p.v, r = p.res;
   if (!r || r === v.resultado) return v;
   const at = `Pedido de autorização para exercício da atividade de ${p.rot}, concomitante com o cargo de {{cargo}}.`;
-  const EM = {sem_conflito:"Não configura conflito de interesses.", sem_conflito_ressalvas:"Não configura conflito de interesses, desde que observadas as ressalvas.", conflito:"Configura conflito de interesses.", outro:"Impedimento de outra ordem."};
+  const EM = {sem_conflito:"Não configura conflito de interesses.", sem_conflito_ressalvas:"Não configura conflito de interesses, desde que observadas as ressalvas.", conflito:"Configura conflito de interesses.", outro:"Impedimento de outra ordem.", complementar:"Informações insuficientes. Retorno para complementação.", pendente: falta("conclusão da análise")};
   const CO = {
     sem_conflito:`Ante o exposto, nos limites das informações prestadas, conclui-se que o exercício da atividade de ${p.rot} não configura conflito de interesses, nos termos da Lei nº 12.813, de 2013, podendo ser autorizado.`,
     sem_conflito_ressalvas:`Ante o exposto, nos limites das informações prestadas, conclui-se que o exercício da atividade de ${p.rot} não configura conflito de interesses, desde que observadas as ressalvas e os deveres acima expostos, podendo ser autorizado nessa condição.`,
     conflito:`Ante o exposto, conclui-se que o exercício da atividade de ${p.rot} configura situação de conflito de interesses, nos termos da Lei nº 12.813, de 2013, razão pela qual não se recomenda a autorização.`,
-    outro:`Ante o exposto, o exercício da atividade de ${p.rot} não pode ser autorizado nos termos pretendidos, em razão de ${falta("fundamento do impedimento")}.`};
+    outro:`Ante o exposto, o exercício da atividade de ${p.rot} não pode ser autorizado nos termos pretendidos, em razão de ${falta("fundamento do impedimento")}.`,
+    complementar:`Ante o exposto, as informações prestadas não permitem concluir sobre o exercício da atividade de ${p.rot}, razão pela qual se propõe o retorno do processo para que {{g:o servidor|a servidora}} esclareça ${falta("informações a complementar")}. Até nova manifestação, a atividade não está autorizada.`,
+    pendente: falta("conclusão da análise")};
   const corpo = v.corpo.slice(); let ic = -1; corpo.forEach((b, i) => { if (b.t === "p") ic = i; });
   const nova = {t:"p", x: CO[r]};
   if (ic >= 0) corpo[ic] = nova; else corpo.push(nova);
-  return {...v, resultado: r, ementa: [at + " " + EM[r]], corpo, trocada: v.resultado};
+  return {...v, resultado: r, ementa: [at + " " + EM[r]], corpo, trocada: r === "pendente" ? "" : v.resultado};
 }
 const partes = () => (vari ? [{a: atv, v: vari, rot: rotPrincipal || rotPadrao(atv), res: porItemAtivo() ? "" : resPrincipal}] : []).concat(extras).map(p => ({a: p.a, v: efetiva(p), rot: p.rot, res: p.res}));
 const todosCampos = () => partes().flatMap(p => p.v.campos || []);
@@ -556,11 +561,13 @@ function identificar(){
   if (!$("consulta").value.trim() && !$("q2").value.trim()){ toast("Cole o texto da consulta primeiro."); return; }
   if (!SECI.slice(0,9).some((_, i) => $("q" + (i+1)).value.trim())) distribuir();
   const r = sugeridas();
-  CASO.sugerida = r.length ? r[0].m.id : "generico";
+  const itens = extrairItens($("q2").value); let rec = itens.length >= 2 ? itens.map(i => reconhecer(i.rot)).find(x => x) : reconhecer($("q2").value);
+  AUTO_ATV = true; ATV_SEGURA = !!rec; DECIDIDO = false;
+  const alvo = rec ? rec.id : "generico/__livre__"; CASO.sugerida = alvo.split("/")[0];
   if (CASO.base && atv){ desenharSugestoes(); listarPrecedentes(); montarCampos(); render(); return; }   // "usar como base": o modelo já foi escolhido
-  selecionarAtividade(CASO.sugerida);
+  selecionarAtividade(alvo); AUTO_ATV = true; DECIDIDO = false; julgarPrincipal(); ajustarPadroes(); montarOvr(); render();
   CASO.sugVar = vari ? vari.id : "";
-  $("trocarBox").open = !r.length;
+  $("trocarBox").open = !rec;
 }
 /* mostra a sugestão, o trecho da consulta que levou a ela e as alternativas; não muda a escolha */
 function desenharSugestoes(){
@@ -880,7 +887,7 @@ async function lerArquivo(f){
     const n = distribuir();
     for (const k in CAMPO_DE_PERGUNTA) delete valoresCampos[k];
     const ach = extrairDados(bruto);
-    if (tratamentoFem(respostas()) && $("genero").value !== "f"){ $("genero").value = "f"; ach.push("tratamento (a servidora)"); }
+    { const g = provaTratamento(respostas(), bruto); CASO.trat = g === "?" ? ($("genero").value === "f" ? "ok" : "?") : "ok"; if (g !== "?" && $("genero").value !== g){ $("genero").value = g; ach.push(`tratamento (${g === "f" ? "a servidora" : "o servidor"})`); } }
     $("servBox").open = !$("nome").value.trim();
     identificar();
     info.innerHTML = `<span class="ai-ok">✓ ${escH(f.name)}</span>: ` + escH((n ? `${n} pergunta(s) reconhecida(s).` : "as perguntas do SeCI não foram reconhecidas; o texto foi para a pergunta 2.") + (ach.length ? " Preenchidos: " + ach.join(", ") + "." : " Nenhum dado do servidor foi localizado.") + (ach.includes("cargo") ? "" : " Cargo não localizado: confira em Dados do servidor.")) + (porOcr ? '<div class="aviso">Texto lido por OCR, pode ter erros: confira nome, matrícula, protocolo e respostas.</div>' : "");
@@ -907,7 +914,7 @@ function precedentesDe(m){
 }
 /* ---------- conferência de coerência ---------- */
 function conferir(B, d){
-  const A = [], PS = partes(); if (!PS.length) return A;
+  const A = MOTIVO.lista.slice(), PS = partes(); if (!PS.length) return A;
   const sim = i => /^\s*[“"]?sim\b/i.test($("q" + i).value), inc = i => $("inc" + i).checked;
   const res = resEf(), libera = res.some(r => r.startsWith("sem_")), nega = res.includes("conflito");
   if (itensPedido.length >= 2 && !porItemAtivo()) A.push(`O pedido lista ${itensPedido.length} atividades (${itensPedido.map(i => i.letra + ")").join(" ")}), mas a conclusão trata o conjunto de uma só vez. Marque "Tratar cada atividade na conclusão" para que cada uma tenha a sua conclusão.`);
@@ -919,6 +926,10 @@ function conferir(B, d){
     if (itensPedido.some(i => i.res === "nao_tratada")) A.push("Há atividade marcada como não analisada neste parecer: confira se o encaminhamento prevê o pedido próprio para ela.");
   }
   if (fundExterno && fundExterno.length) A.push("A fundamentação foi redigida com apoio do Copilot Chat e conferida apenas quanto à existência das fontes citadas: leia e revise o texto antes de assinar.");
+  if (!porItemAtivo() && PS.some(p => p.v.resultado === "pendente")) A.push("Falta escolher a conclusão: o gerador não presumiu o resultado.");
+  { const o = outrasNoTexto($("q2").value, PS.map(p => p.a.id)); if (o.length) A.push(`O texto parece tratar também de: ${o.map(id => MODELOS.find(m => m.id === id).nome).join("; ")}. Inclua a atividade no parecer ou registre que ela não foi analisada.`); }
+  if (CASO.trat === "?") A.push(`Tratamento não confirmado pelo formulário: o parecer usa “${d.fem ? "a servidora" : "o servidor"}”.`);
+  PS.forEach(pt => { if (/redação nova/.test(pt.v.fonte || "")) A.push(`${pt.a.nome}: texto de redação nova, sem parecer da COGER de referência. Revise os fundamentos antes de assinar.`); });
   PS.forEach(pt => { if (pt.v.trocada) A.push(`${pt.a.nome}: a conclusão foi trocada de “${RES_ROT[pt.v.trocada]}” para “${RES_ROT[pt.v.resultado]}”. Os fundamentos do modelo foram mantidos; revise-os para que sustentem a nova conclusão (e marque os incisos do art. 5º, se for o caso).`); });
   const texto = B.filter(b => b.k === "p" || b.k === "it").map(b => b.x).join(" ");
   if (sim(7)){
@@ -1011,6 +1022,7 @@ function listarAtividades(){
 }
 function selecionarAtividade(id, idVar){
   if (id && id.includes("/")) [id, idVar] = id.split("/");
+  AUTO_ATV = false; DECIDIDO = false;
   atv = MODELOS.find(m => m.id === id) || null; verTodasVar = false;
   listarAtividades();
   $("descAtv").textContent = atv ? atv.descricao : "";
@@ -1019,12 +1031,13 @@ function selecionarAtividade(id, idVar){
   if (!atv){ vari = null; sigRes = ""; $("trocarBox").open = true; montarOvr(); montarExtras(); montarCampos(); render(); return; }
   $("trocarBox").open = false;
   const sugerida = melhorVariante(atv);
-  selecionarVariante(atv.variantes.some(v => v.id === idVar) ? idVar : sugerida);
+  const pedida = atv.variantes.some(v => v.id === idVar);
+  selecionarVariante(pedida ? idVar : situacaoVedada(atv.id, $("q2").value) || sugerida, !pedida);
 }
 /* situações: a sugerida e as mais próximas primeiro; as demais em "ver todas" */
 function desenharVariantes(){
   const box = $("variantes"); box.innerHTML = ""; if (!atv) return;
-  const rot = {sem_conflito:"não há risco relevante", sem_conflito_ressalvas:"risco mitigável / com ressalvas", conflito:"risco relevante de conflito", outro:"impedimento de outra ordem / outros"};
+  const rot = {sem_conflito:"não há risco relevante", sem_conflito_ressalvas:"risco mitigável / com ressalvas", conflito:"risco relevante de conflito", outro:"impedimento de outra ordem / outros", complementar:"pedir complementação"};
   const ordem = VAR_ORDEM.map(id => atv.variantes.find(v => v.id === id)).filter(Boolean); atv.variantes.forEach(v => { if (!ordem.includes(v)) ordem.push(v); });
   const normais = ordem.filter(v => v.id !== "__livre__"), livre = ordem.find(v => v.id === "__livre__"), fav = new Set(favoritos());
   let mostra = verTodasVar ? normais.slice() : normais.slice(0, 3);
@@ -1042,19 +1055,19 @@ function desenharVariantes(){
   $("usarLivre").style.display = livre && vari !== livre ? "" : "none";
 }
 function opcoesRes(v, sel){
-  return `<option value="">Como no modelo: ${escH((RES_ROT[v.resultado] || v.resultado).replace(/ \(.*/, "").toLowerCase())}</option>` + Object.keys(RES_ROT).filter(k => k !== v.resultado).map(k => `<option value="${k}"${k === sel ? " selected" : ""}>${escH(RES_ROT[k])}</option>`).join("");
+  return (sel === "pendente" ? '<option value="pendente" selected>Escolha a conclusão deste caso</option>' : "") + `<option value="">Como no modelo: ${escH((RES_ROT[v.resultado] || v.resultado).replace(/ \(.*/, "").toLowerCase())}</option>` + Object.keys(RES_ROT).filter(k => k !== v.resultado).map(k => `<option value="${k}"${k === sel ? " selected" : ""}>${escH(RES_ROT[k])}</option>`).join("");
 }
 function montarOvr(){
   const b = $("ovrBox"); b.innerHTML = "";
   if (!vari) return;
   if (porItemAtivo()) return;   // cada atividade do pedido tem a sua conclusão, escolhida logo abaixo
   b.innerHTML = `<label>Conclusão do caso concreto <span class="hint">(opcional: use se a conclusão do seu caso for diferente da do modelo)</span></label><select id="ovrSel">${opcoesRes(vari, resPrincipal)}</select>`;
-  $("ovrSel").onchange = ev => { resPrincipal = ev.target.value; ajustarPadroes(); montarExtras(); montarCampos(); render(); };
+  $("ovrSel").onchange = ev => { resPrincipal = ev.target.value; DECIDIDO = true; ajustarPadroes(); montarExtras(); montarCampos(); render(); };
 }
-function selecionarVariante(id){
+function selecionarVariante(id, auto){
   vari = atv.variantes.find(v => v.id === id) || atv.variantes[0];
   desenharVariantes(); const foco = document.activeElement === document.body && document.querySelector("#variantes input:checked"); if (foco) foco.focus({preventScroll: true});   // redesenhar tira o foco do teclado
-  rotPrincipal = null; resPrincipal = "";
+  rotPrincipal = null; resPrincipal = vari.id === "__livre__" ? "pendente" : ""; DECIDIDO = !auto; julgarPrincipal();
   ajustarPadroes(); montarOvr(); montarExtras(); montarCampos(); render();
 }
 /* opções que dependem do resultado das atividades escolhidas */
@@ -1085,21 +1098,24 @@ function extrairItens(txt){
   return itens.map(i => ({letra: i.letra, rot: lim(i.rot)})).filter(i => i.rot.length > 8);
 }
 function itemComponente(rot){
-  const t = norm(rot); let melhor = null, nm = 0;
+  const t = norm(rot); let melhor = null, nm = 0; if (!nucleos(rot).length) return null;
   for (const c of (vari && vari.componentes) || []){ const n = (c.palavras || []).filter(k => t.includes(norm(k))).length; if (n > nm){ nm = n; melhor = c; } }
+  if (melhor && melhor.resultado.startsWith("sem_")){ const l = riscos(rot, atv.id); if (l.length) return {...melhor, resultado: "", rotulo: l.join(" ")}; }
   return melhor;
 }
 /* sem sugestão pronta no modelo: o próprio recomendador procura a atividade e a situação que descrevem só este item */
 function itemPorRecomendador(rot){
-  const r = pontuar(rot, rot).filter(x => x.hits.some(h => !h.endsWith("(assunto)")))[0]; if (!r || r.sc < 4) return null;
-  const v = r.m.variantes.find(v => v.id === ordenarVariantes(r.m, rot, "", true).id); if (!v || v.id === "__livre__") return null;
+  const rec = reconhecer(rot); if (!rec) return null;
+  const [ia, iv] = rec.id.split("/"), r = {m: MODELOS.find(m => m.id === ia)};
+  const v = r.m.variantes.find(v => v.id === (iv || ordenarVariantes(r.m, rot, "", true).id)); if (!v || v.id === "__livre__") return null;
   const gere = semNegacao(rot).match(/\b(gerente|gerencia|gerenciar|gerir|administradora?|administrar|empresari[oa] individual|mei)\b/);
   if (gere && /\b(empresa|empresari[oa]|comerci\w*|lojas?|soci[oa]|sociedade|negocio|franquia|mei|vend\w*)\b/.test(norm(rot)) && v.resultado.startsWith("sem_"))
     return {resultado: "", rotulo: `o item fala em “${gere[0]}”. Servidor em exercício não pode gerir empresa nem exercer o comércio (art. 117, X, da Lei nº 8.112/1990): escolha a conclusão.`, outra: ""};
-  return {resultado: v.resultado, rotulo: `${r.m.nome}: ${v.rotulo} (base: ${v.fonte || "modelo"})`, outra: vari && r.m.id !== atv.id ? r.m.id + "/" + v.id : ""};
+  const j = juizo(rot, r.m, v, true);
+  return {resultado: j.res ? "" : v.resultado, motivo: v.resultado === "outro" ? (/117, X/.test(v.rotulo + v.ementa) ? "configurar gerência de sociedade privada ou exercício do comércio (art. 117, X, da Lei nº 8.112/1990)" : "") : "", rotulo: `${r.m.nome}: ${v.rotulo} (base: ${v.fonte || "modelo"})` + (j.res ? `. Conclusão não presumida: ${j.motivos.join(" ")}` : ""), outra: vari && r.m.id !== atv.id ? r.m.id + "/" + v.id : ""};
 }
 function atualizarItens(){
-  const q2 = $("q2") ? $("q2").value : "", sig = q2 + "|" + (vari ? vari.id : "");
+  const q2 = $("q2") ? $("q2").value : "", sig = sigItens();
   if (sig === itensSig) return; itensSig = sig;
   const refaz = !restaurando && Object.keys(AUTO).filter(k => valoresCampos[k] === AUTO[k] && k in valoresCampos), novos = extrairItens(q2), velhos = new Map(itensPedido.map(i => [norm(i.rot), i]));
   itensPedido = novos.map(n => {
@@ -1122,7 +1138,7 @@ function montarItens(){
     <div id="itensLista">${itensPedido.map((it, i) => `<div class="extra" data-i="${i}"><div class="t"><span><b>${escH(it.letra)})</b> ${escH(it.rot.length > 150 ? it.rot.slice(0, 148) + "…" : it.rot)}</span></div>
       <select data-k="res" aria-label="Conclusão do item ${escH(it.letra)}">${it.res ? "" : '<option value="" selected>Escolha a conclusão desta atividade</option>'}${Object.keys(RES_ITEM).map(k => `<option value="${k}"${k === it.res ? " selected" : ""}>${escH(RES_ITEM[k])}</option>`).join("")}</select>
       <input type="text" data-k="motivo" placeholder="Fundamento (ex.: configurar o exercício do comércio, art. 117, X, da Lei nº 8.112/1990)" value="${escH(it.motivo || "")}" style="margin-top:6px;${it.res === "outro" ? "" : "display:none"}">
-      ${it.comp ? `<p class="hint">Sugestão, a confirmar: ${escH(it.comp)}</p>` : it.manual ? "" : '<p class="hint">Atividade não reconhecida: a conclusão é sua.</p>'}${it.outra && !partes().some(p => p.a.id === it.outra.split("/")[0]) ? `<button type="button" class="lk" data-inc="${it.outra}">＋ incluir os fundamentos dessa atividade no parecer</button>` : ""}</div>`).join("")}</div></details>`;
+      ${it.comp ? `<p class="${it.res ? "hint" : "aviso"}">${it.res ? "Sugestão, a confirmar: " : ""}${escH(it.comp)}</p>` : it.manual ? "" : '<p class="hint">Atividade não reconhecida: a conclusão é sua.</p>'}${it.outra && !partes().some(p => p.a.id === it.outra.split("/")[0]) ? `<button type="button" class="lk" data-inc="${it.outra}">＋ incluir os fundamentos dessa atividade no parecer</button>` : ""}</div>`).join("")}</div></details>`;
   $("porItem").onchange = () => { ajustarPadroes(); montarOvr(); montarExtras(); render(); };
   box.querySelectorAll(".extra").forEach(d => {
     const it = itensPedido[+d.dataset.i], sel = d.querySelector('[data-k="res"]'), mot = d.querySelector('[data-k="motivo"]');
@@ -1133,7 +1149,7 @@ function montarItens(){
   });
 }
 function ementaItens(d){
-  const FR = {sem_conflito: "não configura conflito de interesses", sem_conflito_ressalvas: "não configura conflito de interesses, desde que observadas as ressalvas", conflito: "configura conflito de interesses", outro: "impedimento de outra ordem", nao_tratada: "não analisada neste parecer"};
+  const FR = {sem_conflito: "não configura conflito de interesses", sem_conflito_ressalvas: "não configura conflito de interesses, desde que observadas as ressalvas", conflito: "configura conflito de interesses", outro: "impedimento de outra ordem", complementar: "informações insuficientes para concluir", nao_tratada: "não analisada neste parecer"};
   const g = new Map(); itensPedido.forEach(i => { const k = i.res || "pend/" + i.letra; (g.get(k) || g.set(k, []).get(k)).push(i.letra + ")"); });
   const junta = l => l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0];
   return preencher(`${d.tipo === "pedido" ? "Pedido de autorização para o exercício" : "Consulta sobre o exercício"} de atividades privadas, concomitante com o cargo de {{cargo}}.`, d) + " " + [...g].map(([k, l]) => `${l.length > 1 ? "Atividades" : "Atividade"} ${junta(l)}: ${FR[k] || falta("conclusão do item " + k.slice(5))}.`).join(" ");
@@ -1141,7 +1157,7 @@ function ementaItens(d){
 function fraseItem(it){
   const FR = {sem_conflito: "não configura conflito de interesses, nos termos da Lei nº 12.813/2013", sem_conflito_ressalvas: "não configura conflito de interesses com base na Lei nº 12.813/2013, desde que observadas as ressalvas acima expostas",
     conflito: "configura situação de conflito de interesses, nos termos da Lei nº 12.813/2013, razão pela qual não se recomenda a autorização",
-    outro: "não pode ser autorizada nos termos pretendidos, em razão de " + (lit(it.motivo.trim()) || falta("fundamento do impedimento, item " + it.letra)), nao_tratada: "não é objeto do presente parecer"};
+    outro: "não pode ser autorizada nos termos pretendidos, em razão de " + (lit(it.motivo.trim()) || falta("fundamento do impedimento, item " + it.letra)), complementar: "não pode ser avaliada com as informações prestadas, devendo ser complementado o pedido antes da conclusão", nao_tratada: "não é objeto do presente parecer"};
   return FR[it.res] || falta("conclusão do item " + it.letra);
 }
 function ajustarPadroes(){
@@ -1149,7 +1165,7 @@ function ajustarPadroes(){
   const autoriza = res.some(r => r.startsWith("sem_"));
   $("lblTermo").style.display = autoriza ? "" : "none";
   const sig = [...new Set(res)].sort().join(","); if (sig === sigRes) return; sigRes = sig;   // conclusão igual: mantém o que o usuário marcou à mão
-  $("incluirEnc").checked = res.some(r => r !== "outro");
+  $("incluirEnc").checked = res.some(r => r !== "outro" && r !== "complementar");
   $("termo").checked = res.includes("sem_conflito_ressalvas"); // autorização com ressalvas sempre pede Termo
   $("resumo").checked = autoriza;
 }
@@ -1159,7 +1175,7 @@ function adicionarExtra(id, idVar){
   const usados = new Set(partes().map(p => p.a.id));
   const m = MODELOS.find(m => m.id === id) || MODELOS.find(m => !usados.has(m.id) && m.id !== "generico");
   if (!m || usados.has(m.id)) return;
-  extras.push({a: m, v: m.variantes.find(v => v.id === (idVar || (id && ordenarVariantes(m, $("q2").value, $("q3").value).id))) || m.variantes[0], res: "", rot: rotPadrao(m)});
+  extras.push({a: m, v: m.variantes.find(v => v.id === (idVar || (id && ordenarVariantes(m, $("q2").value, $("q3").value).id))) || m.variantes[0], res: "", rot: rotPadrao(m)}); { const e = extras[extras.length - 1]; e.res = juizo($("q2").value, m, e.v, true).res; }
   ajustarPadroes(); montarExtras(); montarCampos(); listarPrecedentes(); render();
 }
 function montarExtras(){
@@ -1189,9 +1205,9 @@ function montarExtras(){
   });
 }
 function montarCampos(){
+  if (vari && !restaurando) atualizarItens();   // antes de limpar: pode chamar montarCampos de novo
   const cb = $("camposModelo"), ob = $("opcionais"); cb.innerHTML = ""; ob.innerHTML = "";
   const PS = partes(); if (!PS.length) return;
-  if (!restaurando) atualizarItens();
   const vistosC = new Set(); let temOpc = false;
   for (const pt of PS){
     const cs = (pt.v.campos || []).filter(c => !vistosC.has(c.id));
@@ -1342,7 +1358,7 @@ function blocos(){
     B.push({k: "gap"});
   } else if (PS.length > 1){
     // várias atividades: uma só conclusão, agrupando as atividades que têm o mesmo resultado
-    const PRED = {sem_conflito:"não configura conflito de interesses, nos termos da Lei nº 12.813/2013", sem_conflito_ressalvas:"não configura conflito de interesses com base na Lei nº 12.813/2013, desde que observadas as ressalvas acima expostas", conflito:"configura conflito de interesses, nos termos da Lei nº 12.813/2013", outro:`não pode ser autorizado nos termos pretendidos, em razão de ${falta("fundamento do impedimento")}`};
+    const PRED = {sem_conflito:"não configura conflito de interesses, nos termos da Lei nº 12.813/2013", sem_conflito_ressalvas:"não configura conflito de interesses com base na Lei nº 12.813/2013, desde que observadas as ressalvas acima expostas", conflito:"configura conflito de interesses, nos termos da Lei nº 12.813/2013", outro:`não pode ser autorizado nos termos pretendidos, em razão de ${falta("fundamento do impedimento")}`, complementar: "não pode ser avaliado com as informações prestadas, devendo ser complementado o pedido", pendente: falta("conclusão da análise")};
     const junta = l => l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0];
     const grupos = [];
     for (const pt of PS){ let g = grupos.find(g => g.r === pt.v.resultado); if (!g) grupos.push(g = {r: pt.v.resultado, l: []}); g.l.push(pt.rot || rotPadrao(pt.a)); }
@@ -1384,7 +1400,7 @@ const limpo = x => x.replace(/[\u0001\u0002]/g,"").replace(/\*\*/g,"").replace(/
 let PREVIA = [], inl = null, iniciado = false;
 function render(){
   if (ED) terminarEdicao(true, true);
-  atualizarItens();
+  rejulgar(); atualizarItens(); desenharJuizo();
   const {B, d} = blocos();
   const A = conferir(B, d);
   $("btnTermo").style.display = vari && $("termo").checked && resEf().some(r => r.startsWith("sem_")) ? "" : "none";
@@ -1415,6 +1431,7 @@ function campoDe(rot){   // elemento que preenche o campo pendente; null se não
   const l = ls.find(l => l.dataset.rot === t) || (t === "fundamentos da analise" && ls.find(l => l.dataset.rot.startsWith(t))); if (l) return l.nextElementSibling;
   const m = t.match(/^(conclusao do|fundamento do impedimento,) item (\S+)$/);
   if (m){ const d = document.querySelector(`#itensLista [data-letra="${CSS.escape(m[2])}"]`), x = d && d.querySelector(m[1][0] === "c" ? '[data-k="res"]' : '[data-k="motivo"]'); return x && x.style.display !== "none" ? x : null; }
+  if (t === "conclusao da analise"){ const o = $("ovrSel"), e = [...document.querySelectorAll('#extras select[data-k="r"]')].find(x => x.value === "pendente"); return o && o.value === "pendente" ? o : e || o; }
   return ALVO_CAMPO[t] ? $(ALVO_CAMPO[t]) : null;
 }
 function focarCampo(rot){
@@ -1676,6 +1693,7 @@ function novaAnalise(silencioso){
 }
 $("btnLimpar").onclick = () => novaAnalise();
 
+/*__APP_JUIZO__*/
 /*__APP_CASOS__*/
 
 /* ---------- início ---------- */
@@ -1804,7 +1822,7 @@ function varLivre(){
              {id: "fundamentos", rotulo: "Fundamentos da análise (escreva aqui, um parágrafo por linha; ou aplique a resposta do Copilot)", multilinha: true, exemplo: "A atividade ..."}],
     corpo: [{t: "p", x: "{{fundamentos}}"}, {t: "p", x: "Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."}]};
 }
-MODELOS.forEach(m => { if (m.id !== "generico" && !m.variantes.some(v => v.id === "__livre__")) m.variantes.push(varLivre()); });
+MODELOS.forEach(m => { if (!m.variantes.some(v => v.id === "__livre__")) m.variantes.push(varLivre()); });
 let REC = null;
 function recIndice(){
   if (REC) return REC;
@@ -1840,7 +1858,7 @@ function recKw(tCab, tTop){
       const re = new RegExp(" " + k.replace(/ /g, " +") + "(s|es|a|as)? "), base = k.includes(" ") ? 3 : (k.length >= 6 ? 2 : (k.length <= 4 ? 2.5 : 1.2)), w = 1 / (1 + 0.5 * (R.kwDf[k] - 1));
       if (re.test(tCab)){ sc += base * w; hits.push(k); } else if (tTop && re.test(tTop)){ sc += 0.35 * base * w; hits.push(k + " (assunto)"); }
     }
-    for (const w of norm(m.nome).split(/[^a-z0-9]+/).filter(w => w.length >= 7)) if (tCab.includes(" " + w)){ sc += 1.5; break; }
+    for (const w of norm(m.nome).split(/[^a-z0-9]+/).filter(w => w.length >= 7 && !/^(ativid|empres|servic|consult|privad|public|pessoa|relac|sociedad|contrat|producao|elaborac|constitu|participa|especific|individu|cargos?|proprio|instituic|entidade|orgao|terceiro|condomin|consulta)/.test(w))) if (tCab.includes(" " + w)){ sc += 1.5; break; }
     if (sc > 0) out.set(m.id, {m, sc, hits});
   }
   return out;
@@ -1888,12 +1906,16 @@ function pontuar(texto, q2){
   const voc = new Map(), tc = new Set(tokensJs(ct.cab)), tt = new Set(tokensJs(ct.top + " " + extra));
   for (const id in VOCAB){ let v = 0; const w = VOCAB[id]; for (const t of tc) if (w[t]) v += w[t]; for (const t of tt) if (w[t] && !tc.has(t)) v += 0.35 * w[t]; if (v > 0) voc.set(id, v); }
   const mk = Math.max(0, ...[...kw.values()].map(v => v.sc)), mv = Math.max(0, ...[...melhor.values()].map(v => v.s)), mvt = Math.max(0, ...votos.values()), mvo = Math.max(0, ...voc.values());
+  const nuc = new Map(nucleos(base).map(n => [n.id, n]));
   const ids = new Set([...kw.keys(), ...melhor.keys(), ...votos.keys(), ...voc.keys()]), res = [];
   for (const id of ids){
     const k = kw.get(id), b = melhor.get(id), m = R.modelos.find(x => x.m.id === id).m;
     const W = PESOS_REC, S = W.kw * (k && mk ? k.sc / mk : 0) + W.bm * (b && mv ? b.s / mv : 0) + W.votos * (mvt ? (votos.get(id) || 0) / mvt : 0) + W.vocab * (mvo ? (voc.get(id) || 0) / mvo : 0);
-    if (S > 0.12) res.push({m, sc: Math.round(S * 100) / 10, hits: k ? k.hits : [], vari: b ? b.v : null, vsc: b ? b.s : 0, evid: evid.get(id) || []});
+    if (S > 0.12 && (k || nuc.has(id))) res.push({m, sc: Math.round(S * 100) / 10, hits: k ? k.hits : [], vari: b ? b.v : null, vsc: b ? b.s : 0, evid: evid.get(id) || []});
   }
+  // só a expressão que define a atividade a torna reconhecida; as demais ficam como possibilidades
+  [...nuc.keys()].forEach((id, i) => { let x = res.find(r => r.m.id === id); if (!x){ const o = R.modelos.find(o => o.m.id === id); if (!o) return; x = {m: o.m, sc: 0, hits: [], vari: null, vsc: 0, evid: []}; res.push(x); } x.sc = Math.max(10 - i, 5.5); x.seguro = true; if (!x.hits.length) x.hits = [nuc.get(id).hit]; });
+  if (nuc.size) res.forEach(x => { if (!x.seguro) x.sc = Math.round(x.sc * 5) / 10; });
   return res.sort((a, b) => b.sc - a.sc);
 }
 /* situação que melhor descreve o caso dentro de uma atividade; "__livre__" se nenhuma se aproxima. VAR_PARECIDAS: as que chegam perto da melhor */
@@ -1920,7 +1942,7 @@ function ordenarVariantes(a, q2, q3, item){
   if (!lista.length) return {id: naLista[0] || "__livre__", ordem: naLista};
   const max = Math.max(...lista.map(x => x.s)); let alerta = "";
   if (T){   // situação específica só vence quando o seu traço aparece no caso; sem traço nenhum, vale a geral
-    const txt = semNegacao(q2) + " cargo:" + norm($("cargoSel").value), socio = /\bsoci[oa]\b|cotista/.test(semNegacao(q3 || "")), achou = {};
+    const txt = semNegacao(q2) + " cargo:" + norm($("cargoSel").value + " " + $("cargoTxt").value), socio = /\bsoci[oa]\b|cotista/.test(semNegacao(q3 || "")), achou = {};
     lista.forEach(x => { const re = T.tracos[x.id]; if (!re) return; const m = txt.match(new RegExp(re)); if (m) achou[x.id] = m[m.length - 1] && m.length > 1 ? m[1] || m[0] : m[0]; else if (socio && /cotista/.test(re)) achou[x.id] = "sócio"; });
     const algum = Object.keys(achou).length > 0;
     lista.forEach(x => { if (achou[x.id]) x.s = max * 1.5 + x.s; else if (x.id === T.geral) x.s = max * 1.2 + x.s; else if (T.tracos[x.id]) x.s *= 0.4; });
@@ -1930,7 +1952,8 @@ function ordenarVariantes(a, q2, q3, item){
   }
   lista.sort((x, y) => y.s - x.s);
   const ordem = lista.map(x => x.id);
-  return {id: max < (item ? 0 : T ? 1 : 3) ? "__livre__" : ordem[0], ordem, alerta};
+  const certa = naLista.length === 1 || (T && T.geral), nuc = certa && nucleos(q2).some(n => n.id === a.id);   // atividade reconhecida e com situação geral: frase curta não impede a sugestão
+  return {id: max < (item || nuc ? 0 : T ? 1 : 3) ? "__livre__" : ordem[0], ordem, alerta};
 }
 
 /* ---------- modo local (sem motor): análise no navegador + Copilot Chat assistido ---------- */

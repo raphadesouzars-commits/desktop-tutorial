@@ -1,0 +1,57 @@
+{
+ "id": "curatela",
+ "nome": "Curatela, tutela e apoio legal a familiar",
+ "grupo": "Outras situações",
+ "descricao": "Usar quando o servidor foi ou será nomeado curador ou tutor. Para inventário, use o modelo de inventariante.",
+ "palavrasChave": [
+  "curatela",
+  "curador",
+  "curadora",
+  "tutela",
+  "tutor legal",
+  "interditado",
+  "interdição",
+  "guarda judicial"
+ ],
+ "variantes": [
+  {
+   "id": "curatela_judicial",
+   "rotulo": "Encargo de curador ou tutor por nomeação judicial – sem conflito",
+   "resultado": "sem_conflito",
+   "quandoUsar": "Encargo civil decorrente de decisão judicial, em favor de familiar.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "CURATELA OU TUTELA.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+    },
+    {
+     "t": "p",
+     "x": "A curatela e a tutela são encargos civis decorrentes de decisão judicial, fiscalizados pelo Juízo, e não atividade privada desenvolvida no mercado. A prática dos atos de administração e representação do curatelado ou tutelado decorre da lei e da nomeação."
+    },
+    {
+     "t": "p",
+     "x": "Recomenda-se que {{g:o servidor|a servidora}} não atue, na RFB, em procedimento ou processo de interesse da pessoa representada e não consulte dados a ela relativos em razão do cargo."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a situação relatada ({{atividade_caso}}) não configura conflito de interesses."
+    }
+   ]
+  }
+ ]
+}

@@ -380,6 +380,102 @@
      "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atuação {{g:do servidor|da servidora}} como {{atuacao_conclusao}}, com o cargo de {{cargo}} {{g:lotado|lotada}} na RFB configura conflito de interesses."
     }
    ]
+  },
+  {
+   "id": "conflito_materia_correlata",
+   "rotulo": "Atividade no mesmo assunto da função exercida, ou para quem tem interesse em decisões da RFB – conflito",
+   "resultado": "conflito",
+   "quandoUsar": "A atividade seria admissível em tese, mas no caso concreto coincide com a matéria em que o servidor trabalha ou atende a pessoas com interesse em suas decisões.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "ATIVIDADE EM MATÉRIA CORRELATA À FUNÇÃO.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Configura conflito de interesses."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    },
+    {
+     "id": "relacao_funcao",
+     "rotulo": "Relação com o trabalho do servidor na RFB (completa \"No caso concreto, ...\")",
+     "exemplo": "o servidor atua na conferência de bagagens no mesmo aeroporto em que receberia os clientes",
+     "obrigatorio": true,
+     "multilinha": true
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
+      "I - divulgar ou fazer uso de informação privilegiada, em proveito próprio ou de terceiro, obtida em razão das atividades exercidas;",
+      "(...)",
+      "II - exercer atividade que implique a prestação de serviços ou a manutenção de relação de negócio com pessoa física ou jurídica que tenha interesse em decisão do agente público ou de colegiado do qual este participe;",
+      "(...)",
+      "III - exercer, direta ou indiretamente, atividade que em razão da sua natureza seja incompatível com as atribuições do cargo ou emprego, considerando-se como tal, inclusive, a atividade desenvolvida em áreas ou matérias correlatas;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "A atividade pretendida é: {{atividade_caso}}. Ainda que possa ser compatível em outras circunstâncias, a avaliação deve considerar as atividades efetivamente exercidas {{g:pelo servidor|pela servidora}} em sua lotação."
+    },
+    {
+     "t": "p",
+     "x": "No caso concreto, {{relacao_funcao}}."
+    },
+    {
+     "t": "p",
+     "x": "Nessa situação, há risco relevante de uso de informação obtida em razão do cargo, de relação de negócio com interessado em decisão da RFB ou de atuação em matéria correlata. A declaração de impedimento em casos determinados não é suficiente quando a coincidência é com a própria rotina de trabalho."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}}, concomitante com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º da Lei nº 12.813, de 2013."
+    }
+   ]
+  },
+  {
+   "id": "informacoes_insuficientes",
+   "rotulo": "Informações insuficientes – pedir complementação antes de concluir",
+   "resultado": "complementar",
+   "quandoUsar": "O pedido não informa qual é a atividade, para quem será exercida ou a relação com a RFB, e não é possível concluir.",
+   "fonte": "adaptado do PAR 155/2019",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "INFORMAÇÕES INSUFICIENTES.",
+   "ementa": [
+    "Pedido sem descrição suficiente da atividade pretendida. Retorno para complementação das informações."
+   ],
+   "campos": [
+    {
+     "id": "perguntas_complementacao",
+     "rotulo": "O que o servidor deve esclarecer (completa \"solicita-se que esclareça: ...\")",
+     "exemplo": "qual é a atividade, quem é o contratante e se ele tem processos na RFB",
+     "obrigatorio": true,
+     "multilinha": true
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "De acordo com o art. 3º da Portaria Interministerial nº 333, de 19 de setembro de 2013, a consulta e o pedido de autorização devem conter “referência a objeto determinado e diretamente vinculado ao interessado” e “descrição contextualizada dos elementos que suscitam a dúvida”, não sendo apreciados quando formulados em tese ou com referência a fato genérico."
+    },
+    {
+     "t": "p",
+     "x": "As informações prestadas não permitem verificar a natureza da atividade e sua relação com as atribuições {{g:do servidor|da servidora}}, de forma que não é possível afirmar nem afastar a existência de conflito de interesses. Assim, solicita-se que {{g:o servidor|a servidora}} esclareça: {{perguntas_complementacao}}."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, propõe-se o retorno do processo {{g:ao interessado|à interessada}}, por intermédio da unidade de gestão de pessoas, para complementação das informações, sem análise de mérito neste momento. Até nova manifestação, a atividade não está autorizada."
+    }
+   ]
   }
  ]
 }
