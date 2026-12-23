@@ -6,13 +6,15 @@
    parecer/vendor/pdf*.js (pdf.js 3.11.174, para ler o formulário em PDF sem internet)
    parecer/vendor/ocr/* (tesseract.js 7 + dados do português, para PDF sem camada de texto)
    parecer/precedentes_cgu.json (ementas da CGU; atualize com atualizar_precedentes.py)
+   parecer/app.casos.js  (versão 2: casos guardados, desfazer, campos pendentes, edição na prévia, tempos)
+   parecer/situacoes_tracos.json (o que distingue cada situação dentro da atividade)
    parecer/kb_local.json (instruções, regras e normativos para o prompt do Copilot Chat; gerar_kb_local.py)
 Uso:  python3 parecer/build.py
 """
 import base64, gzip, json, pathlib, struct, sys
 
 AQUI = pathlib.Path(__file__).resolve().parent
-SAIDA = AQUI.parent / "gerador-parecer-conflito.html"
+SAIDA = AQUI.parent / "gerador-parecer-conflito-v2.html"   # a versão 1 (gerador-parecer-conflito.html) fica congelada enquanto durar a fase de testes
 
 
 def dim_jpeg(b):
@@ -38,6 +40,14 @@ def main():
         sys.exit("ids de atividade repetidos")
     logo = (AQUI / "cabecalho.jpg").read_bytes()
     html = (AQUI / "app.src.html").read_text(encoding="utf8")
+    html = html.replace("/*__APP_CASOS__*/", (AQUI / "app.casos.js").read_text(encoding="utf8"))
+    tracos = {k: v for k, v in json.loads((AQUI / "situacoes_tracos.json").read_text(encoding="utf8")).items() if k[0] != "_"}
+    variantes = {m["id"]: {v["id"] for v in m["variantes"]} for m in modelos}
+    for a, t in tracos.items():
+        ruins = ({t["geral"]} | set(t["tracos"])) - variantes.get(a, set())
+        if ruins:
+            sys.exit(f"situacoes_tracos.json: {a} cita situação inexistente: {ruins}")
+    html = html.replace("/*__TRACOS__*/{}", json.dumps(tracos, ensure_ascii=False, separators=(",", ":")))
     dados = json.dumps(modelos, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = html.replace("/*__MODELOS__*/[]", dados)
     prec = json.loads((AQUI / "precedentes_cgu.json").read_text(encoding="utf8"))

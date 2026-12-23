@@ -1,0 +1,24 @@
+CPF: 123.456.789-09   Nome Completo: MARIA APARECIDA DE SOUZA LIMA
+Matrícula: 1234567   Cargo emprego: AUDITORA-FISCAL DA RECEITA FEDERAL
+Dados da solicitação
+Protocolo: 00096.000123/2023-45   Tipo de Solicitação: Pedido de Autorização
+1 - Sua dúvida tem relação com qual (quais) das situações que podem configurar conflito de interesses:
+III - Exercer atividade incompatível com as atribuições do cargo;
+2 - Descreva a atividade que você pretende exercer fora da administração pública ou a situação que suscita sua dúvida:
+Pretendo lecionar como professora universitária na Universidade Particular Exemplo, em curso de Direito Tributário, duas noites por semana, com remuneração.
+3 - Você estaria vinculado a outra pessoa, empresa, associação ou organização durante o exercício dessa atividade?
+Sim, vínculo de professora horista com a Universidade Particular Exemplo.
+4 - Essa pessoa física ou jurídica mantém algum vínculo com o órgão ou entidade em que você trabalha? Se sim, descreva-o.
+Não
+5 - Quais são as atribuições de seu cargo ou emprego público?
+Fiscalização de tributos.
+6 - Quais atividades você exerce efetivamente em sua atual lotação?
+Fiscalização de pessoas jurídicas.
+7 - Você lida ou tem acesso a informações sigilosas ou privilegiadas no exercício de seu cargo ou emprego público? Se sim, descreva-as.
+Sim, informações fiscais.
+8 - No desempenho de sua função pública você exerce poder decisório capaz de interferir nos interesses de pessoa com quem pretende se relacionar?
+Não
+9 - Descreva como a situação que suscita sua dúvida poderia gerar um conflito entre seus interesses privados e o exercício de sua função pública.
+Não vislumbro conflito.
+10 - A partir das informações prestadas, você gostaria de receber:
+Autorização

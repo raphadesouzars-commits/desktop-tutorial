@@ -110,64 +110,155 @@ details>summary{color:var(--navy-900)}
 .ai-min{font-size:13.5px}.ai-min h4{margin:12px 0 6px}.ai-min .pp{margin:0 0 8px;text-align:justify}.ai-min .pp small{display:block;color:var(--mut);font-size:11.5px}.ai-min .pp.cit{margin-left:24px;font-style:italic}
 .ai-ok{color:var(--ok)}.ai-erro{background:var(--badbg);color:var(--bad);border-radius:6px;padding:7px 10px;font-size:13px;margin-top:8px}
 @media(max-width:600px){.paper .em{margin-left:30%}.paper .fq,.paper .fa{margin-left:10%}.paper .cit{margin-left:8%}}
+/* ---------- versão 2: fluxo único ---------- */
+header.top{padding:16px 0 14px}
+header.top .hero-inner{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+header.top .eyebrow{margin:0 0 3px;font-size:11px}header.top h1{font-size:24px;margin:0}header.top p.sub{margin:2px 0 0;font-size:13px}
+.versao{font:600 12px/1 system-ui,sans-serif;color:#c7d0e3;margin-left:6px;vertical-align:middle}
+nav.menu{display:flex;gap:8px;flex-wrap:wrap}nav.menu button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+label.drop{display:block;border:2px dashed #b9c3da;border-radius:10px;padding:18px 14px;text-align:center;cursor:pointer;background:#fafbfd;font-weight:400;margin:0;color:var(--ink)}
+label.drop:hover,.vh:focus-visible+label.drop{border-color:var(--gold);background:#fdf9ee}label.drop small{display:block;color:var(--mut);margin-top:4px;font-size:12.5px}
+#soltar{display:none;position:fixed;inset:0;z-index:50;background:rgba(11,24,48,.82);color:#fff;font:700 24px var(--font-display);align-items:center;justify-content:center;border:6px dashed var(--gold);pointer-events:none}#soltar.on{display:flex}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy-900);color:#fff;border-radius:8px;padding:10px 16px;font-size:14px;z-index:60;opacity:0;visibility:hidden;transition:.2s;max-width:min(92vw,560px)}#toast.on{opacity:1;visibility:visible}#toast a{color:var(--gold-light);cursor:pointer;text-decoration:underline;margin-left:10px}
+.retomar{max-width:1464px;margin:14px auto 0;background:var(--gold-100);border:1px solid #e3cf97;border-radius:10px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:calc(100% - 36px)}.retomar span{flex:1 1 260px}
+.links{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:8px;font-size:13.5px}a.add{margin-right:0}button.lk{background:none;border:0;color:var(--acc);text-decoration:underline;padding:2px 0;font-weight:500;font-size:inherit}
+.porque{background:var(--acc2);border-radius:8px;padding:9px 11px;font-size:13px;margin:6px 0 10px}.porque mark{background:#f3dc9a;padding:0 2px;border-radius:2px}.porque q{display:block;margin-top:4px;quotes:"“" "”"}
+#faltasLista{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}#faltasLista>div:has(textarea),#faltasLista>div.larga{grid-column:1/-1}@media(max-width:480px){#faltasLista{grid-template-columns:1fr}}
+.falta-ok label::after{content:" ✓";color:var(--ok)}
+.var{position:relative;padding-right:38px}.estrela{position:absolute;right:6px;top:6px;background:none;border:0;color:#8a93a6;font-size:18px;padding:2px 6px;line-height:1}.estrela.on{color:var(--gold)}.var:not(.on) .q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ico{padding:8px 11px;font-size:16px;line-height:1.3}
+#previa [data-ed]{cursor:text;border-radius:3px}#previa [data-ed]:hover{outline:2px solid #e3cf97;outline-offset:3px}#previa .editado{box-shadow:-5px 0 0 -2px var(--gold)}
+#previa [contenteditable]{outline:2px solid var(--gold)!important;outline-offset:4px;background:#fffdf5}
+#barraEd{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px;font-family:system-ui,sans-serif}
+dialog{border:1px solid var(--line);border-radius:12px;padding:18px 20px;width:min(720px,94vw);max-height:86vh;color:var(--ink)}dialog::backdrop{background:rgba(11,24,48,.5)}.dlg-top{display:flex;justify-content:space-between;align-items:center}.dlg-top h2{margin:0}
+.caso{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0;flex-wrap:wrap}.caso>div{flex:1 1 240px}.caso small{display:block;color:var(--mut)}
+#pend{flex-basis:100%}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:980px){.actions{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:20;padding:8px 12px;border-top:1px solid var(--line);gap:6px}.actions button{padding:8px 10px;font-size:14px}#btnCopiar,#salvo,.actions #pend{display:none}body{padding-bottom:112px}#toast{bottom:120px}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="hero-inner">
-    <p class="eyebrow">Corregedoria da Receita Federal · Conflito de Interesses</p>
-    <h1>Gerador de Parecer</h1>
-    <p class="sub">Consultas e pedidos de autorização do SeCI (Lei nº 12.813/2013). Modelos extraídos dos pareceres da Corregedoria, Word editável, funciona sem internet: nada sai do seu navegador.</p>
-    <nav class="tabs"><button id="tabGer" class="on">Gerador de Parecer<small>modelo, dados e Word</small></button><button id="tabAI">Análise Inteligente<small>análise do caso, biblioteca e Copilot</small></button></nav>
+    <div>
+      <p class="eyebrow">Corregedoria da Receita Federal · Conflito de Interesses</p>
+      <h1>Gerador de Parecer <span class="versao" id="versao"></span></h1>
+      <p class="sub">Funciona sem internet: nada sai do seu navegador.</p>
+    </div>
+    <nav class="menu"><button id="btnCasos">Meus pareceres <span id="nCasos"></span></button><button id="btnCfg">Configurações</button></nav>
   </div>
 </header>
+<div id="avisoRetomar" class="retomar" style="display:none"></div>
 
 <div class="wrap" id="paneGer">
 <div id="form">
 
-  <div class="card">
+  <div class="card" id="cardConsulta">
     <h2><span class="n">1</span>Consulta recebida</h2>
-    <label for="arqForm">Envie o formulário do SeCI preenchido pelo servidor (PDF, DOCX, ODT ou TXT)</label>
-    <input type="file" id="arqForm" accept=".pdf,.docx,.odt,.txt,application/pdf,text/plain">
-    <p class="hint" id="arqInfo">O arquivo é lido aqui mesmo, no navegador, sem internet. Os dados do servidor e as respostas são preenchidos sozinhos.</p>
+    <input type="file" id="arqForm" class="vh" accept=".pdf,.docx,.odt,.txt,application/pdf,text/plain">
+    <label class="drop" for="arqForm" id="dropArea"><b>Arraste o formulário do SeCI para cá</b> ou clique para escolher<small>PDF, DOCX, ODT ou TXT. O arquivo é lido aqui mesmo, no navegador.</small></label>
+    <p class="hint" id="arqInfo" role="status"></p>
     <details id="colarBox" style="margin-top:8px">
       <summary>Ou cole o texto da consulta</summary>
-      <textarea id="consulta" rows="6" placeholder="2 - Descreva a atividade que você pretende exercer fora da administração pública...&#10;Pretendo exercer a função de síndico do condomínio onde resido..."></textarea>
-      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-        <button id="btnIdent">Identificar tema</button>
-        <button class="sec" id="btnUsarForm" title="Separa o texto colado nas 10 perguntas do formulário SeCI">Distribuir nas 10 perguntas</button>
-      </div>
+      <textarea id="consulta" rows="6" aria-label="Texto da consulta" placeholder="2 - Descreva a atividade que você pretende exercer fora da administração pública...&#10;Pretendo exercer a função de síndico do condomínio onde resido..."></textarea>
+      <div style="margin-top:8px"><button id="btnIdent">Preencher a partir do texto</button></div>
     </details>
-    <div id="sugestoes"></div>
+    <div id="atencao"></div>
+  </div>
+
+  <div class="card" id="cardFaltas" style="display:none">
+    <h2><span class="n">2</span><span id="faltasTit">Falta preencher</span></h2>
+    <p class="hint" id="faltasDica">Só o que o arquivo não trouxe. O resto está em “Dados do parecer”, para conferir.</p>
+    <div id="faltasLista"></div>
   </div>
 
   <div class="card">
-    <h2><span class="n">2</span>Modelo</h2>
-    <label for="busca">Atividade a ser desempenhada</label>
-    <input type="text" id="busca" placeholder="Filtrar atividades (ex.: síndico, professor, advocacia)">
-    <select id="atividade" size="7" style="margin-top:6px"></select>
+    <h2><span class="n">3</span>Atividade e situação</h2>
+    <div id="sugestoes"></div>
+    <details id="trocarBox" open>
+      <summary id="trocarTit">Escolher a atividade</summary>
+      <input type="text" id="busca" aria-label="Filtrar atividades" placeholder="Filtrar (ex.: síndico, professor, advocacia)" style="margin-top:6px">
+      <select id="atividade" size="7" aria-label="Atividade a ser desempenhada" style="margin-top:6px"></select>
+    </details>
     <p class="hint" id="descAtv"></p>
-    <label>Conclusão / situação</label>
-    <p class="hint">Escolha a situação que descreve o caso. As marcadas "parecida com o caso" têm o texto mais próximo do que o servidor pediu. Se nenhuma serve, use "Nenhuma destas situações".</p>
-    <div id="variantes"></div>
+    <div id="varBox" style="display:none">
+      <label>Situação <span class="hint">- escolha a que descreve o caso</span></label>
+      <div id="variantes"></div>
+      <div class="links"><button type="button" class="lk" id="verTodas"></button><button type="button" class="lk" id="usarLivre">Nenhuma destas: redigir com base no caso</button></div>
+    </div>
     <div id="ovrBox"></div>
     <div id="extras"></div>
     <div id="itensBox"></div>
     <button class="sec mini" id="addAtv" style="margin-top:10px">＋ Adicionar outra atividade ao mesmo parecer</button>
-    <details id="precBox" style="margin-top:12px">
-      <summary>Precedentes da CGU sobre a RFB <span id="precInfo" class="hint"></span></summary>
-      <input type="text" id="precBusca" placeholder="Filtrar precedentes (ex.: investimentos, palestra, advocacia)" style="margin-top:8px">
+  </div>
+
+  <div class="card">
+    <details id="precBox">
+      <summary>Precedentes e biblioteca <span id="precInfo" class="hint"></span></summary>
+      <input type="text" id="precBusca" aria-label="Filtrar precedentes" placeholder="Filtrar precedentes da CGU (ex.: investimentos, palestra)" style="margin-top:8px">
       <div id="precLista"></div>
+      <div id="bibResultado"></div>
+      <details id="bibBox" style="margin-top:12px"><summary>Biblioteca da COGER (opcional)</summary>
+        <p class="hint">Conecte a pasta da biblioteca <b>sincronizada do SharePoint</b> (a que contém <code>01_Pareceres_Emitidos</code>, <code>02_Precedentes</code>, <code>03_Normativos</code>) para pesquisar pareceres, precedentes e normativos da COGER. Os arquivos continuam no seu computador; o gerador só guarda o texto indexado neste navegador. A primeira leitura pode levar alguns minutos.</p>
+        <input type="file" id="locBib" webkitdirectory multiple>
+        <div id="locBibInfo" class="hint"></div>
+        <div style="display:flex;gap:8px;margin-top:6px"><button class="sec mini" id="locBibCancel" style="display:none">Cancelar</button><button class="sec mini" id="locBibEsquecer" style="display:none">Esquecer biblioteca</button></div>
+      </details>
     </details>
   </div>
 
   <div class="card">
-    <h2><span class="n">3</span>Dados do parecer</h2>
+    <details id="copBox">
+      <summary>Fundamentação com o Copilot Chat <span class="hint">- opcional</span></summary>
+      <details id="locE1Box" style="margin-top:10px"><summary>Etapa 1: entender o caso</summary>
+        <p class="hint">O Copilot Chat lê o caso e devolve a atividade, os termos de busca (sinônimos e vocabulário dos pareceres), os incisos do art. 5º e os pontos de atenção. O gerador usa isso para <b>refazer a busca</b> nos precedentes e na biblioteca. Pode pular esta etapa.</p>
+        <button class="sec" id="locE1Gerar">1. Gerar prompt da etapa 1</button>
+        <div id="locE1Corpo" style="display:none">
+          <label for="locE1Prompt">Prompt da etapa 1 (cole no Copilot Chat com a conta corporativa)</label><textarea id="locE1Prompt" rows="5" readonly></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="sec mini" id="locE1Copiar">Copiar prompt</button><a class="chip" href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener">Abrir Copilot Chat ↗</a></div>
+          <p class="hint" id="locE1Info"></p>
+          <label for="locE1Resp">2. Cole aqui a resposta do Copilot (o JSON completo)</label><textarea id="locE1Resp" rows="5"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button id="locE1Aplicar">Aplicar entendimento</button><button class="sec" id="locE1Remover" style="display:none">Descartar entendimento</button></div>
+        </div>
+        <div id="locE1Res"></div>
+      </details>
+      <details id="locChatBox" style="margin-top:10px"><summary>Etapa 2: redigir a fundamentação</summary>
+        <p class="hint">Quer uma fundamentação mais elaborada? O gerador prepara o texto, você o cola no <b>Copilot Chat com a sua conta corporativa da RFB</b> e traz a resposta de volta. A resposta só entra no parecer depois de conferida (cada fundamento precisa citar uma fonte que foi enviada). Use somente o Copilot Chat corporativo.</p>
+        <label class="chk"><input type="radio" name="locModo" value="texto" checked> Prompt completo (cabe na caixa do chat)</label>
+        <label class="chk"><input type="radio" name="locModo" value="arquivo"> Prompt curto + arquivo de contexto anexado</label>
+        <label for="locLimite">Limite de caracteres da caixa do chat (confirme com a TI)</label>
+        <input type="text" id="locLimite" value="7500" style="max-width:120px">
+        <div style="margin-top:8px"><button class="sec" id="locPacote">1. Gerar prompt</button></div>
+        <div id="locPacoteBox" style="display:none">
+          <label for="locPrompt">Prompt para colar no Copilot Chat</label><textarea id="locPrompt" rows="6" readonly></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+            <button class="sec mini" id="locCopiar">Copiar prompt</button>
+            <button class="sec mini" id="locBaixarCtx">Baixar contexto_AICI.md</button>
+            <a class="chip" href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener">Abrir Copilot Chat ↗</a>
+          </div>
+          <p class="hint" id="locPacoteInfo"></p>
+          <label for="locResp">2. Cole aqui a resposta do Copilot (o JSON completo)</label><textarea id="locResp" rows="6"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+            <button id="locAplicar">Aplicar resposta ao parecer</button>
+            <button class="sec" id="locRemover" style="display:none">Remover fundamentação do Copilot</button>
+          </div>
+        </div>
+        <div id="locFundRes"></div>
+      </details>
+      <div id="locMsg" class="hint" role="status"></div>
+    </details>
+  </div>
+
+  <div class="card" id="cardDados">
+    <h2><span class="n">4</span>Dados do parecer</h2>
     <div class="row3">
       <div><label for="numero">Nº do parecer</label><input type="text" id="numero" placeholder="211"></div>
       <div><label for="data">Data</label><input type="date" id="data"></div>
       <div><label for="processo">Processo nº</label><input type="text" id="processo" placeholder="10265.000000/2026-00"></div>
     </div>
+    <details id="servBox" open style="margin-top:10px">
+      <summary>Dados do servidor <span id="servResumo" class="hint"></span></summary>
     <label for="nome">Nome do servidor</label>
     <input type="text" id="nome" autocomplete="off">
     <div class="row3">
@@ -184,18 +275,24 @@ details>summary{color:var(--navy-900)}
     </div>
     <label for="unidade">Unidade de lotação (“lotado na …”) - não consta do PDF do SeCI</label>
     <input type="text" id="unidade" placeholder="Delegacia da Receita Federal do Brasil em Salvador (DRF/SDR)">
+    </details>
     <div id="camposModelo"></div>
     <div id="opcionais"></div>
     <div id="lblTermo">
-      <label class="chk"><input type="checkbox" id="termo"> Condicionar a autorização à assinatura de Termo de Compromisso perante a Comissão de Ética e a chefia imediata (entra na conclusão do parecer e habilita a geração do Termo)</label>
-      <label for="compromissos">Compromissos específicos desta autorização (um por linha; entram no Termo depois dos deveres gerais)</label>
+      <label class="chk"><input type="checkbox" id="termo"> Condicionar a autorização à assinatura de Termo de Compromisso (entra na conclusão e habilita a geração do Termo)</label>
+      <details id="termoBox"><summary>Dados do Termo de Compromisso</summary>
+      <label for="compromissos">Compromissos específicos (um por linha; entram depois dos deveres gerais)</label>
       <textarea id="compromissos" rows="3" placeholder="abster-se de atuar em processos de interesse da instituição em que leciona&#10;não atuar como representante do condomínio perante órgãos públicos"></textarea>
-      <div class="row"><div><label for="cidade">Cidade (local de assinatura do Termo)</label><input type="text" id="cidade" placeholder="Salvador/BA"></div>
-      <div><label for="protocoloSeci">Protocolo SeCI (opcional)</label><input type="text" id="protocoloSeci" placeholder="00096.000000/2026-00"></div></div>
+      <div class="row"><div><label for="cidade">Cidade da assinatura</label><input type="text" id="cidade" placeholder="Salvador/BA"></div>
+      <div><label for="protocoloSeci">Protocolo SeCI (opcional)</label><input type="text" id="protocoloSeci" placeholder="00096.000000/2026-00"></div></div></details>
     </div>
+    <details id="seciBox" style="margin-top:10px">
+      <summary>Respostas do formulário SeCI <span id="seciStatus" class="hint"></span></summary>
+      <div id="seciPerguntas"></div>
+    </details>
     <details id="ementaBox" style="margin-top:10px">
-      <summary>Ementa do parecer (editar) <span class="hint">- vem do modelo; edite se precisar</span></summary>
-      <textarea id="ementaTxt" rows="9" placeholder="Escolha a atividade e a situação para ver a ementa"></textarea>
+      <summary>Ementa do parecer <span class="hint">- vem do modelo; edite se precisar</span></summary>
+      <textarea id="ementaTxt" rows="9" aria-label="Ementa do parecer" placeholder="Escolha a atividade e a situação para ver a ementa"></textarea>
       <button class="sec mini" id="ementaRestaurar" style="margin-top:6px">Restaurar a ementa do modelo</button>
     </details>
     <details id="maisBox" style="margin-top:10px">
@@ -216,12 +313,6 @@ details>summary{color:var(--navy-900)}
     </details>
     
     </details>
-    <details id="seciBox" style="margin-top:6px">
-      <summary>Respostas do formulário SeCI <span id="seciStatus" class="hint"></span></summary>
-      <div id="seciPerguntas"></div>
-      <div id="atencao"></div>
-    </details>
-    
   </div>
 
   <div class="card">
@@ -253,90 +344,31 @@ details>summary{color:var(--navy-900)}
       <label for="logoFile">Imagem do cabeçalho (marca/brasão) – opcional, para substituir a padrão</label>
       <input type="file" id="logoFile" accept="image/jpeg,image/png">
       <p class="hint">A imagem padrão é a marca atual (“Ministério da Fazenda – Receita Federal”). Só envie outra se ela mudar.</p>
+      <p class="hint" style="margin-top:12px"><button type="button" class="lk" id="abrirMotor">Abrir o Motor AICI (avançado)</button> Só para quem tem o motor em Python instalado.</p>
     </details>
   </div>
 </div>
 
-<div>
+<div id="colPrevia">
   <div class="actions">
-    <button id="btnDocx">⬇ Gerar Word (.docx)</button>
-    <button class="sec" id="btnTermo" style="display:none">⬇ Gerar Termo de Compromisso</button>
+    <button id="btnDocx">⬇ Gerar Word</button>
+    <button class="sec" id="btnTermo" style="display:none">⬇ Termo de Compromisso</button>
     <button class="sec" id="btnCopiar">Copiar texto</button>
-    <button class="sec" id="btnLimpar" title="Zera a consulta, os dados do servidor e o modelo escolhido; mantém as configurações da unidade">↺ Nova análise</button>
+    <button class="sec ico" id="btnDesfazer" title="Desfazer a última mudança" aria-label="Desfazer" disabled>↶</button>
+    <button class="sec ico" id="btnRefazer" title="Refazer" aria-label="Refazer" disabled>↷</button>
+    <button class="sec" id="btnLimpar" title="Começa outro parecer; o atual fica em Meus pareceres">Nova análise</button>
+    <span class="hint" id="salvo" role="status"></span>
     <span class="pend" id="pend"></span>
   </div>
   <div id="conf"></div>
+  <p class="hint" id="dicaEditar" style="display:none">Clique em um parágrafo da prévia para editar o texto ali mesmo.</p>
   <div class="paper" id="previa"></div>
 </div>
 </div>
 
 <div id="paneAI" style="display:none">
-  <div class="aimodo"><b>Modo:</b>
-    <label class="chk" style="margin:0"><input type="radio" name="aiModoApp" value="local" checked> Local - funciona aqui no navegador, sem instalar nada</label>
-    <label class="chk" style="margin:0"><input type="radio" name="aiModoApp" value="motor"> Motor AICI (avançado: exige Python e acesso à biblioteca de pareceres)</label>
-  </div>
-
-  <div class="aigrid" id="aiModoLocal">
-    <div>
-      <div class="card" id="locBibBox">
-        <h2><span class="n">+</span>Biblioteca da COGER (opcional)</h2>
-        <p class="hint">Conecte a pasta da biblioteca <b>sincronizada do SharePoint</b> (a que contém <code>01_Pareceres_Emitidos</code>, <code>02_Precedentes</code>, <code>03_Normativos</code>) para pesquisar pareceres, precedentes e normativos da COGER. Os arquivos continuam no seu computador; o gerador só guarda o texto indexado neste navegador. A primeira leitura pode levar alguns minutos.</p>
-        <input type="file" id="locBib" webkitdirectory multiple>
-        <div id="locBibInfo" class="hint"></div>
-        <div style="display:flex;gap:8px;margin-top:6px"><button class="sec mini" id="locBibCancel" style="display:none">Cancelar</button><button class="sec mini" id="locBibEsquecer" style="display:none">Esquecer biblioteca</button></div>
-      </div>
-      <div class="card">
-        <h2><span class="n">1</span>Consulta (PDF)</h2>
-        <input type="file" id="locArq" accept=".pdf,.docx,.odt,.txt,application/pdf,text/plain">
-        <p class="hint">O arquivo é lido aqui mesmo, no navegador. Nada é enviado para fora: o gerador identifica o servidor, as respostas do SeCI, a atividade provável e os precedentes da CGU parecidos.</p>
-        <div style="margin-top:8px"><button id="locAnalisar">Analisar consulta</button></div>
-        <div id="locMsg" class="hint"></div>
-      </div>
-      <div class="card" id="locE1Box" style="display:none">
-        <h2><span class="n">2</span>Copilot, etapa 1: entender o caso (opcional)</h2>
-        <p class="hint">O Copilot Chat lê o caso e devolve a atividade, os termos de busca (sinônimos e vocabulário dos pareceres), os incisos do art. 5º e os pontos de atenção. O gerador usa isso para <b>refazer a busca</b> nos precedentes e na biblioteca. Pode pular esta etapa.</p>
-        <button class="sec" id="locE1Gerar">1. Gerar prompt da etapa 1</button>
-        <div id="locE1Corpo" style="display:none">
-          <label for="locE1Prompt">Prompt da etapa 1 (cole no Copilot Chat com a conta corporativa)</label><textarea id="locE1Prompt" rows="5" readonly></textarea>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="sec mini" id="locE1Copiar">Copiar prompt</button><a class="chip" href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener">Abrir Copilot Chat ↗</a></div>
-          <p class="hint" id="locE1Info"></p>
-          <label for="locE1Resp">2. Cole aqui a resposta do Copilot (o JSON completo)</label><textarea id="locE1Resp" rows="5"></textarea>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button id="locE1Aplicar">Aplicar entendimento</button><button class="sec" id="locE1Remover" style="display:none">Descartar entendimento</button></div>
-        </div>
-      </div>
-      <div class="card" id="locChatBox" style="display:none">
-        <h2><span class="n">3</span>Copilot, etapa 2: fundamentação (opcional)</h2>
-        <p class="hint">Quer uma fundamentação mais elaborada? O gerador prepara o texto, você o cola no <b>Copilot Chat com a sua conta corporativa da RFB</b> e traz a resposta de volta. A resposta só entra no parecer depois de conferida (cada fundamento precisa citar uma fonte que foi enviada). Use somente o Copilot Chat corporativo.</p>
-        <label class="chk"><input type="radio" name="locModo" value="texto" checked> Prompt completo (cabe na caixa do chat)</label>
-        <label class="chk"><input type="radio" name="locModo" value="arquivo"> Prompt curto + arquivo de contexto anexado</label>
-        <label for="locLimite">Limite de caracteres da caixa do chat (confirme com a TI)</label>
-        <input type="text" id="locLimite" value="7500" style="max-width:120px">
-        <div style="margin-top:8px"><button class="sec" id="locPacote">1. Gerar prompt</button></div>
-        <div id="locPacoteBox" style="display:none">
-          <label for="locPrompt">Prompt para colar no Copilot Chat</label><textarea id="locPrompt" rows="6" readonly></textarea>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-            <button class="sec mini" id="locCopiar">Copiar prompt</button>
-            <button class="sec mini" id="locBaixarCtx">Baixar contexto_AICI.md</button>
-            <a class="chip" href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener">Abrir Copilot Chat ↗</a>
-          </div>
-          <p class="hint" id="locPacoteInfo"></p>
-          <label for="locResp">2. Cole aqui a resposta do Copilot (o JSON completo)</label><textarea id="locResp" rows="6"></textarea>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-            <button id="locAplicar">Aplicar resposta ao parecer</button>
-            <button class="sec" id="locRemover" style="display:none">Remover fundamentação do Copilot</button>
-          </div>
-        </div>
-      </div>
-      <div class="card" id="locIrBox" style="display:none">
-        <h2><span class="n">4</span>Revisar e gerar o Word</h2>
-        <p class="hint">Confira tudo no gerador (a minuta aparece à direita) e gere o Word. A decisão e a assinatura são suas.</p>
-        <button id="locIr">Ir ao gerador de parecer</button>
-      </div>
-    </div>
-    <div id="locResultado"></div>
-  </div>
-
-  <div class="aigrid" id="aiModoMotor" style="display:none">
+  <p><button class="sec" id="voltarGer">← Voltar ao gerador</button></p>
+  <div class="aigrid" id="aiModoMotor">
   <div>
     <div class="card">
       <h2><span class="n">1</span>Motor AICI</h2>
@@ -390,6 +422,18 @@ details>summary{color:var(--navy-900)}
   </div>
 </div>
 
+<dialog id="dlgCasos" aria-labelledby="dlgCasosTit">
+  <div class="dlg-top"><h2 id="dlgCasosTit">Meus pareceres</h2><button class="sec mini" id="fecharCasos">Fechar</button></div>
+  <p class="hint">Ficam guardados só neste navegador e neste computador, com os dados do servidor. Em computador compartilhado, escolha “não guardar”.</p>
+  <div class="row"><div><label for="prazoCasos">Guardar por</label><select id="prazoCasos"><option value="0">Não guardar</option><option value="7">7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option><option value="90">90 dias</option></select></div>
+  <div><label for="buscaCasos">Procurar</label><input type="text" id="buscaCasos" placeholder="nome, número ou atividade"></div></div>
+  <div id="listaCasos"></div>
+  <div class="links"><button type="button" class="lk" id="apagarCasos">Apagar todos</button><button type="button" class="lk" id="baixarTempos">Baixar registro de tempos (.csv)</button><button type="button" class="lk" id="apagarTempos">Zerar registro de tempos</button></div>
+  <p class="hint">O registro de tempos traz data, número do parecer, atividade e minutos. Não traz o nome do servidor.</p>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="soltar" aria-hidden="true">Solte o formulário do SeCI aqui</div>
+
 <script>
 "use strict";
 const MODELOS = /*__MODELOS__*/[];
@@ -400,6 +444,7 @@ const PRECEDENTES = /*__PRECEDENTES__*/{"itens":[]};
 const OCR = {js: "/*__OCR_JS__*/", worker: "/*__OCR_WORKER__*/", core: "/*__OCR_CORE__*/", por: "/*__OCR_POR__*/"};   // leitor de OCR embutido (tesseract.js), usado só quando o PDF não tem texto
 const KB = /*__KB__*/{};
 let VOCAB = /*__VOCAB__*/{};   // termos aprendidos dos temas e descritores dos pareceres reais da COGER: {atividade: {termo: peso}}
+const TRACOS = /*__TRACOS__*/{};   // o que distingue cada situação dentro da atividade (situacoes_tracos.json)
 const PESOS_REC = {kw: 0.38, bm: 0.32, votos: 0.12, vocab: 0.18}; // instruções à IA, regras da COGER e normativos para o prompt do Copilot Chat (modo local)
 
 // Perguntas do formulário SeCI (redação transcrita nos pareceres de 2021 e 2022)
@@ -494,32 +539,54 @@ function efetiva(p){
 }
 const partes = () => (vari ? [{a: atv, v: vari, rot: rotPrincipal || rotPadrao(atv), res: resPrincipal}] : []).concat(extras).map(p => ({a: p.a, v: efetiva(p), rot: p.rot, res: p.res}));
 const todosCampos = () => partes().flatMap(p => p.v.campos || []);
+let sigRes = "";   // conclusões para as quais os padrões (Termo, deveres, encaminhamento) já foram ajustados
+let verTodasVar = false;
 const citados = new Set(); // protocolos de precedentes da CGU a citar
 
 /* ---------- identificação do tema ---------- */
 /* pontuar() e o recomendador estão na seção "recomendador de atividade e de situação" */
+const sugeridas = () => { const foco = [2,3,9].map(i => $("q" + i).value).join(" ").trim(), txt = $("consulta").value.trim();
+  if (!foco && !txt) return [];
+  return pontuar(foco.length > 15 ? foco : (txt || foco), foco.length > 15 ? $("q2").value : undefined).slice(0, 4); };
 function identificar(){
-  const txt = $("consulta").value.trim();
-  const box = $("sugestoes");
-  if (!txt){ box.innerHTML = '<p class="hint">Cole o texto da consulta para que o tema seja sugerido, ou escolha a atividade diretamente no passo 2.</p>'; return; }
+  if (!$("consulta").value.trim() && !$("q2").value.trim()){ toast("Cole o texto da consulta primeiro."); return; }
   if (!SECI.slice(0,9).some((_, i) => $("q" + (i+1)).value.trim())) distribuir();
-  // o tema é buscado sobretudo na descrição da atividade (pergunta 2) e nos vínculos (3) e riscos (9)
-  const foco = [2,3,9].map(i => $("q" + i).value).join(" ").trim();
-  const r = pontuar(foco.length > 15 ? foco : txt, foco.length > 15 ? $("q2").value : undefined).slice(0,4);
-  if (!r.length){
-    box.innerHTML = '<p class="hint">Nenhuma atividade reconhecida no texto. Escolha manualmente no passo 2 ou use o modelo genérico.</p>';
-    const g = MODELOS.find(m => m.id === "generico"); if (g) selecionarAtividade(g.id);
-    return;
-  }
-  box.innerHTML = '<p class="hint">Temas sugeridos (clique para escolher):</p><div class="chips">' +
-    r.map((x,i) => `<span class="chip${i===0?" on":""}" data-id="${x.m.id}" title="${escH("Termos: " + x.hits.join(", ") + (x.evid.length ? " | Precedentes parecidos: " + x.evid.slice(0, 4).join("; ") : "") + (x.vari ? " | Situação mais parecida: " + x.vari.rotulo : ""))}">${escH(x.m.nome)}<small>${x.evid.length ? x.evid.length + " precedente" + (x.evid.length > 1 ? "s" : "") : x.hits.length + " termo" + (x.hits.length > 1 ? "s" : "")}</small></span>`).join("") + "</div>" +
-    (r.length > 1 ? '<p class="hint">A consulta trata de mais de uma atividade? Incluir no mesmo parecer: ' + r.slice(1).map(x => `<a class="add" data-id="${x.m.id}">＋ ${escH(x.m.nome)}</a>`).join("") + "</p>" : "");
-  box.querySelectorAll("a.add").forEach(a => a.onclick = () => { adicionarExtra(a.dataset.id); a.remove(); });
-  box.querySelectorAll(".chip").forEach(c => c.onclick = () => {
-    box.querySelectorAll(".chip").forEach(o => o.classList.remove("on")); c.classList.add("on"); selecionarAtividade(c.dataset.id);
-  });
-  selecionarAtividade(r[0].m.id);
-  listarPrecedentes();
+  const r = sugeridas();
+  CASO.sugerida = r.length ? r[0].m.id : "generico";
+  if (CASO.base && atv){ desenharSugestoes(); listarPrecedentes(); return; }   // "usar como base": o modelo já foi escolhido
+  selecionarAtividade(CASO.sugerida);
+  CASO.sugVar = vari ? vari.id : "";
+  $("trocarBox").open = !r.length;
+}
+/* mostra a sugestão, o trecho da consulta que levou a ela e as alternativas; não muda a escolha */
+function desenharSugestoes(){
+  const box = $("sugestoes"), r = sugeridas();
+  $("trocarTit").textContent = atv ? "Trocar a atividade" : "Escolher a atividade";
+  if (!r.length){ box.innerHTML = $("consulta").value.trim() || $("q2").value.trim() ? '<p class="hint">Nenhuma atividade reconhecida no texto. Escolha na lista abaixo.</p>' : ""; if (atv) box.innerHTML += `<p style="margin:4px 0"><b>${escH(atv.nome)}</b></p>`; return; }
+  const x = r.find(o => atv && o.m.id === atv.id), prim = r[0], alt = r.filter(o => !atv || o.m.id !== atv.id), usados = new Set(partes().map(p => p.a.id));
+  let h = atv ? `<p style="margin:4px 0"><b>${escH(atv.nome)}</b> <span class="badge b-outro">${prim.m.id === atv.id ? "sugerida pelo texto" : "escolhida por você"}</span></p>` : "";
+  if (x) h += porque(x);
+  if (atv && prim.m.id === atv.id && r[1] && r[1].sc >= 0.85 * prim.sc) h += `<div class="aviso">Outra atividade ficou muito próxima: ${escH(r[1].m.nome)}. Confira antes de seguir.</div>`;
+  if (alt.length) h += '<p class="hint">Outras possíveis:</p><div class="chips">' + alt.map(o => `<button type="button" class="chip" data-id="${o.m.id}">${escH(o.m.nome)}</button>`).join("") + "</div>";
+  const mais = alt.filter(o => !usados.has(o.m.id));
+  if (atv && mais.length) h += '<details><summary class="hint">A consulta trata de mais de uma atividade?</summary><div class="links">' + mais.map(o => `<button type="button" class="lk add" data-id="${o.m.id}">＋ incluir ${escH(o.m.nome)}</button>`).join("") + "</div></details>";
+  box.innerHTML = h;
+  box.querySelectorAll("button.add").forEach(a => a.onclick = () => { adicionarExtra(a.dataset.id); desenharSugestoes(); });
+  box.querySelectorAll(".chip").forEach(c => c.onclick = () => selecionarAtividade(c.dataset.id));
+}
+function porque(x){
+  const sing = t => t.length > 4 && t.endsWith("s") ? t.slice(0, -1) : t, termos = new Set();
+  x.hits.forEach(h => norm(h.replace(" (assunto)", "")).split(/[^a-z0-9]+/).filter(t => t.length > 2 && !BIB_STOP.has(t)).forEach(t => termos.add(sing(t))));
+  const voc = VOCAB[x.m.id] || {}, texto = [2,3].map(i => $("q" + i).value).join(" ").replace(/\s+/g, " ").trim() || $("consulta").value.replace(/\s+/g, " ").trim();
+  const bate = w => { const t = sing(norm(w)); return t.length > 2 && !BIB_STOP.has(t) && (termos.has(t) || [...termos].some(k => k.length >= 5 && t.startsWith(k)) || voc[t] > 0); };
+  const pal = [...texto.matchAll(/[\p{L}\d]+/gu)].filter(m => bate(m[0]));
+  if (!pal.length) return x.evid.length ? `<div class="porque"><b>Por que esta sugestão?</b> ${x.evid.length} precedente(s) parecido(s) da CGU ou da biblioteca.</div>` : "";
+  // janela de 240 caracteres com mais termos reconhecidos
+  let ini = 0, melhor = 0; pal.forEach(m => { const n = pal.filter(o => o.index >= m.index && o.index < m.index + 200).length; if (n > melhor){ melhor = n; ini = m.index; } });
+  ini = Math.max(0, ini - 40); if (ini) ini = texto.indexOf(" ", ini) + 1; const fim = Math.min(texto.length, ini + 240);
+  let h = ini ? "… " : "", p = ini; for (const m of pal){ if (m.index < ini || m.index + m[0].length > fim) continue; h += escH(texto.slice(p, m.index)) + "<mark>" + escH(m[0]) + "</mark>"; p = m.index + m[0].length; }
+  h += escH(texto.slice(p, fim)) + (fim < texto.length ? " …" : "");
+  return `<div class="porque"><b>Por que esta sugestão?</b> Trecho da consulta que levou a ela:<q>${h}</q>${x.evid.length ? `<span class="hint">Também há ${x.evid.length} precedente(s) parecido(s).</span>` : ""}</div>`;
 }
 /* separa o texto colado nas 10 perguntas do SeCI */
 // trechos que identificam cada pergunta, na redação atual e na do manual
@@ -621,14 +688,17 @@ function extrairDados(texto){
 }
 // campos do modelo que podem partir das respostas do formulário (pergunta de origem)
 const CAMPO_DE_PERGUNTA = {atividade_caso:2, descricao_atividade:2, descricao_pretensao:2, descricao_pedido:2, atividades:2, atividade_exercida:6};
+// "Pretendo lecionar..." -> "lecionar...", para caber na frase do modelo ("a atividade de ...")
+const semPretensao = t => t.replace(/^(eu\s+)?((pretendo|desejo|gostaria de|quero|solicito( autoriza[çc][ãa]o)?( para)?|pe[çc]o autoriza[çc][ãa]o para|venho solicitar autoriza[çc][ãa]o para)\s+)+(?=\p{L}{2,}[aeio]r\b)/iu, "");
 function sugestaoCampo(id){
   if (id === "atividade_caso"){   // a atividade (sem o assunto) em até 160 caracteres, em minúscula: "proferir palestras e dar aulas ..."
-    let c = cabTop($("q2").value).cab.replace(/[.;,\s]+$/, "").replace(/-me\b/g, "-se");
+    let c = semPretensao(cabTop($("q2").value.trim()).cab).replace(/[.;,\s]+$/, "").replace(/-me\b/g, "-se");
     if (c.length > 160) c = c.slice(0, 160).replace(/\s+\S*$/, "");
     return c && !/^[A-ZÀ-Ý]{2}/.test(c) ? c[0].toLowerCase() + c.slice(1) : c;
   }
   const q = CAMPO_DE_PERGUNTA[id]; if (!q || !$("q" + q)) return "";
   let t = $("q" + q).value.replace(/\s+/g," ").trim().replace(/[.;]+$/,"");
+  if (q === 2) t = semPretensao(t);
   if (!t || t.length > 160) return ""; // respostas longas não encaixam na frase do modelo
   if (!/^[A-ZÀ-Ý]{2}/.test(t)) t = t[0].toLowerCase() + t.slice(1);
   return t;
@@ -721,7 +791,7 @@ function textoXml(xml, fimPar){
     .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");
 }
 async function lerArquivo(f){
-  const info = $("arqInfo"), ext = (f.name.split(".").pop() || "").toLowerCase();
+  const t0 = Date.now(), info = $("arqInfo"), ext = (f.name.split(".").pop() || "").toLowerCase();
   info.textContent = "Lendo " + f.name + "…";
   try {
     let t;
@@ -742,6 +812,9 @@ async function lerArquivo(f){
     t = t.replace(/ /g, " ").split("\n").map(l => l.replace(/[\u0000-\u0008\u000b-\u001f]/g, "").replace(/^\s*±\s*/, "").trim()).join("\n").replace(/\n{3,}/g, "\n\n").trim();
     if (t.length < 20) throw new Error("não há texto no arquivo – provavelmente é um PDF digitalizado (imagem)");
     const bruto = t;
+    // outro formulário com um caso já aberto: começa um caso novo, para não misturar os dados de dois servidores
+    if (($("consulta").value + [1,2,3,4,5,6,7,8,9].map(i => $("q" + i).value).join("")).trim() && !novaAnalise(true)){ info.textContent = "Leitura cancelada; o caso atual foi mantido."; return false; }
+    iniciarTempo(t0);
     // retira cabeçalho/rodapé de página e o histórico do PDF do SeCI
     let ls = t.split("\n").filter(l => !/^(Controladoria[- ]Geral da Uni[ãa]o|Sistema Eletr[ôo]nico de (Preven[çc][ãa]o de )?Conflitos? de Interesses|Emitido em|P[áa]gina \d+ de \d+)/i.test(l) && !/^\d{2}\/\d{2}\/\d{4}$/.test(l));
     const ih = ls.findIndex(l => /^Hist[óo]rico$/i.test(l)); if (ih > 0) ls = ls.slice(0, ih);
@@ -753,11 +826,11 @@ async function lerArquivo(f){
     for (const k in CAMPO_DE_PERGUNTA) delete valoresCampos[k];
     const ach = extrairDados(bruto);
     if (/\b(professora|servidora|auditora|lotada|casada|aposentada|advogada|s[óo]cia|formada|graduada)\b/i.test([1,2,3,4,5,6,7,8,9].map(i => $("q" + i).value).join(" ")) && $("genero").value !== "f"){ $("genero").value = "f"; ach.push("tratamento (a servidora)"); }
+    $("servBox").open = !$("nome").value.trim();
     identificar();
-    const extra = (porOcr ? " ATENÇÃO: o texto foi lido por OCR e pode ter erros; confira nome, matrícula, protocolo e as respostas." : "") + (ach.length ? " Dados preenchidos a partir do arquivo: " + ach.join(", ") + "." : " Nenhum dado de identificação (nome, matrícula, cargo, unidade) foi localizado no arquivo.");
-    info.textContent = (n ? `${f.name}: ${n} pergunta(s) do formulário reconhecida(s) e preenchida(s) no passo 3. Confira as respostas.`
-                         : `${f.name}: texto lido, mas as perguntas do SeCI não foram reconhecidas; o conteúdo foi colocado na pergunta 2. Confira no passo 3.`) + extra;
-  } catch (e){ info.textContent = "Não foi possível ler " + f.name + ": " + (e.message || e); }
+    info.innerHTML = `<span class="ai-ok">✓ ${escH(f.name)}</span>: ` + escH((n ? `${n} pergunta(s) reconhecida(s).` : "as perguntas do SeCI não foram reconhecidas; o texto foi para a pergunta 2.") + (ach.length ? " Preenchidos: " + ach.join(", ") + "." : " Nenhum dado do servidor foi localizado.")) + (porOcr ? '<div class="aviso">Texto lido por OCR, pode ter erros: confira nome, matrícula, protocolo e respostas.</div>' : "");
+    render(); return true;
+  } catch (e){ info.textContent = "Não foi possível ler " + f.name + ": " + (e.message || e); return false; }
 }
 function statusSeci(){
   const n = [1,2,3,4,5,6,7,8,9].filter(i => $("q" + i).value.trim()).length;
@@ -784,7 +857,7 @@ function conferir(B, d){
   const res = resEf(), libera = res.some(r => r.startsWith("sem_")), nega = res.includes("conflito");
   if (itensPedido.length >= 2 && !porItemAtivo()) A.push(`O pedido lista ${itensPedido.length} atividades (${itensPedido.map(i => i.letra + ")").join(" ")}), mas a conclusão trata o conjunto de uma só vez. Marque "Tratar cada atividade na conclusão" (passo 2) para que cada uma tenha a sua conclusão.`);
   if (porItemAtivo()){
-    const dif = itensPedido.filter(i => i.res !== "nao_tratada" && (i.manual || !i.comp) && partes().every(pt => pt.v.resultado !== i.res));
+    const dif = itensPedido.filter(i => i.res !== "nao_tratada" && (i.manual || !i.comp || i.outra) && partes().every(pt => pt.v.resultado !== i.res));
     if (dif.length) A.push(`A conclusão de ${dif.map(i => i.letra + ")").join(", ")} difere da(s) do(s) modelo(s) escolhido(s): confira se os fundamentos e a ementa sustentam essa conclusão.`);
     if (itensPedido.some(i => i.res === "outro" && !i.motivo.trim())) A.push("Há atividade com conclusão de impedimento sem o fundamento: preencha o campo no passo 2.");
     if (itensPedido.some(i => i.res === "nao_tratada")) A.push("Há atividade marcada como não analisada neste parecer: confira se o encaminhamento prevê o pedido próprio para ela.");
@@ -823,31 +896,33 @@ function conferir(B, d){
   if (/\b(nos|dos|no|do|aos) (par[áa]grafos?|ite(m|ns)) \d+/i.test(texto)) A.push("O texto cita parágrafos ou itens pelo número; confira se a numeração final corresponde.");
   if ($("termo").checked && libera){
     if (!$("compromissos").value.trim()) A.push("Termo de Compromisso sem compromissos específicos: se o parecer traz ressalvas próprias da atividade, liste-as no campo “Compromissos específicos” para que constem do Termo.");
-    if (!$("cidade").value.trim()) A.push("Informe a cidade para o local de assinatura do Termo de Compromisso.");
+    if (!$("cidade").value.trim()) {};
   }
   if (!$("q2").value.trim()) A.push("A pergunta 2 do formulário (descrição da atividade) está vazia.");
-  if (cfg.sigs.some(sg => !sg.nome)) A.push("Há signatário sem nome; preencha em “Configurações da unidade”.");
+  if (ementaEditada && ementaDe && ementaDe !== chaveModelo()) A.push("A ementa foi editada à mão antes de você trocar a atividade, a situação ou a conclusão; confira se ela ainda corresponde (ou use “Restaurar a ementa do modelo”).");
+  const velhas = B.filter(b => b.mudou); if (velhas.length) A.push(`Parágrafo editado à mão cujo texto de origem mudou depois da edição: “${limpo(velhas[0].x).slice(0, 70)}…”${velhas.length > 1 ? ` e mais ${velhas.length - 1}` : ""}. Confira se os dados estão certos.`);
   return A;
 }
 function listarPrecedentes(){
   const its = PRECEDENTES.itens || [];
-  $("precInfo").textContent = its.length ? `(${its.length} decisões, respondidas de ${dmy(its[its.length-1].d)} a ${dmy(its[0].d)})` : "(base não carregada)";
+ 
   const f = norm($("precBusca").value).trim();
   let lista;
   if (f) lista = its.filter(p => norm(p.x + " " + p.r).includes(f));
   else {
     const termos = new Set(atv && atv.id !== "generico" ? (atv.palavrasChave||[]).map(norm) : []);
     norm($("q2") ? $("q2").value : "").split(/[^a-z0-9]+/).filter(w => w.length >= 7).forEach(w => termos.add(w));
+    if (iniciado) (LOC.termos || []).map(norm).filter(t => t.length >= 4).forEach(t => termos.add(t));
     lista = its.map(p => { const t = norm(p.x); let sc = 0; termos.forEach(k => { if (k && t.includes(k)) sc += k.includes(" ") ? 2 : 1; }); return {p, sc}; })
       .filter(o => o.sc >= 2 || citados.has(o.p.n)).sort((a,b) => b.sc - a.sc).slice(0,6).map(o => o.p);
   }
   const cls = r => /mitig/i.test(r) ? "sem_conflito_ressalvas" : /^Há risco/i.test(r) ? "conflito" : /^Não há/i.test(r) ? "sem_conflito" : "outro";
   $("precLista").innerHTML = lista.length ? lista.map(p => `<div class="prec" data-n="${p.n}"><div class="h"><label class="chk" style="margin:0"><input type="checkbox" ${citados.has(p.n)?"checked":""}> citar</label> ${p.n} · ${dmy(p.d)} <span class="badge b-${cls(p.r)}">${escH(p.r)}</span>${p.rec ? '<span class="badge b-outro">' + escH(p.rec) + "</span>" : ""}</div><div class="x">${escH(p.x)}</div><a>ver tudo</a></div>`).join("")
     : '<p class="hint">' + (f ? "Nenhum precedente com esse termo." : "Nenhum precedente parecido com a atividade escolhida. Use o filtro acima para pesquisar em todos.") + "</p>";
-  if (lista.length && !f) $("precBox").open = true;
+  $("precInfo").textContent = !its.length ? "(base não carregada)" : `- ${f ? lista.length + " com o filtro" : atv && lista.length ? lista.length + " parecido(s) com o caso" : its.length + " decisões da CGU"}${citados.size ? ", " + citados.size + " citado(s) no parecer" : ""}`;
   $("precLista").querySelectorAll(".prec").forEach(d => {
     d.querySelector("a").onclick = () => d.classList.toggle("open");
-    d.querySelector("input").onchange = e => { e.target.checked ? citados.add(d.dataset.n) : citados.delete(d.dataset.n); render(); };
+    d.querySelector("input").onchange = e => { e.target.checked ? citados.add(d.dataset.n) : citados.delete(d.dataset.n); listarPrecedentes(); render(); };
   });
 }
 const dmy = d => d.split("-").reverse().join("/");
@@ -858,7 +933,13 @@ function listarAtividades(){
   const sel = $("atividade"); sel.innerHTML = "";
   const lista = MODELOS.slice().sort((a,b) => (a.id==="generico") - (b.id==="generico") || a.nome.localeCompare(b.nome,"pt"));
   const grupoDe = id => { const m = MODELOS.find(m => m.id === id); return (m && m.grupo) || Object.keys(GRUPOS).find(g => GRUPOS[g].includes(id)) || "Outras situações"; };
-  const og = {};
+  const og = {}, fav = favoritos();
+  if (!f && fav.length){
+    const g = document.createElement("optgroup"); g.label = "★ Favoritos";
+    for (const k of fav){ const [a, v] = k.split("/"), m = MODELOS.find(m => m.id === a), vr = m && m.variantes.find(x => x.id === v); if (!vr) continue;
+      const o = document.createElement("option"); o.value = k; o.textContent = m.nome + ": " + vr.rotulo.split(/\s[–-]\s/)[0]; g.appendChild(o); }
+    if (g.children.length) sel.appendChild(g);
+  }
   for (const m of lista){
     if (f && !norm(m.nome + " " + (m.palavrasChave||[]).join(" ")).includes(f)) continue;
     const o = document.createElement("option"); o.value = m.id; o.textContent = m.nome + "  (" + m.variantes.length + ")";
@@ -870,22 +951,36 @@ function listarAtividades(){
   const ordemG = ["Atuar ou interagir com o mercado (A.1)", "Consultoria e procuração (A.2)", ...Object.keys(GRUPOS).slice(1), "Outras situações"];
   for (const g of [...ordemG, ...Object.keys(og).filter(g => !ordemG.includes(g))]) if (og[g]){ sel.appendChild(og[g]); delete og[g]; }
 }
-function selecionarAtividade(id){
-  atv = MODELOS.find(m => m.id === id) || null;
+function selecionarAtividade(id, idVar){
+  if (id && id.includes("/")) [id, idVar] = id.split("/");
+  atv = MODELOS.find(m => m.id === id) || null; verTodasVar = false;
   listarAtividades();
   $("descAtv").textContent = atv ? atv.descricao : "";
-  const box = $("variantes"); box.innerHTML = "";
-  listarPrecedentes();
-  if (!atv){ vari = null; montarExtras(); montarCampos(); render(); return; }
-  const rot = {sem_conflito:"não há risco relevante", sem_conflito_ressalvas:"risco mitigável / com ressalvas", conflito:"risco relevante de conflito", outro:"impedimento de outra ordem / outros"};
+  $("variantes").innerHTML = ""; $("varBox").style.display = atv ? "" : "none";
+  listarPrecedentes(); desenharSugestoes();
+  if (!atv){ vari = null; sigRes = ""; $("trocarBox").open = true; montarOvr(); montarExtras(); montarCampos(); render(); return; }
+  $("trocarBox").open = false;
   const sugerida = melhorVariante(atv);
-  atv.variantes.forEach((v,i) => {
-    const l = document.createElement("label"); l.className = "var";
-    l.innerHTML = `<input type="radio" name="var" value="${v.id}"><b>${escH(v.rotulo)}</b>${v.id === "__livre__" ? "" : `<span class="badge b-${v.resultado}">${rot[v.resultado]||v.resultado}</span>`}${VAR_PARECIDAS.has(v.id) && $("q2").value.trim() ? '<span class="badge b-outro">parecida com o caso</span>' : ""}<div class="q">${escH(v.quandoUsar||"")} <i>(base: ${escH(v.fonte||"")})</i></div>`;
+  selecionarVariante(atv.variantes.some(v => v.id === idVar) ? idVar : sugerida);
+}
+/* situações: a sugerida e as mais próximas primeiro; as demais em "ver todas" */
+function desenharVariantes(){
+  const box = $("variantes"); box.innerHTML = ""; if (!atv) return;
+  const rot = {sem_conflito:"não há risco relevante", sem_conflito_ressalvas:"risco mitigável / com ressalvas", conflito:"risco relevante de conflito", outro:"impedimento de outra ordem / outros"};
+  const ordem = VAR_ORDEM.map(id => atv.variantes.find(v => v.id === id)).filter(Boolean); atv.variantes.forEach(v => { if (!ordem.includes(v)) ordem.push(v); });
+  const normais = ordem.filter(v => v.id !== "__livre__"), livre = ordem.find(v => v.id === "__livre__"), fav = new Set(favoritos());
+  let mostra = verTodasVar ? normais.slice() : normais.slice(0, 3);
+  if (vari && !mostra.includes(vari)) mostra = [vari, ...mostra.filter(v => v !== vari)].slice(0, verTodasVar ? 99 : 3);
+  mostra.forEach(v => {
+    const l = document.createElement("div"), on = vari && v.id === vari.id, k = atv.id + "/" + v.id; l.className = "var" + (on ? " on" : "");
+    l.innerHTML = `<label style="margin:0;font-weight:400;cursor:pointer"><input type="radio" name="var" value="${v.id}"${on ? " checked" : ""}><b>${escH(v.rotulo)}</b>${v.id === "__livre__" ? "" : `<span class="badge b-${v.resultado}">${rot[v.resultado]||v.resultado}</span>`}${VAR_PARECIDAS.has(v.id) && $("q2").value.trim() ? '<span class="badge b-outro">sugerida</span>' : ""}<span class="q" style="display:${on ? "block" : ""}">${escH(v.quandoUsar||"")} <i>(base: ${escH(v.fonte||"")})</i></span></label>`
+      + (v.id === "__livre__" ? "" : `<button type="button" class="estrela${fav.has(k) ? " on" : ""}" aria-pressed="${fav.has(k)}" title="${fav.has(k) ? "Tirar dos favoritos" : "Guardar nos favoritos"}" aria-label="${fav.has(k) ? "Tirar dos favoritos" : "Guardar nos favoritos"}">${fav.has(k) ? "★" : "☆"}</button>`);
     l.querySelector("input").onchange = () => selecionarVariante(v.id);
+    const e = l.querySelector(".estrela"); if (e) e.onclick = () => { alternarFavorito(k); desenharVariantes(); listarAtividades(); };
     box.appendChild(l);
   });
-  selecionarVariante(sugerida);
+  $("verTodas").style.display = normais.length > 3 ? "" : "none"; $("verTodas").textContent = verTodasVar ? "Ver só as mais próximas" : `Ver todas as ${normais.length} situações`;
+  $("usarLivre").style.display = livre && vari !== livre ? "" : "none";
 }
 function opcoesRes(v, sel){
   return `<option value="">Conforme o modelo escolhido (${escH(RES_ROT[v.resultado] || v.resultado)})</option>` + Object.keys(RES_ROT).filter(k => k !== v.resultado).map(k => `<option value="${k}"${k === sel ? " selected" : ""}>${escH(RES_ROT[k])}</option>`).join("");
@@ -897,9 +992,8 @@ function montarOvr(){
   $("ovrSel").onchange = ev => { resPrincipal = ev.target.value; ajustarPadroes(); montarExtras(); montarCampos(); render(); };
 }
 function selecionarVariante(id){
-  ementaEditada = false;
-  vari = atv.variantes.find(v => v.id === id);
-  document.querySelectorAll("#variantes .var").forEach(l => { const on = l.querySelector("input").value === id; l.classList.toggle("on", on); l.querySelector("input").checked = on; });
+  vari = atv.variantes.find(v => v.id === id) || atv.variantes[0];
+  desenharVariantes(); const foco = document.activeElement === document.body && document.querySelector("#variantes input:checked"); if (foco) foco.focus({preventScroll: true});   // redesenhar tira o foco do teclado
   rotPrincipal = null; resPrincipal = "";
   ajustarPadroes(); montarOvr(); montarExtras(); montarCampos(); render();
 }
@@ -923,14 +1017,20 @@ function itemComponente(rot){
   for (const c of (vari && vari.componentes) || []){ const n = (c.palavras || []).filter(k => t.includes(norm(k))).length; if (n > nm){ nm = n; melhor = c; } }
   return melhor;
 }
+/* sem sugestão pronta no modelo: o próprio recomendador procura a atividade e a situação que descrevem só este item */
+function itemPorRecomendador(rot){
+  const r = pontuar(rot, rot).filter(x => x.hits.some(h => !h.endsWith("(assunto)")))[0]; if (!r || r.sc < 4) return null;
+  const v = r.m.variantes.find(v => v.id === ordenarVariantes(r.m, rot, rot, true).id); if (!v || v.id === "__livre__") return null;
+  return {resultado: v.resultado, rotulo: `${r.m.nome}: ${v.rotulo} (base: ${v.fonte || "modelo"})`, outra: vari && r.m.id !== atv.id ? r.m.id + "/" + v.id : ""};
+}
 function atualizarItens(){
   const q2 = $("q2") ? $("q2").value : "", sig = q2 + "|" + (vari ? vari.id : "") + "|" + (resPrincipal || "");
   if (sig === itensSig) return; itensSig = sig;
   const novos = extrairItens(q2), velhos = new Map(itensPedido.map(i => [norm(i.rot), i]));
   itensPedido = novos.map(n => {
     const ant = velhos.get(norm(n.rot)); if (ant && ant.manual) return Object.assign(ant, {letra: n.letra});
-    const c = itemComponente(n.rot);
-    return {letra: n.letra, rot: n.rot, res: c ? c.resultado : (resPrincipal || (vari ? vari.resultado : "sem_conflito_ressalvas")), motivo: c ? (c.motivo || "") : "", manual: false, comp: c ? c.rotulo : ""};
+    const c = itemComponente(n.rot) || (resPrincipal ? null : itemPorRecomendador(n.rot));
+    return {letra: n.letra, rot: n.rot, res: c ? c.resultado : (resPrincipal || (vari ? vari.resultado : "sem_conflito_ressalvas")), motivo: c ? (c.motivo || "") : "", manual: false, comp: c ? c.rotulo : "", outra: c ? c.outra || "" : ""};
   });
   montarItens(); ajustarPadroes();
 }
@@ -941,16 +1041,17 @@ function montarItens(){
   if (!vari || itensPedido.length < 2){ box.innerHTML = ""; return; }
   const marcado = !$("porItem") || $("porItem").checked;
   box.innerHTML = `<details open id="itensDet" style="margin-top:12px"><summary>Conclusão por atividade do pedido <span class="hint">(${itensPedido.length} atividades no pedido)</span></summary>
-    <p class="hint">O pedido lista mais de uma atividade. Cada uma recebe a sua própria conclusão no parecer (as sugestões vêm do modelo; ajuste conforme o caso).</p>
+    <p class="hint">O pedido lista mais de uma atividade. Cada uma recebe a sua própria conclusão no parecer (as sugestões vêm dos modelos; ajuste conforme o caso).</p>
     <label class="chk"><input type="checkbox" id="porItem"${marcado ? " checked" : ""}> Tratar cada atividade na conclusão</label>
     <div id="itensLista">${itensPedido.map((it, i) => `<div class="extra" data-i="${i}"><div class="t"><span><b>${escH(it.letra)})</b> ${escH(it.rot.length > 150 ? it.rot.slice(0, 148) + "…" : it.rot)}</span></div>
       <select data-k="res">${Object.keys(RES_ITEM).map(k => `<option value="${k}"${k === it.res ? " selected" : ""}>${escH(RES_ITEM[k])}</option>`).join("")}</select>
       <input type="text" data-k="motivo" placeholder="Fundamento (ex.: configurar o exercício do comércio, art. 117, X, da Lei nº 8.112/1990)" value="${escH(it.motivo || "")}" style="margin-top:6px;${it.res === "outro" ? "" : "display:none"}">
-      ${it.comp ? `<p class="hint">Sugestão do modelo: ${escH(it.comp)}</p>` : ""}</div>`).join("")}</div></details>`;
+      ${it.comp ? `<p class="hint">Sugestão, a confirmar: ${escH(it.comp)}</p>` : ""}${it.outra && !partes().some(p => p.a.id === it.outra.split("/")[0]) ? `<button type="button" class="lk" data-inc="${it.outra}">＋ incluir os fundamentos dessa atividade no parecer</button>` : ""}</div>`).join("")}</div></details>`;
   $("porItem").onchange = () => { ajustarPadroes(); render(); };
   box.querySelectorAll(".extra").forEach(d => {
     const it = itensPedido[+d.dataset.i], sel = d.querySelector('[data-k="res"]'), mot = d.querySelector('[data-k="motivo"]');
     sel.onchange = () => { it.res = sel.value; it.manual = true; mot.style.display = it.res === "outro" ? "" : "none"; ajustarPadroes(); render(); };
+    const inc = d.querySelector("[data-inc]"); if (inc) inc.onclick = () => { const [a, v] = it.outra.split("/"); adicionarExtra(a, v); montarItens(); };
     mot.oninput = () => { it.motivo = mot.value; it.manual = true; render(); };
   });
 }
@@ -962,19 +1063,20 @@ function fraseItem(it){
 }
 function ajustarPadroes(){
   const res = resEf();
-  $("incluirEnc").checked = res.some(r => r !== "outro");
   const autoriza = res.some(r => r.startsWith("sem_"));
   $("lblTermo").style.display = autoriza ? "" : "none";
+  const sig = [...new Set(res)].sort().join(","); if (sig === sigRes) return; sigRes = sig;   // conclusão igual: mantém o que o usuário marcou à mão
+  $("incluirEnc").checked = res.some(r => r !== "outro");
   $("termo").checked = res.includes("sem_conflito_ressalvas"); // autorização com ressalvas sempre pede Termo
   $("resumo").checked = autoriza;
 }
 /* ---------- outras atividades no mesmo parecer ---------- */
-function adicionarExtra(id){
+function adicionarExtra(id, idVar){
   if (!vari){ if (id) selecionarAtividade(id); else alert("Escolha primeiro a atividade principal."); return; }
   const usados = new Set(partes().map(p => p.a.id));
   const m = MODELOS.find(m => m.id === id) || MODELOS.find(m => !usados.has(m.id) && m.id !== "generico");
   if (!m || usados.has(m.id)) return;
-  extras.push({a: m, v: m.variantes[0], res: "", rot: rotPadrao(m)});
+  extras.push({a: m, v: m.variantes.find(v => v.id === (idVar || (id && ordenarVariantes(m, $("q2").value, $("q2").value + " " + $("q3").value).id))) || m.variantes[0], res: "", rot: rotPadrao(m)});
   ajustarPadroes(); montarExtras(); montarCampos(); listarPrecedentes(); render();
 }
 function montarExtras(){
@@ -1090,23 +1192,23 @@ function blocos(){
   } else if (document.activeElement !== $("ementaTxt")) $("ementaTxt").value = emPadrao.join("\n");
   B.push({k:"gap"});
   let n = 0;
-  const P = x => B.push({k:"p", n: ++n, x});
+  const P = (x, id) => B.push({k:"p", n: ++n, x, id}), tp = pedido ? "p" : "c";
   if (cfg.secoes) B.push({k:"h", x:"I. RELATÓRIO"});
-  P(`Trata-se de ${pedido ? "pedido de autorização para exercício de atividade privada formulado" : "consulta sobre o exercício de atividade privada, formulada"} por meio do Sistema Eletrônico de Prevenção de Conflito de Interesses (SeCI) e ${pedido ? "encaminhado" : "encaminhada"} a esta Corregedoria, conforme disciplina a ${cfg.portariaLonga}, para atender o disposto no art. 8° da Lei n° 12.813, de 16 de maio de 2013, e na Portaria Interministerial n° 333, de 19 de setembro de 2013.`);
-  P(preencher(`${pedido ? "{{g:O peticionante|A peticionante}}" : "{{g:O servidor|A servidora}}"} **{{nome}}**, {{cargo}} ({{cargo_sigla}}), matrícula Siape nº {{matricula}}, {{g:lotado|lotada}} na {{unidade}}${d.equipe ? " e em exercício na " + d.equipe : ""}, formalizou ${pedido ? "o pedido" : "consulta"} nos seguintes termos:`, d));
+  P(`Trata-se de ${pedido ? "pedido de autorização para exercício de atividade privada formulado" : "consulta sobre o exercício de atividade privada, formulada"} por meio do Sistema Eletrônico de Prevenção de Conflito de Interesses (SeCI) e ${pedido ? "encaminhado" : "encaminhada"} a esta Corregedoria, conforme disciplina a ${cfg.portariaLonga}, para atender o disposto no art. 8° da Lei n° 12.813, de 16 de maio de 2013, e na Portaria Interministerial n° 333, de 19 de setembro de 2013.`, "rel1/" + tp);
+  P(preencher(`${pedido ? "{{g:O peticionante|A peticionante}}" : "{{g:O servidor|A servidora}}"} **{{nome}}**, {{cargo}} ({{cargo_sigla}}), matrícula Siape nº {{matricula}}, {{g:lotado|lotada}} na {{unidade}}${d.equipe ? " e em exercício na " + d.equipe : ""}, formalizou ${pedido ? "o pedido" : "consulta"} nos seguintes termos:`, d), "rel2/" + tp);
   let temResp = false;
   for (let i = 1; i <= 9; i++){
     const r = $("q" + i).value.replace(/\r/g,"").trim(); if (!r) continue;
     temResp = true;
     B.push({k:"fq", x: `${i} – ${SECI[i-1]}`});
     const ls = r.split("\n").map(l => l.trim()); ls[0] = "“" + ls[0]; ls[ls.length-1] += /[.!?…]$/.test(ls[ls.length-1]) ? "”" : ".”";
-    for (const ln of ls) B.push({k:"fa", x: ln});
+    for (const ln of ls) B.push({k:"fa", x: ln, campo: "q" + i});
   }
   if (!temResp) B.push({k:"fa", x: falta("respostas do formulário SeCI")});
   else { B.push({k:"fq", x: `10 – ${SECI[9]}`}); B.push({k:"fa", x: pedido ? "“Autorização.”" : "“Consulta.”"}); }
   B.push({k:"gap"});
   if (!pedido && $("converter").checked)
-    P("A despeito de constar no formulário que a presente demanda trata-se de uma consulta sobre a existência de conflito de interesses, por haver pretensão do exercício de uma atividade privada, de natureza continuada, o requerimento será tratado como um pedido de autorização para fins de análise sobre a existência de conflito de interesses, nos termos do art. 2º, II, da Portaria Interministerial nº 333, de 19 de setembro de 2013.");
+    P("A despeito de constar no formulário que a presente demanda trata-se de uma consulta sobre a existência de conflito de interesses, por haver pretensão do exercício de uma atividade privada, de natureza continuada, o requerimento será tratado como um pedido de autorização para fins de análise sobre a existência de conflito de interesses, nos termos do art. 2º, II, da Portaria Interministerial nº 333, de 19 de setembro de 2013.", "conv");
   const comResumo = $("resumo").checked, jaDito = new Set(), fund = [], concs = [];
   const chave = (t, x) => t + norm(Array.isArray(x) ? x.join("|") : x).replace(/[^a-z0-9]+/g,"");
   for (const pt of PS){
@@ -1114,41 +1216,41 @@ function blocos(){
     let ic = -1; corpo.forEach((b, i) => { if (b.t === "p") ic = i; });
     const conc = corpo[ic];
     corpo = corpo.filter(b => b !== conc && !(comResumo && b.t === "p" && REPETE_DEVER(b.x)));
-    if (PS.length > 1) fund.push({t:"p", x:`Em relação à atividade de **${pt.rot || rotPadrao(pt.a)}**, cumpre observar o que segue.`});
+    if (PS.length > 1) fund.push({t:"p", x:`Em relação à atividade de **${pt.rot || rotPadrao(pt.a)}**, cumpre observar o que segue.`, id: "fi/" + pt.a.id});
     for (const b of corpo){
       if (b.t === "p" && b.x === "{{fundamentos}}"){   // situação em branco: o texto digitado vira um parágrafo por linha
         const tx = (valoresCampos.fundamentos || "").split("\n").map(l => l.trim()).filter(Boolean);
-        if (!tx.length) fund.push({t: "p", x: falta("fundamentos da análise")}); else tx.forEach(l => fund.push({t: "p", x: l}));
+        if (!tx.length) fund.push({t: "p", x: falta("fundamentos da análise")}); else tx.forEach(l => fund.push({t: "p", x: l, campo: "fundamentos"}));
         continue;
       }
       // com várias atividades, fundamentos idênticos (mesma lei, mesma citação) entram uma vez só
       const x = b.t === "p" ? preencher(b.x, d) : b.x.map(l => preencher(l, d)), k = chave(b.t, x);
-      if (jaDito.has(k)) continue; jaDito.add(k); fund.push({t: b.t, x});
+      if (jaDito.has(k)) continue; jaDito.add(k); fund.push({t: b.t, x, id: `f/${pt.a.id}/${pt.v.id}/${pt.v.corpo.indexOf(b)}`});
     }
-    if (conc){ const x = preencher(conc.x, d), k = chave("c", x); if (!jaDito.has(k)){ jaDito.add(k); concs.push(x); } }
+    if (conc){ const x = preencher(conc.x, d), k = chave("c", x); if (!jaDito.has(k)){ jaDito.add(k); concs.push({x, id: `c/${pt.a.id}/${pt.v.id}/${pt.v.resultado}`}); } }
   }
   if (fundExterno && fundExterno.length){   // fundamentação do Copilot Chat no lugar da do modelo
     fund.length = 0;
-    for (const p of fundExterno) fund.push({t:"p", x: p.x.replace(/\[SERVIDOR\]/g, d.nome || falta("nome do servidor")).replace(/\[MATRÍCULA\]/g, d.matricula || falta("matrícula"))});
+    fundExterno.forEach((p, k) => fund.push({t:"p", id: "x/" + k, x: p.x.replace(/\[SERVIDOR\]/g, d.nome || falta("nome do servidor")).replace(/\[MATRÍCULA\]/g, d.matricula || falta("matrícula"))}));
   }
   if (cfg.secoes) B.push({k:"h", x:"II. FUNDAMENTOS"});
   for (const b of fund){
-    if (b.t === "p") P(b.x);
-    else { for (const ln of b.x) for (const l2 of ln.split("\n")) B.push({k:"cit", x: l2}); B.push({k:"gap"}); } // campo de várias linhas vira várias linhas
+    if (b.t === "p"){ P(b.x, b.id); B[B.length - 1].campo = b.campo; }
+    else { let q = 0; for (const ln of b.x) for (const l2 of ln.split("\n")) B.push({k:"cit", x: l2, id: `${b.id}/${q++}`}); B.push({k:"gap"}); } // campo de várias linhas vira várias linhas
   }
   for (const p of (PRECEDENTES.itens||[]).filter(p => citados.has(p.n))){
-    P(`Registre-se, a propósito, a manifestação da Controladoria-Geral da União no Protocolo SeCI nº ${p.n}, respondido em ${dmy(p.d)} (resultado: “${p.r}”), assim ementada:`);
+    P(`Registre-se, a propósito, a manifestação da Controladoria-Geral da União no Protocolo SeCI nº ${p.n}, respondido em ${dmy(p.d)} (resultado: “${p.r}”), assim ementada:`, "prec/" + p.n);
     B.push({k:"cit", x: p.x + (/[.!?…)]$/.test(p.x) ? "" : " (...)")}); B.push({k:"gap"});
   }
   if (comResumo){
     const its = DEVERES.filter((_, j) => $("dev" + j).checked);
-    if (its.length){ P(preencher("Em resumo, em qualquer caso, {{g:o servidor|a servidora}} deve:", d)); its.forEach((t, j) => B.push({k:"it", x: `**${String.fromCharCode(97 + j)})** ${t}`})); B.push({k:"gap"}); }
+    if (its.length){ P(preencher("Em resumo, em qualquer caso, {{g:o servidor|a servidora}} deve:", d), "dev"); its.forEach((t, j) => B.push({k:"it", pre: `**${String.fromCharCode(97 + j)})** `, x: t, id: "dev/" + DEVERES.indexOf(t)})); B.push({k:"gap"}); }
   }
-  if ($("novaConsulta").checked) P(preencher(NOVA_CONSULTA, d));
+  if ($("novaConsulta").checked) P(preencher(NOVA_CONSULTA, d), "nova");
   if (cfg.secoes) B.push({k:"h", x:"III. CONCLUSÃO"});
   if (porItem){
-    P(preencher("Portanto, no entendimento da {{orgao_corregedoria}}, quanto às atividades descritas {{g:pelo servidor|pela servidora}} **{{nome}}**:", d));
-    itensPedido.forEach((it, k) => B.push({k: "it", x: `**${it.letra})** a atividade de “${it.rot}” ${fraseItem(it)}${k === itensPedido.length - 1 ? "." : ";"}`}));
+    P(preencher("Portanto, no entendimento da {{orgao_corregedoria}}, quanto às atividades descritas {{g:pelo servidor|pela servidora}} **{{nome}}**:", d), "ci");
+    itensPedido.forEach((it, k) => B.push({k: "it", id: `ci/${norm(it.rot).slice(0, 60)}/${it.res}`, pre: `**${it.letra})** `, x: `a atividade de “${it.rot}” ${fraseItem(it)}${k === itensPedido.length - 1 ? "." : ";"}`}));
     B.push({k: "gap"});
   } else if (PS.length > 1){
     // várias atividades: uma só conclusão, agrupando as atividades que têm o mesmo resultado
@@ -1157,14 +1259,14 @@ function blocos(){
     const grupos = [];
     for (const pt of PS){ let g = grupos.find(g => g.r === pt.v.resultado); if (!g) grupos.push(g = {r: pt.v.resultado, l: []}); g.l.push(pt.rot || rotPadrao(pt.a)); }
     const frases = grupos.map((g, i) => `${i ? (g.r === "conflito" || g.r === "outro" ? "já " : "por sua vez, ") : ""}o exercício ${g.l.length > 1 ? "das atividades de " : "da atividade de "}**${junta(g.l)}**${grupos.length === 1 ? " {{g:pelo servidor|pela servidora}} **{{nome}}**" : ""} ${PRED[g.r]}`);
-    P(preencher(`Portanto, no entendimento da {{orgao_corregedoria}}, ${frases.join("; ")}.`, d));
-  } else concs.forEach(x => P(x));
+    P(preencher(`Portanto, no entendimento da {{orgao_corregedoria}}, ${frases.join("; ")}.`, d), "cm/" + PS.map(p => p.a.id + ":" + p.v.resultado).join(","));
+  } else concs.forEach(c => P(c.x, c.id));
   const autorizadas = porItem ? itensPedido.filter(i => i.res.startsWith("sem_")) : [];
   if ((porItem ? autorizadas.length > 0 : PS.some(pt => pt.v.resultado.startsWith("sem_"))) && $("termo").checked)
     P(porItem && autorizadas.length < itensPedido.length ? preencher(`Registre-se que a autorização d${autorizadas.length > 1 ? "as atividades indicadas nos itens" : "a atividade indicada no item"} ${autorizadas.length > 1 ? autorizadas.slice(0, -1).map(i => i.letra + ")").join(", ") + " e " + autorizadas[autorizadas.length - 1].letra + ")" : autorizadas[0].letra + ")"} fica condicionada à assinatura, {{g:pelo interessado|pela interessada}}, de Termo de Compromisso perante a Comissão de Ética da RFB e sua chefia imediata, no qual se obrigue a observar as ressalvas acima expostas.`, d)
-      : preencher("Registre-se que a autorização fica condicionada à assinatura, {{g:pelo interessado|pela interessada}}, de Termo de Compromisso perante a Comissão de Ética da RFB e sua chefia imediata, no qual se obrigue a observar as ressalvas acima expostas.", d));
+      : preencher("Registre-se que a autorização fica condicionada à assinatura, {{g:pelo interessado|pela interessada}}, de Termo de Compromisso perante a Comissão de Ética da RFB e sua chefia imediata, no qual se obrigue a observar as ressalvas acima expostas.", d), "termo/" + autorizadas.map(i => i.letra).join(""));
   const encTxt = (conf ? cfg.encaminhaConflito : cfg.encaminha) || "";
-  if (enc && encTxt) P(preencher(encTxt.replace("{{enquadramento}}", inc.length ? `, nos termos do${inc.length > 1 ? "s incisos" : " inciso"} ${incTxt} do art. 5º da Lei nº 12.813/2013` : ""), d));
+  if (enc && encTxt) P(preencher(encTxt.replace("{{enquadramento}}", inc.length ? `, nos termos do${inc.length > 1 ? "s incisos" : " inciso"} ${incTxt} do art. 5º da Lei nº 12.813/2013` : ""), d), "enc/" + conf);
   for (const s of cfg.sigs){
     if (s.despacho) for (const ln of s.despacho.split("\n")) B.push({k:"desp", x: ln});
     B.push({k:"sgi", x:"Assinado Digitalmente"});
@@ -1172,7 +1274,7 @@ function blocos(){
     if (s.cargo) B.push({k:"sg", x: s.cargo});
     if (s.funcao) B.push({k:"sg", x: s.funcao});
   }
-  return {B, d};
+  return {B: aplicarEdicoes(B, d), d};
 }
 /* texto com marcações -> lista de trechos {t, b, i, h} */
 function trechos(x){
@@ -1191,45 +1293,66 @@ function trechos(x){
 const limpo = x => x.replace(/[\u0001\u0002]/g,"").replace(/\*\*/g,"").replace(/\*(?=\S)|(?<=\S)\*/g,"");
 
 /* ---------- prévia ---------- */
+let PREVIA = [], inl = null, iniciado = false;
 function render(){
+  if (ED) terminarEdicao(true, true);
   atualizarItens();
   const {B, d} = blocos();
   const A = conferir(B, d);
   $("btnTermo").style.display = vari && $("termo").checked && resEf().some(r => r.startsWith("sem_")) ? "" : "none";
   $("conf").className = vari ? "conf" + (A.length ? "" : " ok") : "";
   $("conf").innerHTML = !vari ? "" : A.length ? `<b>Conferência: ${A.length} ponto(s) de atenção</b><ul>${A.map(a => "<li>" + escH(a) + "</li>").join("")}</ul>` : "<b>Conferência:</b> nenhum ponto de atenção encontrado.";
-  const inl = x => trechos(x).map(r => { let s = escH(r.t); if (r.h) s = "<mark>"+s+"</mark>"; if (r.i) s = "<i>"+s+"</i>"; if (r.b) s = "<b>"+s+"</b>"; return s; }).join("");
+  inl = x => trechos(x).map(r => { let s = escH(r.t); if (r.h) s = "<mark>"+s+"</mark>"; if (r.i) s = "<i>"+s+"</i>"; if (r.b) s = "<b>"+s+"</b>"; return s; }).join("");
+  B.forEach((b, i) => b.i = i); PREVIA = B;
   let h = `<img class="logo" src="${cfg.logo || "data:image/jpeg;base64," + LOGO_PADRAO}" alt="Cabeçalho">`;
   let pend = 0;
   for (const b of B){
     if (b.x) pend += (b.x.match(/\u0001/g)||[]).length;
-    if (b.k === "gap") h += '<div class="gap"></div>';
-    else if (b.k === "p") h += `<p class="p"><span class="num">${b.n}.</span>${inl(b.x)}</p>`;
-    else if (b.k === "em") h += `<p class="em${b.first?" first":""}">${inl(b.x)}</p>`;
-    else h += `<p class="${b.k}">${inl(b.x)}</p>`;
+    if (b.k === "gap"){ h += '<div class="gap"></div>'; continue; }
+    const at = (b.id || b.k === "em" && vari ? ` data-ed="${b.i}"` : "") + ` data-i="${b.i}"`, cl = b.k + (b.k === "em" && b.first ? " first" : "") + (b.editado ? " editado" : "");
+    h += `<p class="${cl}"${at}>${b.k === "p" ? `<span class="num">${b.n}.</span>` : ""}${inl((b.pre || "") + b.x)}</p>`;
   }
   if (!vari) h += '<p style="margin-top:30px;color:#777;font-family:system-ui;font-size:14px">Escolha a atividade e a conclusão para ver o parecer.</p>';
   $("previa").innerHTML = h;
   const rotulos = [...new Set(B.flatMap(b => b.x ? [...b.x.matchAll(/\u0001\[(.*?)\]\u0002/g)].map(m => m[1]) : []))];
-  $("pend").innerHTML = pend ? `Falta preencher (clique para ir ao campo): ` + rotulos.map(r => `<a class="pchip" data-r="${escH(r)}">${escH(r.toLowerCase())}</a>`).join(" · ") : "✓ Nada pendente";
+  $("pend").innerHTML = pend ? `Falta preencher (clique para ir ao campo): ` + rotulos.map(r => `<a class="pchip" data-r="${escH(r)}">${escH(r.toLowerCase())}</a>`).join(" · ") : (vari ? "✓ Nada pendente" : "");
+  $("dicaEditar").style.display = vari ? "" : "none";
+  desenharFaltas(rotulos); resumoServidor(); agendar();
 }
 /* clicar em um campo amarelo (na prévia) ou na lista de pendências leva ao campo que o preenche */
-const ALVO_CAMPO = [[/^n[ºo°]?$/i, "numero"], [/^ano$/i, "data"], [/^data$/i, "data"], [/^processo$/i, "processo"], [/nome do servidor/i, "nome"], [/^cargo$|sigla do cargo/i, "cargoSel"],
+const ALVO_CAMPO = [[/^n[ºo°]?$/i, "numero"], [/^ano$/i, "data"], [/^data$/i, "data"], [/^processo$/i, "processo"], [/nome do servidor/i, "nome"], [/^cargo$/i, "cargoTxt"], [/sigla do cargo/i, "cargoSig"],
   [/unidade/i, "unidade"], [/matr[íi]cula/i, "matricula"], [/^cidade$/i, "cidade"], [/respostas do formul/i, "q2"], [/signat[áa]rio/i, "#cfgBox"], [/^atividade$/i, "busca"]];
-function focarCampo(rot){
-  const t = rot.replace(/[\[\]]/g, "").trim();
-  let el = null;
+function campoDe(rot){   // elemento que preenche o campo pendente
+  const t = rot.replace(/[\[\]]/g, "").trim(); let el = null;
   for (const [re, id] of ALVO_CAMPO) if (re.test(t)){ el = id[0] === "#" ? document.querySelector(id) : $(id); break; }
   if (!el){   // campo próprio do modelo: procura o rótulo igual
     for (const l of document.querySelectorAll("#camposModelo label")){ if (norm(l.textContent).startsWith(norm(t))){ el = l.nextElementSibling; break; } }
   }
-  if (!el) return;
+  if (!el && /fundamento do impedimento/i.test(t)) el = [...document.querySelectorAll('#itensLista [data-k="motivo"]')].find(x => x.style.display !== "none" && !x.value.trim()) || null;
+  return el;
+}
+function focarCampo(rot){
+  const q = document.querySelector(`#faltasLista [data-rot="${CSS.escape(norm(rot.replace(/[\[\]]/g, "").trim()))}"]`), el = q || campoDe(rot);
+  if (!el){ const m = [...document.querySelectorAll("#previa mark")].find(m => norm(m.textContent) === norm(rot.startsWith("[") ? rot : "[" + rot + "]")); if (m && m.closest("[data-ed]")) editarParagrafo(m.closest("[data-ed]")); return; }
+  focarElemento(el);
+}
+function focarElemento(el){
   for (let d = el; d; d = d.parentElement) if (d.tagName === "DETAILS") d.open = true;
   el.scrollIntoView({behavior: "smooth", block: "center"});
   const alvo = el.tagName === "DETAILS" ? (el.querySelector("input") || el) : el;
   setTimeout(() => { try { alvo.focus({preventScroll: true}); } catch(e){} alvo.classList.add("flash"); setTimeout(() => alvo.classList.remove("flash"), 1500); }, 250);
 }
-$("previa").addEventListener("click", e => { const m = e.target.closest("mark"); if (m) focarCampo(m.textContent); });
+$("previa").addEventListener("click", e => {
+  if (e.target.closest("[contenteditable], #barraEd")) return;
+  const m = e.target.closest("mark"); if (m){ focarCampo(m.textContent); return; }
+  if (String(getSelection())) return;   // está selecionando texto para copiar
+  const el = e.target.closest("p[data-i]"); if (!el) return;
+  const b = PREVIA[+el.dataset.i]; if (!b) return;
+  if (b.campo){ const c = b.campo === "fundamentos" ? campoDe("Fundamentos da análise") : $(b.campo); if (c) focarElemento(c); }
+  else if (el.dataset.ed) editarParagrafo(el);
+  else if (/^sg/.test(b.k) || b.k === "desp") focarElemento($("cfgBox"));
+  else if (b.k === "cab") focarCampo(/^Processo/.test(b.x) ? "processo" : /^Data/.test(b.x) ? "data" : /^Serv/.test(b.x) ? "nome do servidor" : "nº");
+});
 $("pend").addEventListener("click", e => { const a = e.target.closest("a.pchip"); if (a) focarCampo(a.dataset.r); });
 
 /* ---------- DOCX ---------- */
@@ -1291,7 +1414,7 @@ function documentXml(B){
       case "em": x += paraXml(`<w:spacing w:before="${b.first?240:0}" w:after="0"/><w:ind w:left="5103"/><w:jc w:val="both"/>`, runsXml(b.x,{sz:24})); break;
       case "gap": x += paraXml('<w:spacing w:before="0" w:after="0"/>', ""); break;
       case "h": x += paraXml('<w:keepNext/><w:spacing w:before="360" w:after="240"/><w:jc w:val="left"/>', runsXml(b.x,{sz:24,b:true})); break;
-      case "it": x += paraXml('<w:spacing w:before="0" w:after="200"/><w:ind w:left="2268"/><w:jc w:val="both"/>', runsXml(b.x,{sz:24})); break;
+      case "it": x += paraXml('<w:spacing w:before="0" w:after="200"/><w:ind w:left="2268"/><w:jc w:val="both"/>', runsXml((b.pre || "") + b.x,{sz:24})); break;
       case "p": x += paraXml('<w:tabs><w:tab w:val="left" w:pos="1418"/></w:tabs><w:spacing w:before="0" w:after="280"/><w:jc w:val="both"/>', runsXml(b.n + ".",{sz:24}) + tabRun + runsXml(b.x,{sz:24})); break;
       case "fq": x += paraXml('<w:spacing w:before="0" w:after="0"/><w:ind w:left="2268"/><w:jc w:val="both"/>', runsXml(b.x,{sz:22,b:true})); break;
       case "fa": x += paraXml('<w:spacing w:before="0" w:after="0"/><w:ind w:left="2268"/><w:jc w:val="both"/>', runsXml(b.x,{sz:22})); break;
@@ -1363,11 +1486,13 @@ function baixar(){
   const {blob, nomeArq} = montarDocx();
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nomeArq; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-  $("pend").innerHTML = "Word gerado. Para o próximo caso, clique em <b>↺ Nova análise</b>.";
+  CASO.gerado = new Date().toISOString(); registrarTempo(); salvarCaso();
+  const f = $("pend").querySelectorAll("a").length;
+  toast(f ? `Word gerado com ${f} campo(s) em amarelo para completar.` : "Word gerado.", "Nova análise", () => novaAnalise());
 }
 function textoPuro(){
   const {B} = blocos();
-  return B.map(b => b.k === "gap" ? "" : (b.k === "p" ? b.n + ".\t" : "") + limpo(b.x) + (b.k === "p" ? "\n" : "")).join("\n");
+  return B.map(b => b.k === "gap" ? "" : (b.k === "p" ? b.n + ".\t" : "") + limpo((b.pre || "") + b.x) + (b.k === "p" ? "\n" : "")).join("\n");
 }
 
 /* ---------- configurações ---------- */
@@ -1400,10 +1525,9 @@ $("logoFile").onchange = e => {
 };
 
 /* ---------- eventos ---------- */
-$("btnIdent").onclick = identificar;
-$("btnUsarForm").onclick = distribuir;
+$("btnIdent").onclick = () => { iniciarTempo(); if ($("consulta").value.trim()){ distribuir(); extrairDados($("consulta").value); } identificar(); $("colarBox").open = false; };
 $("precBusca").oninput = listarPrecedentes;
-$("arqForm").onchange = e => { if (e.target.files[0]) lerArquivo(e.target.files[0]); };
+$("arqForm").onchange = async e => { const f = e.target.files[0]; if (f) await lerArquivo(f); e.target.value = ""; };
 $("busca").oninput = listarAtividades;
 $("atividade").onchange = e => selecionarAtividade(e.target.value);
 $("cargoSel").onchange = () => { $("cargoOutro").style.display = $("cargoSel").value === "outro" ? "" : "none"; render(); };
@@ -1411,8 +1535,8 @@ $("tipo").onchange = () => { $("lblConv").style.display = $("tipo").value === "c
 for (const id of ["numero","data","processo","nome","genero","matricula","cargoTxt","cargoSig","unidade","converter","incluirEnc","termo","equipe","resumo","novaConsulta","compromissos","cidade","protocoloSeci"]) $(id).addEventListener("input", render);
 $("btnDocx").onclick = () => { baixar(); try { const n = $("numero").value.trim(), u = JSON.parse(localStorage.getItem("parecerUltimos") || "{}"); if (/^\d+$/.test(n)){ u.numero = n; localStorage.setItem("parecerUltimos", JSON.stringify(u)); } } catch(e){} };
 $("btnTermo").onclick = baixarTermo;
-$("ementaTxt").addEventListener("input", () => { ementaEditada = true; render(); });
-$("ementaRestaurar").onclick = () => { ementaEditada = false; render(); };
+$("ementaTxt").addEventListener("input", () => { ementaEditada = true; ementaDe = chaveModelo(); render(); });
+$("ementaRestaurar").onclick = () => { ementaEditada = false; ementaDe = ""; render(); };
 $("btnCopiar").onclick = () => { navigator.clipboard.writeText(textoPuro()).then(() => { $("btnCopiar").textContent = "Copiado ✓"; setTimeout(() => $("btnCopiar").textContent = "Copiar texto", 1500); }); };
 const hoje = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,"0")}-${String(h.getDate()).padStart(2,"0")}`; };
 const ULT_IDS = ["cidade"];   // só o que é do usuário (local de assinatura); unidade, equipe, cargo e gênero mudam a cada consulente
@@ -1428,30 +1552,36 @@ function salvarUltimos(){
 }
 for (const id of ULT_IDS) $(id).addEventListener("change", salvarUltimos);
 $("cidade").addEventListener("input", salvarUltimos);
-function novaAnalise(){
+function novaAnalise(silencioso){
   const ids = ["consulta","numero","processo","nome","matricula","unidade","equipe","compromissos","cidade","protocoloSeci","cargoTxt","cargoSig","q1","q2","q3","q4","q5","q6","q7","q8","q9"];
-  const temDados = ids.some(id => $(id).value.trim()) || atv;
-  if (temDados && !confirm("Iniciar uma nova análise? Os dados do servidor, as respostas do formulário e o modelo escolhido serão apagados. As configurações da unidade (assinaturas, normas, cabeçalho) são mantidas.")) return;
+  if (ED) terminarEdicao(true, true);
+  const anterior = temConteudo() ? CASO.id : "", salvo = salvarCaso();
+  if (anterior && !salvo && !apagando && !confirm("Este caso não está sendo guardado neste navegador. Começar outro apaga o que foi preenchido. Continuar?")) return false;
   for (const id of ids) $(id).value = "";
   $("arqForm").value = ""; $("busca").value = ""; $("precBusca").value = "";
-  $("arqInfo").textContent = "O arquivo é lido aqui mesmo no navegador, sem internet. PDF digitalizado (imagem) não tem texto para ler.";
+  $("arqInfo").textContent = "";
   $("data").value = hoje(); $("genero").value = "m"; $("cargoSel").value = "AFRFB"; $("cargoSel").onchange();
   $("tipo").value = "pedido"; $("tipo").onchange();
   for (const id of ["converter","termo"]) $(id).checked = false;
   for (const id of ["incluirEnc","resumo","novaConsulta"]) $(id).checked = true;
   ROMANOS.forEach((_, i) => $("inc" + i).checked = false);
   DEVERES.forEach((_, j) => $("dev" + j).checked = true);
-  citados.clear(); extras.length = 0; rotPrincipal = null; resPrincipal = ""; fundExterno = null; ementaEditada = false; LOC.pacote = null; LOC.aplicado = null; LOC.e1 = null; LOC.termos = []; $("locE1Resp").value = ""; $("locE1Corpo").style.display = "none"; $("locResultado").innerHTML = ""; $("locMsg").innerHTML = ""; $("locArq").value = ""; for (const id of ["locE1Box", "locChatBox", "locIrBox", "locPacoteBox"]) $(id).style.display = "none"; $("extras").innerHTML = ""; $("ovrBox").innerHTML = "";
+  citados.clear(); extras.length = 0; rotPrincipal = null; resPrincipal = ""; fundExterno = null; ementaEditada = false; limparCopilot(); EDICOES.clear(); ementaDe = ""; sigRes = ""; $("extras").innerHTML = ""; $("ovrBox").innerHTML = "";
   for (const k in valoresCampos) delete valoresCampos[k];
   for (const k in valoresOpc) delete valoresOpc[k];
-  $("sugestoes").innerHTML = ""; $("precBox").open = false; $("resumoBox").open = false; $("lblTermo").style.display = "none";
+  $("sugestoes").innerHTML = ""; $("precBox").open = false; $("resumoBox").open = false; $("copBox").open = false; $("servBox").open = true; $("lblTermo").style.display = "none";
   itensPedido = []; itensSig = ""; $("itensBox").innerHTML = "";
   restaurarUltimos();
   avisos();
   selecionarAtividade(null); // também refaz a lista, os precedentes e a prévia
-  window.scrollTo({top: 0, behavior: "smooth"}); $("consulta").focus({preventScroll: true});
+  novoCaso();
+  if (!silencioso){ window.scrollTo({top: 0, behavior: "smooth"}); $("arqForm").focus({preventScroll: true}); }
+  if (anterior && salvo) toast("O caso anterior ficou em Meus pareceres.", "Reabrir", () => abrirCaso(anterior));
+  return true;
 }
-$("btnLimpar").onclick = novaAnalise;
+$("btnLimpar").onclick = () => novaAnalise();
+
+/*__APP_CASOS__*/
 
 /* ---------- início ---------- */
 $("data").value = hoje();
@@ -1543,11 +1673,11 @@ async function bibConectar(arquivos){
   BIB.chunks = Object.values(novo).flatMap(a => a.chunks); BIB.bm = null; BIB.quando = new Date().toLocaleString("pt-BR");
   let aviso = `${lidos} lido(s), ${reaproveitados} reaproveitado(s)${semTexto ? ", " + semTexto + " sem texto (digitalizado)" : ""}${erros ? ", " + erros + " com erro" : ""}.`;
   try { await idb.set("indice", {arquivos: novo, quando: BIB.quando}); } catch(e){ aviso += " Não foi possível guardar o índice no navegador: será refeito na próxima vez."; }
-  bibMostrar(aviso); if (typeof locMostrar === "function" && $("locResultado").innerHTML) locMostrar();
+  bibMostrar(aviso); locMostrar();
 }
 $("locBib").onchange = e => { if (e.target.files.length) bibConectar(e.target.files); };
 $("locBibCancel").onclick = () => { BIB.cancelar = true; };
-$("locBibEsquecer").onclick = async () => { BIB.chunks = []; BIB.bm = null; BIB.quando = ""; try { await idb.del("indice"); } catch(e){} $("locBib").value = ""; bibMostrar("Biblioteca removida deste navegador."); if ($("locResultado").innerHTML) locMostrar(); };
+$("locBibEsquecer").onclick = async () => { BIB.chunks = []; BIB.bm = null; BIB.quando = ""; try { await idb.del("indice"); } catch(e){} $("locBib").value = ""; bibMostrar("Biblioteca removida deste navegador."); locMostrar(); };
 (async () => { try { const d = await idb.get("indice"); if (d && d.arquivos){ BIB.chunks = Object.values(d.arquivos).flatMap(a => a.chunks); BIB.quando = d.quando || ""; } } catch(e){} bibMostrar(); })();
 function bibBM(){
   if (BIB.bm) return BIB.bm;
@@ -1576,7 +1706,7 @@ function varLivre(){
     fonte: "modelo em branco", assunto: "Consulta SeCI.", ementaTitulo: "EXERCÍCIO DA ATIVIDADE PRIVADA DE {{atividade_caso}}.",
     ementa: ["Pedido de autorização para o exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."],
     campos: [{id: "atividade_caso", rotulo: "Atividade, como constará na ementa e na conclusão", exemplo: "proferir palestras e dar aulas em minicursos"},
-             {id: "fundamentos", rotulo: "Fundamentos da análise (escreva aqui, um parágrafo por linha; ou aplique a resposta do Copilot na aba Análise Inteligente)", multilinha: true, exemplo: "A atividade ..."}],
+             {id: "fundamentos", rotulo: "Fundamentos da análise (escreva aqui, um parágrafo por linha; ou aplique a resposta do Copilot)", multilinha: true, exemplo: "A atividade ..."}],
     corpo: [{t: "p", x: "{{fundamentos}}"}, {t: "p", x: "Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."}]};
 }
 MODELOS.forEach(m => { if (m.id !== "generico" && !m.variantes.some(v => v.id === "__livre__")) m.variantes.push(varLivre()); });
@@ -1672,35 +1802,33 @@ function pontuar(texto, q2){
   return res.sort((a, b) => b.sc - a.sc);
 }
 /* situação que melhor descreve o caso dentro de uma atividade; "__livre__" se nenhuma se aproxima. VAR_PARECIDAS: as que chegam perto da melhor */
-let VAR_PARECIDAS = new Set();
+let VAR_PARECIDAS = new Set(), VAR_ORDEM = [];
 function melhorVariante(a){
-  VAR_PARECIDAS = new Set();
-  const q2 = $("q2") ? $("q2").value : "", R = recIndice();
-  if (!q2.trim()) return a.variantes[0].id;
-  const ct = cabTop(q2), vs = recBM(tokensJs(ct.cab)), vt = recBM(tokensJs(ct.top)), lista = [];
+  const q2 = $("q2") ? $("q2").value : "", o = ordenarVariantes(a, q2, q2 + " " + ($("q3") ? $("q3").value : ""));
+  VAR_ORDEM = o.ordem; VAR_PARECIDAS = new Set(q2.trim() ? [o.id] : []);
+  return o.id;
+}
+/* q2: descrição da atividade; caso: texto em que se procuram os traços que distinguem cada situação (TRACOS) */
+function ordenarVariantes(a, q2, caso, item){
+  const naLista = a.variantes.filter(v => v.id !== "__livre__").map(v => v.id), R = recIndice(), T = TRACOS[a.id];
+  if (!q2.trim()) return {id: naLista[0] || "__livre__", ordem: naLista};
+  const ct = cabTop(q2), vs = recBM(tokensJs(ct.cab)), vt = recBM(tokensJs(ct.top)), lista = [], bruto = {};
   R.vars.forEach((x, i) => { if (x.m.id === a.id) lista.push({id: x.v.id, s: vs[i] + vt[i]}); });
-  // o que distingue cada situação dentro da atividade (termos do rótulo que as outras não têm) precisa aparecer no caso:
-  // "teletrabalho" ou "intervalo de refeição" no rótulo e ausentes do pedido derrubam a situação
-  const caso = new Set(tokensJs(q2)), rot = a.variantes.filter(v => v.id !== "__livre__").map(v => ({id: v.id, t: new Set(tokensJs(v.rotulo.split(/\s[–-]\s/)[0]))}));
-  const dfr = {}; rot.forEach(r => r.t.forEach(t => dfr[t] = (dfr[t] || 0) + 1));
-  for (const x of lista){
-    const r = rot.find(r => r.id === x.id), dist = r ? [...r.t].filter(t => dfr[t] <= Math.max(1, rot.length / 2)) : [];
-    x.cob = dist.length ? dist.filter(t => caso.has(t)).length / dist.length : 1;
-    x.s = x.s * (0.45 + 0.55 * x.cob);
+  if (!lista.length) return {id: naLista[0] || "__livre__", ordem: naLista};
+  lista.forEach(x => bruto[x.id] = x.s); const max = Math.max(...lista.map(x => x.s));
+  if (T){   // situação específica só vence quando o seu traço aparece no caso; sem traço nenhum, vale a geral
+    const txt = norm(caso).replace(/\s+/g, " ") + " cargo:" + norm($("cargoSel").value), tem = id => !!(T.tracos[id] && new RegExp(T.tracos[id]).test(txt));
+    const algum = lista.some(x => tem(x.id));
+    lista.forEach(x => { if (tem(x.id)) x.s = max * 1.5 + x.s; else if (x.id === T.geral) x.s = algum ? x.s : max * 1.2 + x.s; else if (T.tracos[x.id]) x.s *= 0.4; });
   }
   lista.sort((x, y) => y.s - x.s);
-  if (!lista.length || lista[0].s < 3) return "__livre__";
-  lista.filter(x => x.s >= 0.85 * lista[0].s && x.s >= 3).forEach(x => VAR_PARECIDAS.add(x.id));
-  return lista[0].id;
+  const ordem = lista.map(x => x.id);
+  return {id: max < (item ? 0 : T ? 1 : 3) ? "__livre__" : ordem[0], ordem};
 }
 
 /* ---------- modo local (sem motor): análise no navegador + Copilot Chat assistido ---------- */
 const LOC = {pacote: null, aplicado: null, e1: null, termos: []};
-document.querySelectorAll('input[name="aiModoApp"]').forEach(r => r.onchange = () => {
-  const m = document.querySelector('input[name="aiModoApp"]:checked').value;
-  $("aiModoLocal").style.display = m === "local" ? "" : "none"; $("aiModoMotor").style.display = m === "motor" ? "" : "none";
-});
-const locMsg = (t, erro) => { $("locMsg").innerHTML = t ? (erro ? '<div class="ai-erro">' + escH(t) + "</div>" : escH(t)) : ""; };
+const locMsg = (t, erro) => { $("locMsg").innerHTML = t ? (erro ? '<div class="ai-erro">' + escH(t) + "</div>" : escH(t)) : ""; if (t) toast(t); };
 try { $("locLimite").value = localStorage.getItem("aiciLimite") || "7500"; } catch(e){}
 $("locLimite").oninput = () => { try { localStorage.setItem("aiciLimite", $("locLimite").value); } catch(e){} };
 function anonimizarTxt(t, nome){
@@ -1725,52 +1853,29 @@ function precSugeridos(n){
   return its.map(p => { const t = norm(p.x); let sc = 0; termos.forEach(k => { if (k && t.includes(k)) sc += k.includes(" ") ? 2 : 1; }); return {p, sc}; })
     .filter(o => o.sc >= 2).sort((a, b) => b.sc - a.sc).slice(0, n).map(o => o.p);
 }
-async function locAnalisar(){
-  const f = $("locArq").files[0]; if (!f){ locMsg("Escolha o arquivo da consulta.", true); return; }
-  locMsg("Lendo o arquivo…"); fundExterno = null; LOC.aplicado = null; LOC.pacote = null; LOC.e1 = null; LOC.termos = []; $("locE1Corpo").style.display = "none"; $("locE1Resp").value = ""; $("locE1Remover").style.display = "none";
-  await lerArquivo(f);   // reutiliza a leitura do gerador: preenche os dados e as respostas do SeCI e identifica a atividade
-  const info = $("arqInfo").textContent;
-  if (/^Não foi possível/.test(info)){ locMsg(info, true); return; }
-  locMsg(info);
-  $("locE1Box").style.display = ""; $("locChatBox").style.display = ""; $("locIrBox").style.display = ""; $("locPacoteBox").style.display = "none"; $("locResp").value = ""; $("locRemover").style.display = "none";
-  locMostrar();
+function limparCopilot(){
+  LOC.pacote = null; LOC.aplicado = null; LOC.e1 = null; LOC.termos = []; fundExterno = null;
+  for (const id of ["locE1Resp", "locResp", "locPrompt", "locE1Prompt"]) $(id).value = "";
+  for (const id of ["locE1Corpo", "locPacoteBox", "locE1Remover", "locRemover"]) $(id).style.display = "none";
+  $("locMsg").innerHTML = ""; $("locE1Res").innerHTML = ""; $("locFundRes").innerHTML = ""; $("bibResultado").innerHTML = "";
 }
-$("locAnalisar").onclick = locAnalisar;
+/* resultados do Copilot e da biblioteca, cada um junto do passo a que pertence */
 function locMostrar(){
-  const d = dados(), foco = [2, 3, 9].map(i => $("q" + i).value).join(" ").trim();
-  const cand = pontuar(foco.length > 15 ? foco : $("consulta").value, foco.length > 15 ? $("q2").value : undefined).slice(0, 5), ids = new Set(cand.map(x => x.m.id));
-  const outros = MODELOS.filter(m => !ids.has(m.id)).sort((a, b) => a.nome.localeCompare(b.nome, "pt"));
-  const sel = m => atv && atv.id === m.id ? " selected" : "";
-  const fatos = [["Servidor", d.nome], ["Cargo", d.cargo], ["Matrícula", d.matricula], ["Protocolo SeCI", $("protocoloSeci").value], ["Demanda", d.tipo === "pedido" ? "pedido de autorização" : "consulta"],
-    ["Processo", d.processo], ["Atividade pretendida (pergunta 2)", $("q2").value.replace(/\s+/g, " ").slice(0, 300)]].filter(r => r[1]);
-  const avs = [...document.querySelectorAll("#atencao .aviso")].map(e => e.textContent);
+  $("locE1Res").innerHTML = locE1Card(); locE1Ligar();
+  $("locE1Remover").style.display = LOC.e1 ? "" : "none"; $("locRemover").style.display = fundExterno ? "" : "none";
   let h = "";
-  if (avs.length) h += '<div class="card"><h2>Pontos de atenção</h2>' + avs.map(a => '<div class="aviso">' + escH(a) + "</div>").join("") + "</div>";
-  h += locE1Card();
-  h += '<div class="card"><h2>Fatos extraídos</h2><table class="ai-t">' + fatos.map(r => `<tr><td>${escH(r[0])}</td><td>${escH(String(r[1]))}</td></tr>`).join("") + "</table>"
-    + '<p class="hint">Faltou algo? Complete no gerador (passo 3). A unidade de lotação e o nº do processo normalmente não constam do PDF do SeCI.</p></div>';
-  h += `<div class="card"><h2>Atividade e situação</h2><label for="locAtiv">Atividade (enquadramento)</label><select id="locAtiv">`
-    + (cand.length ? '<optgroup label="Sugeridas">' + cand.map(x => `<option value="${escH(x.m.id)}"${sel(x.m)}>${escH(x.m.nome)} (${x.hits.length} termo${x.hits.length > 1 ? "s" : ""})</option>`).join("") + "</optgroup>" : "")
-    + '<optgroup label="Todas as atividades">' + outros.map(m => `<option value="${escH(m.id)}"${sel(m)}>${escH(m.nome)}</option>`).join("") + "</optgroup></select>"
-    + (atv ? `<label for="locVar">Situação / conclusão do modelo</label><select id="locVar">${atv.variantes.map(v => `<option value="${escH(v.id)}"${vari && vari.id === v.id ? " selected" : ""}>${escH(v.rotulo)} [${escH(RES_ROT[v.resultado] || v.resultado)}]</option>`).join("")}</select>` : "")
-    + '<p class="hint">Para trocar a conclusão do caso concreto, use o campo "Conclusão do caso concreto" no gerador.</p></div>';
-  const ps = precSugeridos(4);
-  h += '<div class="card"><h2>Precedentes da CGU parecidos</h2>' + (ps.length ? ps.map(p => `<div class="prec"><div class="h"><label class="chk" style="margin:0"><input type="checkbox" data-n="${escH(p.n)}" ${citados.has(p.n) ? "checked" : ""}> citar no parecer</label> ${escH(p.n)} · ${dmy(p.d)} <span class="badge b-outro">${escH(p.r)}</span></div><div class="x">${escH(p.x)}</div></div>`).join("")
-    : '<p class="hint">Nenhum precedente da CGU claramente parecido. A biblioteca de pareceres da COGER só é consultada pelo motor AICI (modo avançado).</p>') + "</div>";
-  if (BIB.chunks.length){
+  if (BIB.chunks.length && $("q2").value.trim()){
     const q = bibConsulta(), pa = bibBuscar(q, "parecer", 4), pr = bibBuscar(q, "precedente", 3);
     const lin = r => `<div class="prec"><div class="h">${escH(r.c.titulo)}${r.c.ano ? ' <span class="badge b-outro">' + escH(r.c.ano) + "</span>" : ""}</div><div class="hint">${escH(r.c.fonte)} · termos em comum: ${escH(r.comuns.slice(0, 8).join(", "))}</div><div class="x">${escH(r.c.texto.slice(0, 380))}${r.c.texto.length > 380 ? "…" : ""}</div></div>`;
-    h += '<div class="card"><h2>Pareceres e precedentes da biblioteca da COGER</h2>' + (pa.length || pr.length ? pa.map(lin).join("") + pr.map(lin).join("") : '<p class="hint">Nada parecido na biblioteca conectada.</p>') + "</div>";
+    h = "<label>Na biblioteca da COGER</label>" + (pa.length || pr.length ? pa.map(lin).join("") + pr.map(lin).join("") : '<p class="hint">Nada parecido na biblioteca conectada.</p>');
   }
-  if (fundExterno && LOC.aplicado) h += `<div class="card"><h2>Fundamentação do Copilot aplicada</h2><p class="hint">${fundExterno.length} parágrafo(s) aceito(s); ${LOC.aplicado.desc} descartado(s) por não citar fonte válida.${LOC.aplicado.resultado ? " Resultado sugerido pelo Copilot: <b>" + escH(RES_ROT[LOC.aplicado.resultado]) + "</b> (decisão sua)." : ""}</p>`
+  $("bibResultado").innerHTML = h;
+  $("locFundRes").innerHTML = fundExterno && LOC.aplicado ? `<div class="extra"><b>Fundamentação do Copilot aplicada</b><p class="hint">${fundExterno.length} parágrafo(s) aceito(s); ${LOC.aplicado.desc} descartado(s) por não citar fonte válida.${LOC.aplicado.resultado ? " Resultado sugerido pelo Copilot: <b>" + escH(RES_ROT[LOC.aplicado.resultado]) + "</b> (decisão sua)." : ""}</p>`
     + fundExterno.map(p => `<div class="pp">${escH(p.x)}<small>origem: ${escH(p.fontes.join(" · "))}</small></div>`).join("")
-    + (LOC.aplicado.lacunas.length ? '<p class="hint"><b>Lacunas apontadas:</b> ' + escH(LOC.aplicado.lacunas.join(" | ")) + "</p>" : "") + "</div>";
-  $("locResultado").innerHTML = h;
-  locE1Ligar();
-  $("locAtiv").onchange = e => { selecionarAtividade(e.target.value); locMostrar(); };
-  if ($("locVar")) $("locVar").onchange = e => { selecionarVariante(e.target.value); locMostrar(); };
-  $("locResultado").querySelectorAll("input[data-n]").forEach(c => c.onchange = e => { e.target.checked ? citados.add(e.target.dataset.n) : citados.delete(e.target.dataset.n); render(); });
+    + (LOC.aplicado.lacunas.length ? '<p class="hint"><b>Lacunas apontadas:</b> ' + escH(LOC.aplicado.lacunas.join(" | ")) + "</p>" : "") + "</div>" : "";
+  listarPrecedentes(); agendar();
 }
+$("precBox").addEventListener("toggle", () => { if ($("precBox").open) locMostrar(); });
 const LOC_ROT = {2: "Atividade pretendida", 3: "Vínculo com outra pessoa ou entidade", 4: "Vínculo dessa pessoa com a RFB", 6: "Atividades exercidas na lotação",
   7: "Acesso a informações sigilosas ou privilegiadas", 8: "Poder decisório", 9: "Possível conflito, segundo o servidor"};
 function locContexto(limite){
@@ -1858,13 +1963,12 @@ $("locAplicar").onclick = () => {
     ok.push({x: String(p.texto).trim(), fontes});
   }
   if (!ok.length){ locMsg("Nenhum parágrafo da resposta citou fonte válida do que foi enviado; nada foi aplicado.", true); return; }
-  fundExterno = ok;
+  fundExterno = ok; for (const k of [...EDICOES.keys()]) if (k.startsWith("x/")) EDICOES.delete(k);
   LOC.aplicado = {desc, lacunas: (dado.lacunas || []).map(String), resultado: RES_ROT[dado.resultado_sugerido] ? dado.resultado_sugerido : ""};
   $("locRemover").style.display = ""; locMsg(`Resposta validada: ${ok.length} parágrafo(s) aceito(s), ${desc} descartado(s). Revise no gerador antes de gerar o Word.`);
   render(); locMostrar();
 };
 $("locRemover").onclick = () => { fundExterno = null; LOC.aplicado = null; $("locRemover").style.display = "none"; locMsg("Fundamentação do Copilot removida; voltou a do modelo."); render(); locMostrar(); };
-$("locIr").onclick = () => abaAtiva("ger");
 
 /* ---------- etapa 1 com o Copilot: entender o caso (atividade, termos de busca, incisos, pontos de atenção) ---------- */
 const ROMANOS_LEI = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
@@ -1914,7 +2018,7 @@ function locE1Card(){
   const e = LOC.e1; if (!e) return "";
   const nomeDe = id => (MODELOS.find(x => x.id === id) || {nome: id}).nome;
   const ul = (t, l) => l.length ? `<p class="hint" style="margin-top:8px"><b>${t}</b></p><ul style="margin:2px 0 0;padding-left:18px;font-size:13px">${l.map(x => "<li>" + escH(x) + "</li>").join("")}</ul>` : "";
-  return '<div class="card"><h2>Entendimento do Copilot (etapa 1)</h2><p class="hint">Sugestão do Copilot, não decisão: confira. Os termos abaixo ampliam a busca; edite à vontade (um por linha).</p>'
+  return '<div class="extra"><b>Entendimento do Copilot</b><p class="hint">Sugestão do Copilot, não decisão: confira. Os termos abaixo ampliam a busca; edite à vontade (um por linha).</p>'
     + (e.ativ ? `<p style="margin:6px 0"><b>Atividade sugerida:</b> ${escH(nomeDe(e.ativ))} ${atv && atv.id === e.ativ ? '<span class="ai-ok">(já selecionada)</span>' : '<button class="sec mini" id="locE1UsarAtiv">Usar esta atividade</button>'}</p>` : "")
     + (e.adic.length ? `<p style="margin:6px 0"><b>Outras atividades no caso:</b> ${e.adic.map(id => `<button class="sec mini" data-add="${escH(id)}">＋ ${escH(nomeDe(id))}</button>`).join(" ")}</p>` : "")
     + (e.incisos.length ? `<p style="margin:6px 0"><b>Incisos do art. 5º apontados:</b> ${escH(e.incisos.join(", "))} ${e.incisos.some(i => ROMANOS.includes(i)) ? '<button class="sec mini" id="locE1Incisos">Marcar no parecer</button>' : ""}</p>` : "")
@@ -1922,7 +2026,7 @@ function locE1Card(){
     + ul("Fatos relevantes", e.fatos) + ul("Pontos de atenção", e.pontos) + ul("Informações que faltam", e.faltam) + e.avisos.map(a => '<div class="aviso">' + escH(a) + "</div>").join("") + "</div>";
 }
 function locE1Ligar(){
-  const r = $("locResultado");
+  const r = $("locE1Res");
   if ($("locTermos")) $("locTermos").onchange = e => { LOC.termos = e.target.value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 25); locMostrar(); };
   if ($("locE1UsarAtiv")) $("locE1UsarAtiv").onclick = () => { selecionarAtividade(LOC.e1.ativ); locMostrar(); };
   r.querySelectorAll("button[data-add]").forEach(b => b.onclick = () => { if (!vari) selecionarAtividade(b.dataset.add); else adicionarExtra(b.dataset.add); b.remove(); });
@@ -1936,9 +2040,9 @@ $("aiUrl").oninput = () => { try { localStorage.setItem("aiciUrl", $("aiUrl").va
 $("aiToken").oninput = () => { try { sessionStorage.setItem("aiciToken", $("aiToken").value); } catch(e){} };
 function abaAtiva(n){
   $("paneGer").style.display = n === "ger" ? "" : "none"; $("paneAI").style.display = n === "ai" ? "" : "none";
-  $("tabGer").classList.toggle("on", n === "ger"); $("tabAI").classList.toggle("on", n === "ai");
+  window.scrollTo(0, 0);
 }
-$("tabGer").onclick = () => abaAtiva("ger"); $("tabAI").onclick = () => abaAtiva("ai");
+$("voltarGer").onclick = () => abaAtiva("ger"); $("abrirMotor").onclick = () => abaAtiva("ai");
 async function aiFetch(caminho, opc){
   opc = opc || {}; const h = Object.assign({}, opc.headers || {}), tk = $("aiToken").value.trim();
   if (tk) h["X-AICI-Token"] = tk;
@@ -2116,6 +2220,7 @@ $("aiIndBox").ontoggle = async () => {
       + tb("Por resultado", i.por_resultado, "resultado") + tb("Precedentes mais utilizados", i.precedentes_mais_utilizados, "precedente");
   } catch(e){ $("aiInd").textContent = e.message; }
 };
+iniciarCasos();
 </script>
 </body>
 </html>
