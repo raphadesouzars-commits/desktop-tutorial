@@ -1,10 +1,10 @@
 /* ---------- prudência: o que o gerador pode presumir e o que deixa para o parecerista (regras em juizo.json) ---------- */
-const JUIZO = /*__JUIZO__*/{"nucleo":{},"vedadas":[],"temas":[]};
+const JUIZO = /*__JUIZO__*/{"nucleo":{},"sempre":{},"vedadas":[],"temas":[]};
 const JR = {n: Object.entries(JUIZO.nucleo).map(([id, r]) => [id, new RegExp(r, "g")]), t: JUIZO.temas.map(t => ({nome: t.nome, exceto: t.exceto || [], a: new RegExp(t.a), f: new RegExp(t.f)})), v: JUIZO.vedadas.map(v => ({...v, re: v.se ? new RegExp(v.se) : null}))};
 /* texto sem o que o servidor nega, sem a formação que ele já tem e sem a profissão de familiares: nada disso é a atividade pretendida */
 const soPretensao = t => semNegacao(t).replace(/\b(sou|era|fui) (ja )?(formad[oa]|bacharel\w*|graduad[oa]|licenciad[oa]) em [^.;,]*/g, " ")
   .replace(/\b(minha|meu) (esposa|marido|conjuge|companheir[oa]|mae|pai|irma|irmao|filh[oa]|cunhad[oa]|sogr[oa]|ti[oa]|prim[oa]|av[oa]) (e|era|foi|ja e|tambem e) [^.;,]*/g, m => /empresa|don[oa]/.test(m) ? m : " ")
-  .replace(/\b(antes de (passar|entrar|tomar posse|ingressar)[^.;,]*|quando (eu )?era (jovem|crianca|estudante)[^.;,]*)/g, " ").replace(/\s+/g, " ").trim();
+  .replace(/\bja (dei|fui|trabalhei|atuei|acompanhei|lecionei|fiz|tive|vendi)\b(?! convidad)[^.;,]*/g, " ").replace(/\b(antes de (passar|entrar|tomar posse|ingressar)[^.;,]*|quando (eu )?era (jovem|crianca|estudante)[^.;,]*)/g, " ").replace(/\s+/g, " ").trim();
 const RE_QUER = /\b(pretend\w+|quer(o|ia)|gostaria|desej\w+|convid\w+|convite|cham(ou|aram|ado|ada)|propost\w+|propos|ofereceu|ofereceram|posso|poderia|penso|pensei|planej\w+|vou|seria|atuar|exercer|trabalhar|abrir|autorizacao para)\b/g;
 /* atividades cujas expressões definidoras aparecem no texto, da mais provável para a menos */
 function nucleos(texto){
@@ -13,30 +13,37 @@ function nucleos(texto){
   for (const [id, re] of JR.n){
     const ms = [...t.matchAll(re)]; if (!ms.length) continue;
     let mel = null; for (const m of ms){ const perto = quer.some(q => m.index - q >= -2 && m.index - q < 130), s = (perto ? 1.6 : 0) + 1.2 * (1 - m.index / t.length); if (!mel || s > mel.s) mel = {s, m}; }
-    out.push({id, ini: mel.m.index, fim: mel.m.index + mel.m[0].length, hit: mel.m[0], sc: mel.s + 0.35 * Math.min(ms.length, 4) + 0.12 * Math.min((kw.get(id) || {sc: 0}).sc, 10) + (JR.v.some(v => v.a === id) ? 0.9 : 0) + (["emprego_privado", "palestras", "comercio", "conteudo_digital", "filantropia"].includes(id) ? -0.5 : 0)});
+    out.push({id, ini: mel.m.index, fim: mel.m.index + mel.m[0].length, hit: mel.m[0], sc: mel.s + 0.35 * Math.min(ms.length, 4) + 0.12 * Math.min((kw.get(id) || {sc: 0}).sc, 10) + (JR.v.some(v => v.a === id) || JUIZO.sempre[id] ? 0.9 : 0) + (["emprego_privado", "palestras", "comercio", "conteudo_digital", "filantropia"].includes(id) ? -0.5 : 0)});
   }
   return out.sort((a, b) => b.sc - a.sc);
 }
-/* outra atividade em texto corrido: expressão de outra atividade logo depois de "também", "além disso", "e ainda"... */
+/* outra atividade em texto corrido: expressão que define outra atividade em frase ou oração própria, com verbo de pretensão, ou logo depois de
+   "também", "além disso", "a segunda"... Ruído conhecido: palavras de apoio ("loja", "livro") na mesma oração não contam. */
+const RE_LIGA = /\b(tambem|tbm?|ainda|alem diss?o|alem d[eao]|outra (coisa|atividade|duvida)|por fim|ao mesmo tempo|paralelamente|(a )?segund[ao]|(a )?terceir[ao]|aproveito|e se (eu )?(posso|poss[oa]))\b/g;
+const RE_ACAO = "(ser|dar|abrir|atuar|trabalhar|vender|fazer|presidir|ministrar|prestar|continuar|assumir|tocar|alugar|criar|escrever|participar|integrar|exercer|aceitar|ajudar|montar|cuidar)";
 function outrasNoTexto(texto, ids){
   if (extrairItens(texto).length >= 2) return [];
-  const t = soPretensao(texto), out = [];
-  for (const m of t.matchAll(/\b(tambem|ainda|alem diss?o|alem d[eao]|outra (coisa|atividade|duvida)|por fim|ao mesmo tempo|paralelamente|segunda (atividade|duvida))\b|, ?e? ?(?=(ser|dar|abrir|atuar|trabalhar|vender|fazer|presidir|ministrar|prestar|continuar) )| e (?=(ser|dar|abrir|atuar|trabalhar|vender|presidir|ministrar|prestar) )/g)){
-    const n = nucleos(t.slice(m.index + m[0].length, m.index + m[0].length + 130)).filter(x => x.ini < 90)[0];
+  const t = soPretensao(texto), todas = nucleos(t), out = [], inicios = new Set(); if (!todas.length) return [];
+  for (const m of t.matchAll(RE_LIGA)) inicios.add(m.index + m[0].length);
+  for (const m of t.matchAll(new RegExp("(?:,? e |, |; )(?=" + RE_ACAO + " )", "g"))) inicios.add(m.index + m[0].length);
+  for (const m of t.matchAll(/[.;?!]\s+(?=[^.;?!]{0,60}\b(quero|queria|pretendo|gostaria|desejo|posso|poderia|convid|chamaram|passei|consiste)\w*)/g)) inicios.add(m.index + m[0].length);
+  for (const i of inicios){
+    const fim = t.slice(i).search(/[.;?!]/), o = t.slice(i, fim < 0 ? i + 160 : Math.min(i + fim, i + 160)), n = nucleos(o).filter(x => x.ini < 100).sort((a, b) => a.ini - b.ini)[0];
     if (n && !ids.includes(n.id) && !out.includes(n.id)) out.push(n.id);
   }
-  return out;
+  // a mesma oração define várias atividades? fica só a que aparece fora da oração da principal
+  const princ = todas.filter(x => ids.includes(x.id)); return out.filter(id => { const x = todas.find(y => y.id === id); return !x || !princ.some(p => x.ini < p.fim && p.ini < x.fim); }).slice(0, 3);
 }
 const MOTIVO = {base: "", lista: []};
 /* razões do caso concreto para não presumir que a atividade está liberada */
 function riscos(texto, id){
   // "a) sim ... b) não": usa só a parte da resposta que trata do item
   const it = extrairItens($("q2").value), k = it.findIndex(i => i.rot === texto), parte = i => { const s = $("q" + i).value, p = k >= 0 && it.length >= 2 ? extrairItens(s.replace(/([a-z]\)\s*)(n[ãa]o|sim|nenhum\w*)(?=\s*[;.,\n]|\s+[a-z]\)|$)/gi, "$1$2 (resposta curta)")) : [], x = p.find(o => o.letra === it[k].letra); return x ? x.rot : s; };
-  const l = [], t = soPretensao(texto), f = semNegacao($("q6").value), v4 = parte(4), v = norm(v4), v8 = parte(8), q8 = norm(v8), sim = x => /^\s*[“"]?sim\b/i.test(x);
+  const l = [], leves = [], t = soPretensao(texto), f = semNegacao($("q6").value), v4 = parte(4), v = norm(v4), v8 = parte(8), q8 = norm(v8), sim = x => /^\s*[“"]?sim\b/i.test(x);
   for (const x of JR.t){ if (x.exceto.includes(id)) continue; const a = t.match(x.a), b = f.match(x.f); if (a && b) l.push(`A atividade (“${a[0].trim().slice(0, 40)}”) e a função atual (“${b[0].trim().slice(0, 40)}”) tratam do mesmo assunto: ${x.nome}. Avalie os incisos I, II e III do art. 5º.`); }
   if (sim(v4) || /(unidade|equipe|setor|alfandega|delegacia|regiao|porto|aeroporto) (em )?(que|onde) (eu )?(atuo|trabalho|estou)|(minha|nossa) (unidade|equipe|delegacia|alfandega|regiao)|perante a (receita|rfb|alfandega)|aqui (da|na) (delegacia|receita|alfandega|unidade)/.test(semNegacao(v))) l.push("A pessoa ou empresa com quem o servidor se relacionará tem ligação com a RFB (pergunta 4). Avalie os incisos II e VII.");
-  if (sim(v8) && !/\b(mas|porem|contudo|entretanto)\b.{0,60}\b(nao|nenhum)/.test(q8)) l.push("O servidor declarou poder decisório (pergunta 8). Verifique se ele alcança a pessoa ou empresa do pedido (inciso II).");
-  return l;
+  if (sim(v8) && !/\b(mas|porem|contudo|entretanto)\b.{0,60}\b(nao|nenhum)/.test(q8)) leves.push("O servidor declarou poder decisório (pergunta 8). Verifique se ele alcança a pessoa ou empresa do pedido (inciso II).");
+  l.leves = leves; return l;
 }
 /* devolve {res, motivos}: res "pendente" quando a conclusão do modelo não deve ser presumida */
 function juizo(texto, m, v, seguro){
@@ -46,8 +53,9 @@ function juizo(texto, m, v, seguro){
   else if (v.id === "__livre__") lista.push("Nenhuma situação do modelo descreve o caso. Redija os fundamentos e escolha a conclusão.");
   const cargo = $("cargoSel").value, carreira = /^(AFRFB|ATRFB)$/.test(cargo);
   if (seguro && !carreira && cargo && /^(contabilidade|advocacia|pratico)$/.test(m.id) && v.resultado === "conflito" && !/cargo_administrativo/.test(v.id)) lista.push("O modelo se apoia na incompatibilidade prevista para a Carreira Tributária e Aduaneira (Portaria RFB nº 444/2015), e o cargo informado é outro. Confira se o fundamento se aplica.");
-  if (v.resultado.startsWith("sem_")) lista.push(...riscos(texto, m.id));
-  return {res: lista.length ? "pendente" : "", motivos: lista};
+  if (JUIZO.sempre[m.id]) lista.push(JUIZO.sempre[m.id]);
+  let leves = []; if (v.resultado.startsWith("sem_")){ const r = riscos(texto, m.id); lista.push(...r); leves = r.leves; }   // poder decisório, sozinho, só avisa
+  return {res: lista.length ? "pendente" : "", motivos: lista.concat(leves)};
 }
 let AUTO_ATV = false, ATV_SEGURA = true, DECIDIDO = false, juizoSig = "";
 function julgarPrincipal(){   // só enquanto a conclusão for do gerador; depois que o parecerista decide, nada muda sozinho
@@ -99,8 +107,11 @@ function desenharJuizo(){
 /* tratamento: só o que a pessoa escreve de si mesma serve de prova; sem prova, pergunta */
 function provaTratamento(resp, bruto){
   const t = resp.replace(/(^|[^a-zà-ÿ])(espos[ao]|marido|c[ôo]njuge|filh[oa]|irm[ãa]o?|m[ãa]e|pai|companheir[oa]|amig[oa]|s[óo]ci[oa] d)(?![a-zà-ÿ])[^.;,\n]*/gi, " ");
-  const EU = "(?:^|[^a-zà-ÿ])(?:sou|fui|era|serei|seria|estou|estaria|ficaria|fiquei|me tornei|como|ser)\\s+(?:j[áa]\\s+|tamb[ée]m\\s+|um\\s+|uma\\s+|s[óo]\\s+)?", FIM = "(?![a-zà-ÿ])";
-  const f = new RegExp(EU + "(?!(?:jornada|toda|cada|nada|vida|embora|fora|agora|hora|segunda|quarta|pessoa f)" + FIM + ")[a-zà-ÿ]{2,}(?:ada|ida|eira|ora|[áa]ria|[óo]loga|[óo]grafa|[ée]dica|[íi]ndica|cnica|osa|ada-?)" + FIM, "i").test(t) || /eu mesma\b|\bobrigada\b|\bsozinha\b/i.test(t) || tratamentoFem(resp) || /Cargo[^:\n]{0,20}:\s*(AUDITORA|ANALISTA[- ]TRIBUT[ÁA]RIA|T[ÉE]CNICA|ENGENHEIRA)/i.test(bruto);
-  const m = new RegExp(EU + "(?!(?:todo|cada|modo|segundo|quando|per[íi]odo|pedido|sentido|estado|mercado|lado|resultado)" + FIM + ")[a-zà-ÿ]{2,}(?:ado|ido|eiro|[áa]rio|[óo]logo|[óo]grafo|[ée]dico|[íi]ndico|cnico|oso|[^aeiou]or|dor|tor)" + FIM, "i").test(t) || /eu mesmo\b|\bobrigado\b|\bsozinho\b/i.test(t);
+  const EU = "(?:^|[^a-zà-ÿ])(?:sou|fui|era|serei|seria|estou|estaria|ficaria|fiquei|me tornei)\\s+(?:j[áa]\\s+|tamb[ée]m\\s+|um\\s+|uma\\s+|s[óo]\\s+)?", FIM = "(?![a-zà-ÿ])";
+  let f = new RegExp(EU + "(?!(?:jornada|toda|cada|nada|vida|embora|fora|agora|hora|segunda|quarta|pessoa f)" + FIM + ")[a-zà-ÿ]{2,}(?:ada|ida|eira|ora|[áa]ria|[óo]loga|[óo]grafa|[ée]dica|[íi]ndica|cnica|osa|ada-?)" + FIM, "i").test(t) || /eu mesma\b|\bobrigada\b|\bsozinha\b/i.test(t) || tratamentoFem(resp) || /Cargo[^:\n]{0,20}:\s*(AUDITORA|ANALISTA[- ]TRIBUT[ÁA]RIA|T[ÉE]CNICA|ENGENHEIRA)/i.test(bruto);
+  let m = new RegExp(EU + "(?!(?:todo|cada|modo|segundo|quando|per[íi]odo|pedido|sentido|estado|mercado|lado|resultado)" + FIM + ")[a-zà-ÿ]{2,}(?:ado|ido|eiro|[áa]rio|[óo]logo|[óo]grafo|[ée]dico|[íi]ndico|cnico|oso|[^aeiou]or|dor|tor)" + FIM, "i").test(t) || /eu mesmo\b|\bobrigado\b|\bsozinho\b/i.test(t);
+  // "como professora", "ser síndica": vale a profissão, não o particípio ("a empresa pode ser chamada")
+  const pap = (fim) => new RegExp("(?:^|[^a-zà-ÿ])(?:como|ser)\\s+(?:um\\s+|uma\\s+)?[a-zà-ÿ]{2,}(?:" + fim + ")" + FIM, "i").test(t);
+  f = f || pap("eira|[td]ora|sora|[áa]ria|[óo]loga|[óo]grafa|[ée]dica|[íi]ndica|cnica"); m = m || pap("eiro|[td]or|sor|[áa]rio|[óo]logo|[óo]grafo|[ée]dico|[íi]ndico|cnico");
   return f && !m ? "f" : m && !f ? "m" : "?";
 }

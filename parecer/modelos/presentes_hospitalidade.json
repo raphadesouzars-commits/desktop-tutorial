@@ -1,0 +1,118 @@
+{
+ "id": "presentes_hospitalidade",
+ "nome": "Presentes, viagens e hospitalidade pagas por terceiros",
+ "grupo": "Atuar ou interagir com o mercado (A.1)",
+ "descricao": "Usar quando o servidor pergunta se pode aceitar presente, brinde, viagem, hospedagem, ingresso ou inscrição pagos por pessoa ou empresa.",
+ "palavrasChave": [
+  "presente",
+  "brinde",
+  "hospedagem paga",
+  "passagem paga",
+  "cortesia",
+  "hospitalidade",
+  "viagem paga"
+ ],
+ "variantes": [
+  {
+   "id": "hospitalidade_interessado_conflito",
+   "rotulo": "Oferta de quem tem interesse em decisão do servidor ou do órgão – conflito",
+   "resultado": "conflito",
+   "quandoUsar": "Quem oferece é contribuinte sob sua atuação, fornecedor, representante de contribuintes ou empresa do setor com interesse em decisões do servidor.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "RECEBIMENTO DE VANTAGEM.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Configura conflito de interesses."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    },
+    {
+     "id": "relacao_funcao",
+     "rotulo": "Relação com o trabalho do servidor na RFB (completa \"No caso concreto, ...\")",
+     "exemplo": "o servidor atua na conferência de bagagens no mesmo aeroporto em que receberia os clientes",
+     "obrigatorio": true,
+     "multilinha": true
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
+      "(...)",
+      "VI - receber presente de quem tenha interesse em decisão do agente público ou de colegiado do qual este participe fora dos limites e condições estabelecidos em regulamento;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "O custeio de passagens, hospedagem, refeições ou inscrições por terceiro é vantagem que se equipara a presente quando não há interesse institucional formalizado pela RFB. O fato de a participação ocorrer em férias ou sem contrapartida declarada não altera a sua natureza."
+    },
+    {
+     "t": "p",
+     "x": "No caso concreto, {{relacao_funcao}}."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}}, concomitante com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º da Lei nº 12.813, de 2013."
+    }
+   ]
+  },
+  {
+   "id": "hospitalidade_sem_interesse",
+   "rotulo": "Oferta de quem não tem interesse em decisão do servidor – sem conflito, com ressalvas",
+   "resultado": "sem_conflito_ressalvas",
+   "quandoUsar": "Quem oferece não tem relação com a RFB além da condição comum de contribuinte.",
+   "fonte": "redação nova, sem parecer da COGER de referência; validar",
+   "assunto": "Consulta SeCI.",
+   "ementaTitulo": "RECEBIMENTO DE VANTAGEM.",
+   "ementa": [
+    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
+   ],
+   "campos": [
+    {
+     "id": "atividade_caso",
+     "rotulo": "Atividade, como constará na ementa e na conclusão",
+     "exemplo": "exercer a atividade de ...",
+     "obrigatorio": true,
+     "multilinha": false
+    }
+   ],
+   "corpo": [
+    {
+     "t": "p",
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
+      "(...)",
+      "VI - receber presente de quem tenha interesse em decisão do agente público ou de colegiado do qual este participe fora dos limites e condições estabelecidos em regulamento;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "Conforme as informações prestadas, quem faz a oferta não tem interesse em decisão {{g:do servidor|da servidora}}. Devem ser observados os limites e condições da regulamentação sobre presentes e hospitalidades aplicável aos agentes públicos federais."
+    },
+    {
+     "t": "p",
+     "x": "Caso pessoa ou empresa com quem {{g:o servidor|a servidora}} se relacione na atividade privada figure em procedimento ou processo sob sua atuação na RFB, deverá declarar-se {{g:impedido|impedida}} e comunicar o fato à chefia imediata."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
+    }
+   ]
+  }
+ ]
+}

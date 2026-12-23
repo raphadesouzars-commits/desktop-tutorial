@@ -41,7 +41,7 @@ def main():
         sys.exit("ids de atividade repetidos")
     logo = (AQUI / "cabecalho.jpg").read_bytes()
     html = (AQUI / "app.src.html").read_text(encoding="utf8")
-    html = html.replace("/*__APP_JUIZO__*/", (AQUI / "app.juizo.js").read_text(encoding="utf8").replace('/*__JUIZO__*/{"nucleo":{},"vedadas":[],"temas":[]}', json.dumps(json.loads((AQUI / "juizo.json").read_text(encoding="utf8")), ensure_ascii=False, separators=(",", ":"))))
+    html = html.replace("/*__APP_JUIZO__*/", (AQUI / "app.juizo.js").read_text(encoding="utf8").replace('/*__JUIZO__*/{"nucleo":{},"sempre":{},"vedadas":[],"temas":[]}', json.dumps(json.loads((AQUI / "juizo.json").read_text(encoding="utf8")), ensure_ascii=False, separators=(",", ":"))))
     html = html.replace("/*__APP_CASOS__*/", (AQUI / "app.casos.js").read_text(encoding="utf8"))
     tracos = {k: v for k, v in json.loads((AQUI / "situacoes_tracos.json").read_text(encoding="utf8")).items() if k[0] != "_"}
     variantes = {m["id"]: {v["id"] for v in m["variantes"]} for m in modelos}

@@ -1927,7 +1927,7 @@ function melhorVariante(a){
 }
 /* tira o que o servidor nega ("não será voluntário", "sem tratar de matéria aduaneira"), para a palavra negada não contar como traço */
 const semNegacao = t => norm(t).replace(/\s+/g, " ").replace(/\b(sem remuneracao|nao(?: sera| e|-)? ?remunerad[oa]s?|sem fins? lucrativos?)\b/g, m => m.startsWith("sem fin") ? "semfinslucrativos" : "naoremunerado")
-  .replace(/\b(nao|nem|sem|nenhuma?|tampouco|nunca)\b[^.;,:]*?(?=[.;,:]|\bmas\b|\bporem\b|$)/g, " ");
+  .replace(/\b(nao|nem|sem|nenhuma?|tampouco|nunca)\b[^.;,:]*?(?:, \w+(?: \w+)?(?:, \w+(?: \w+)?)* (?:ou|nem) [^.;,:]*?)?(?=[.;,:]|\bmas\b|\bporem\b|$)/g, " ");
 /* a consulta contradiz a situação geral (ex.: "gerente" em "sócio sem gerência")? devolve o aviso */
 function alertaTraco(a, v){
   const T = TRACOS[a.id], m = T && T.alerta && v && v.id === T.geral && semNegacao($("q2").value).match(new RegExp(T.alerta.se));

@@ -5,6 +5,8 @@ O arquivo `gerador-parecer-conflito-v2.html` (na raiz) é montado a partir desta
 
 - `app.src.html` – tela, prévia e geração do Word
 - `app.casos.js` – casos guardados, desfazer, quadro "Falta preencher", edição na prévia, favoritos e tempos
+- `app.juizo.js` e `juizo.json` – o que o gerador presume e o que deixa para o parecerista (regras editadas em `gerar_juizo.py`)
+- `novos_modelos.py` – gera os modelos de redação nova, sem parecer da COGER de referência (**a validar pela COGER**)
 - `situacoes_tracos.json` – expressões que indicam cada situação específica
 - `testes/` – `node parecer/testes/uso_v2.js` (uso) e `node parecer/testes/regressao_v1.js` (texto igual ao da versão 1)
 - `modelos/*.json` – um arquivo por atividade, com uma variante por conclusão/situação
@@ -21,6 +23,21 @@ Marcadores aceitos no texto: `{{nome}}`, `{{cargo}}`, `{{cargo_sigla}}`, `{{unid
 
 Os modelos não contêm dados pessoais: nomes, matrículas, processos e entidades dos casos concretos foram
 substituídos por campos.
+
+## Quando o gerador não presume a conclusão (versão 2.1)
+
+A conclusão fica "a definir", com o motivo em uma caixa vermelha, quando:
+
+- a atividade não foi reconhecida por uma expressão que a defina (`nucleo`), ou nenhuma situação a descreve;
+- a atividade e a função exercida (pergunta 6) tratam do mesmo assunto (`temas`);
+- a pergunta 4 indica ligação da pessoa ou empresa com a RFB;
+- o fundamento do modelo vale só para a Carreira Tributária e Aduaneira e o cargo é outro.
+
+O poder decisório declarado na pergunta 8, sozinho, apenas gera aviso. Depois que o parecerista escolhe, nada muda sozinho.
+Também há aviso para mais de uma atividade em texto corrido e pergunta sobre o tratamento quando o formulário não o revela.
+Pedido vago recebe a conclusão "Faltam informações". As regras são sinais de texto: não substituem a leitura do caso.
+
+Para mudar uma regra: edite `gerar_juizo.py` e rode `python3 parecer/gerar_juizo.py && python3 parecer/build.py`.
 
 ## Precedentes da CGU
 
