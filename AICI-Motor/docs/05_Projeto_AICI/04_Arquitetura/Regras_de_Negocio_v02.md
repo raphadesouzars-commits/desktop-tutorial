@@ -1,6 +1,6 @@
 # Regras de Negócio - v02
 
-**Versão 0.3 - novembro/2026.** Substitui a v01. "Aplicada em" indica onde a regra é imposta (código, configuração ou orientação).
+**Versão 0.4 - dezembro/2026.** Substitui a v01. "Aplicada em" indica onde a regra é imposta (código, configuração ou orientação).
 
 ## 1. Princípios (RN001 a RN006, mantidas)
 
@@ -62,3 +62,16 @@
 | RN032 | O uso do Copilot Chat com dados protegidos exige a adoção integral dos controles da Análise de Riscos (condição da autorização do CTSI) | Pendente (obter a Análise de Riscos) |
 | RN033 | Ocorrências de alucinação, viés ou desvio devem ser comunicadas ao canal oficial da Cotec | Pendente (canal a divulgar) |
 | RN034 | O parecerista responde pelas informações que fornece à IA, por revisar o conteúdo e por justificar o uso (art. 17 da Portaria RFB nº 647/2026) | Orientação (Manual do Usuário) |
+
+### 2.5 Gerador HTML, versão 2
+
+| ID | Regra | Aplicada em | Situação |
+|---|---|---|---|
+| RN035 | Situação específica só é sugerida quando o traço dela aparece no caso; sem traço, sugere-se a situação geral da atividade. O que o servidor nega não conta como traço, e a sugestão com conclusão diferente da geral vem com aviso | `parecer/situacoes_tracos.json` (44 das 68 atividades); `ordenarVariantes` | Implementada |
+| RN036 | Em pedido com itens a), b), c), cada item recebe a sugestão da sua própria atividade; a conclusão é sempre a confirmar, atividade não reconhecida fica sem conclusão até o parecerista escolher, a ementa acompanha os itens, e os fundamentos de outra atividade só entram por ação do parecerista | `itemPorRecomendador`, `montarItens` | Implementada |
+| RN037 | Os casos ficam só no navegador, pelo prazo escolhido (0, 7, 15, 30 ou 90 dias; padrão 15), contado da última vez em que foram guardados; "Não guardar" apaga os existentes | `prazoDias`, `limparVencidos` | Implementada (vencidos são apagados ao abrir o gerador ou mudar o prazo) |
+| RN038 | Dados de dois servidores não se misturam: novo formulário (arquivo ou texto colado) abre outro caso, e "Usar como base" não leva dados, respostas nem texto digitado do caso anterior | `lerArquivo`, `outraPessoa`, `usarComoBase` | Implementada |
+| RN039 | Nenhum caso é descartado sem ação do usuário antes do prazo: se faltar espaço, o sistema avisa; se outra aba alterou o caso, guarda-se uma cópia | `salvarCaso` | Implementada |
+| RN040 | O texto editado pelo parecerista prevalece sobre o do modelo; se o texto de origem mudar depois, o sistema avisa. Trocado o resultado, a conclusão editada para o anterior não é aproveitada | `aplicarEdicoes`, `conferir` | Implementada |
+| RN041 | O registro de tempos não contém o nome do servidor e só sai do navegador por ação do usuário | `registrarTempo` | Implementada |
+| RN042 | A versão 1 fica congelada até 31/12/2026; mudanças só na versão 2 | `parecer/build.py` (gera só a versão 2); governança | Implementada |

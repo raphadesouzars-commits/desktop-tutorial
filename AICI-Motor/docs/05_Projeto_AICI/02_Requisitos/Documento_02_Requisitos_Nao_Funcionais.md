@@ -1,6 +1,6 @@
 # Requisitos Não Funcionais
 
-**Versão 0.3 - novembro/2026**
+**Versão 0.4 - dezembro/2026**
 
 Situação: **Atendido** (existe e foi verificado), **Parcial**, **Em aberto** (depende de decisão ou ação da TI), **Planejado**.
 
@@ -27,6 +27,7 @@ Situação: **Atendido** (existe e foi verificado), **Parcial**, **Em aberto** (
 | RNF010 | Validar os arquivos enviados | Aceita só PDF (assinatura `%PDF`), até 25 MB, salvo com nome aleatório | **Atendido** | Teste `test_api_validacoes_e_token` |
 | RNF011 | Mascarar identificadores antes de enviar dados à IA | CPF, matrícula, telefone, e-mail, nome | **Atendido (limitação)** | O mascaramento é por padrões e pelo nome do servidor; **não** garante a remoção de todo dado pessoal ou sigiloso que o servidor descreva em texto livre. Com a autorização do CTSI para o Copilot Chat (inclusive dados sob sigilo legal), ele passa a ser defesa adicional; a TI decide se continua obrigatório (Análise de Riscos) |
 | RNF012 | Manter dados pessoais fora do controle de versão e em ambiente controlado | `uploads/`, `output/`, `metrics/`, `vectorstore/`, `knowledge/pareceres` e `knowledge/precedentes` ignorados pelo git | **Atendido** | Falta definir criptografia em repouso, retenção e descarte com a segurança da informação |
+| RNF040 | Limitar a guarda de dados pessoais no navegador: só local, por prazo definido pelo usuário, com exclusão e opção de não guardar | Prazos de 0, 7, 15, 30 e 90 dias (padrão 15); testes "não guardar", "apagar o caso aberto" e "tempos" | **Parcial** | Versão 2 do gerador. Sem criptografia própria; vencidos só são apagados ao abrir o gerador; "Apagar todos" não alcança o parecer aberto. Falta a TI confirmar a guarda e o prazo (Documento 07, risco 20) |
 | RNF013 | Controle de acesso por perfil (parecerista, coordenador, curador, administrador) | Autenticação institucional e papéis | **Planejado** | Hoje, um único token compartilhado |
 | RNF014 | Não depender de serviço externo para funcionar | Modo `offline` e busca por palavras sem download de modelos; modo local do HTML sem instalação | **Atendido** | Rede fechada suportada; modelos de embeddings, se usados, devem ser copiados para o servidor |
 
@@ -55,11 +56,14 @@ Situação: **Atendido** (existe e foi verificado), **Parcial**, **Em aberto** (
 
 | ID | Requisito | Verificação | Situação | Observação |
 |---|---|---|---|---|
-| RNF026 | Fluxo em três etapas: análise, validação humana, geração | Interface | **Atendido** | Aba "Análise Inteligente" |
+| RNF026 | Fluxo em três etapas: análise, validação humana, geração | Interface | **Atendido** | Tela do motor (na versão 1, aba "Análise Inteligente"; na versão 2, por Configurações) |
 | RNF027 | O documento gerado deve ser editável e destacar campos pendentes | Word com campos pendentes em amarelo | **Atendido** | |
 | RNF028 | O conhecimento não fica no código | Atividades, textos, regras, prompts e modelos Word em arquivos | **Atendido** | `knowledge/`, `templates/`, `prompts/`, `config/` |
-| RNF029 | Código testado e documentado | Testes automatizados; README; API documentada | **Atendido** | 20 testes automatizados; documentação automática da API em `/docs` |
+| RNF029 | Código testado e documentado | Testes automatizados; README; API documentada | **Atendido** | 23 testes automatizados do motor; documentação automática da API em `/docs` |
 | RNF030 | Trocar componentes sem reescrever o sistema | Provedor de IA, índice, banco | **Atendido** | Interface `AIProvider`; backends de índice (lexical/Chroma); camada de banco isolada (migração para PostgreSQL) |
+| RNF041 | A versão 2 do gerador deve conviver com a versão 1, congelada durante o teste, e manter o texto dos pareceres | `parecer/testes/regressao_v1.js` | **Atendido** | 230 situações comparadas, nenhuma diferença, exceto a dica de um campo que citava a aba extinta (desconsiderada pelo teste). O build não altera a versão 1 |
+| RNF042 | A versão 2 do gerador deve ter teste automatizado de uso | `parecer/testes/uso_v2.js` | **Atendido** | 41 testes no Chromium, com consulta fictícia |
+| RNF043 | A versão 2 deve funcionar sem armazenamento no navegador e em tela pequena | Testes "navegador sem armazenamento" e "celular" | **Atendido** | Sem armazenamento, avisa que o caso não foi guardado. Tela de 390 px simulada no Chromium; não testado em aparelho real |
 | RNF031 | Portabilidade | Python 3.12 ou superior, Windows e Linux | **Parcial** | Desenvolvido e testado em Linux com Python 3.13; Windows a validar |
 | RNF032 | Navegadores | Chrome/Edge atuais | **Parcial** | Verificado com Chromium; Edge a validar |
 
@@ -70,11 +74,11 @@ Situação: **Atendido** (existe e foi verificado), **Parcial**, **Em aberto** (
 | RNF033 | Aderência à Política de IA da RFB (Portaria RFB nº 647/2026) | **Parcial** | Ver o Documento 05 (matriz de conformidade) |
 | RNF036 | O limite de tamanho do prompt do Copilot Chat deve ser configurável e respeitado | **Atendido (valor a confirmar)** | `ia.copilot_chat.limite_caracteres`; o padrão de 7.500 caracteres é suposição e precisa ser confirmado com a TI |
 | RNF037 | Adotar integralmente os controles e tratamentos de segurança da Análise de Riscos do Copilot Chat (condição da autorização do CTSI) | **Em aberto** | A Análise de Riscos ainda não foi recebida; este requisito será detalhado quando ela for obtida |
-| RNF039 | Poder ser usado sem instalar programas (navegador apenas) | **Atendido** | Modo local da aba "Análise Inteligente"; o motor Python é opcional |
+| RNF039 | Poder ser usado sem instalar programas (navegador apenas) | **Atendido** | Versão 1: modo local da aba "Análise Inteligente"; versão 2: tela única; o motor Python é opcional |
 | RNF038 | O usuário deve usar apenas o Copilot Chat da conta corporativa | **Parcial** | Aviso na tela, link direto e orientação no Manual do Usuário; o AICI não tem como impedir que o texto seja colado em outro serviço, o que depende de controles da TI (bloqueio de acesso a outras IAs, DLP) |
 | RNF034 | Proteção de dados pessoais (LGPD) e sigilo funcional | **Em aberto** | Parecer da segurança da informação e da proteção de dados |
 | RNF035 | Aderência ao processo de desenvolvimento de sistemas institucionais (Portaria RFB/Sucor/Cotec nº 41/2017) | **Em aberto** | A Cotec deve indicar o enquadramento e os documentos exigidos |
 
 ## 3. Pontos que dependem da TI
 
-RNF001, RNF004, RNF013, RNF021, RNF024, RNF025, RNF031/032 (validação em ambiente real), RNF034, RNF035, RNF036 (confirmação do limite), RNF037 e RNF038. Ver a lista de solicitações no Documento 04.
+RNF001, RNF004, RNF013, RNF021, RNF024, RNF025, RNF031/032 (validação em ambiente real), RNF034, RNF035, RNF036 (confirmação do limite), RNF037, RNF038 e RNF040. Ver a lista de solicitações no Documento 04.

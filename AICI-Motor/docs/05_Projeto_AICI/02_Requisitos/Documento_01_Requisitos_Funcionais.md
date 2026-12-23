@@ -1,6 +1,6 @@
 # Requisitos Funcionais
 
-**Versão 0.3 - novembro/2026**
+**Versão 0.4 - dezembro/2026**
 
 Legenda de **prioridade** (MoSCoW): **M** deve, **S** deveria, **C** poderia, **W** não nesta fase.
 Legenda de **situação**: **Implementado** (existe e tem teste automatizado ou foi verificado no navegador), **Parcial** (existe com limitação descrita), **Planejado** (não existe).
@@ -87,6 +87,27 @@ Adicionado porque o computador de uso pode não ter Python. Reutiliza a leitura 
 | RF063 | Identidade visual alinhada à Wiki Coger (azul-marinho e dourado, cabeçalho com abas, cartões) e tratamento "a servidora" detectado pelas respostas | C | - | Implementado | Verificado no navegador |
 | RF044 | Funcionar sem instalação | M | Nenhum programa além do navegador | Implementado | Modo local é o padrão da aba |
 
+### 2.3b Gerador, versão 2
+
+Requisitos do `gerador-parecer-conflito-v2.html`, a distribuir depois do teste da versão 1 (até 31/12/2026). A versão 2 mantém os requisitos do gerador e do modo local acima; onde eles citam a aba "Análise Inteligente", o equivalente está nos cartões da tela única. Os testes citados estão em `parecer/testes/uso_v2.js`.
+
+| ID | Requisito | Prior. | Critério de aceite | Situação | Evidência / observação |
+|---|---|---|---|---|---|
+| RF064 | Reunir o trabalho em uma tela única, na ordem de uso, sem abas | S | Quatro passos (consulta, falta preencher, atividade e situação, dados do parecer), com precedentes/biblioteca e Copilot em cartões recolhidos; motor AICI aberto por Configurações | Implementado (versão 2) | `parecer/app.src.html`; verificado no navegador. Altura do formulário com um caso preenchido: 2.599 px, contra 4.264 px na versão 1 (valor de referência anotado no teste) |
+| RF065 | Receber o formulário por arrastar e soltar em qualquer ponto da tela | S | Soltar o arquivo preenche o caso como na escolha pelo botão; vários arquivos: lê só o primeiro e avisa | Implementado (versão 2) | `uso_v2.js`: "arrastar e soltar" (um arquivo) |
+| RF066 | Mostrar no quadro "Falta preencher" só o que o arquivo não trouxe, com os campos ali mesmo | S | Digitar no quadro preenche o parecer sem perder o foco; signatários e cidade são pedidos uma vez; sem pendências, mostra "Tudo preenchido" | Implementado (versão 2) | `uso_v2.js`: "quadro" e "arquivo". Amplia o RF055 |
+| RF067 | Explicar a sugestão de atividade e mostrar primeiro as situações mais próximas | S | Trecho da consulta que levou à sugestão, com os termos destacados; 3 situações mais próximas e "Ver todas" | Implementado (versão 2) | `uso_v2.js`: "arquivo" |
+| RF068 | Sugerir situação específica só quando o traço dela aparece no caso; sem traço, a situação geral | M | Os 16 pedidos típicos do teste recebem a situação esperada; o build recusa traço de situação inexistente | Implementado (versão 2) | `parecer/situacoes_tracos.json` (44 das 68 atividades); `uso_v2.js`: "situação sugerida em pedidos típicos". Amplia o RF062. Pedidos fictícios: **acerto com casos reais não medido** |
+| RF069 | Em pedido com itens a), b), c), sugerir a cada item a conclusão da atividade correspondente e permitir incluir os fundamentos dela | M | "a) lecionar; b) síndico; c) advogar" gera sugestão de magistério, síndico e advocacia, a confirmar | Implementado (versão 2) | `uso_v2.js`: "várias atividades". Amplia o RF056; os fundamentos do item só entram por ação do usuário |
+| RF070 | Guardar o caso automaticamente no navegador e oferecer a retomada | S | Fechar e reabrir devolve o mesmo texto; sem armazenamento disponível, o gerador funciona e avisa | Implementado (versão 2) | `uso_v2.js`: "rascunho" e "navegador sem armazenamento" |
+| RF071 | Listar os casos guardados ("Meus pareceres"), com busca, abertura e exclusão, sem misturar dois servidores | S | Novo formulário abre outro caso e mantém o anterior; arquivo ilegível não apaga o caso aberto; caso apagado um a um não reaparece | Implementado (versão 2) | `uso_v2.js`: "novo formulário", "arquivo ilegível" e "apagar o caso aberto". Limitação: "Apagar todos" com um parecer na tela o guarda de novo depois (Documento 07, item 1.1) |
+| RF072 | Permitir ao usuário definir o prazo de guarda dos casos ou não guardar | M | 0, 7, 15 (padrão), 30 ou 90 dias; "Não guardar" apaga os casos na hora; vencidos são apagados ao abrir o gerador | Implementado (versão 2) | `uso_v2.js`: "não guardar" e "vencidos somem" |
+| RF073 | Usar um parecer anterior como base | S | Copia atividade, situação, conclusão, opções, precedentes citados e compromissos; não leva dados nem respostas do servidor anterior | Implementado (versão 2) | `uso_v2.js`: "usar como base" |
+| RF074 | Desfazer e refazer | S | Volta e avança mudanças de campos, situação, ementa e parágrafos (até 60 passos, na sessão) | Implementado (versão 2) | `uso_v2.js`: "desfazer e refazer" e "dever retirado" |
+| RF075 | Editar o texto na própria prévia | S | Editar, dividir, retirar e restaurar parágrafo; a edição vai ao Word; a conferência avisa se o texto de origem mudou depois | Implementado (versão 2) | `uso_v2.js`: "prévia" (2 testes) e "ementa editada" |
+| RF076 | Guardar situações favoritas | C | A situação marcada com a estrela aparece em "★ Favoritos", no alto da lista, inclusive após recarregar | Implementado (versão 2) | `uso_v2.js`: "favoritos" |
+| RF077 | Registrar os tempos de elaboração e exportá-los em CSV sem o nome do servidor | S | Uma linha por parecer, com data, número, atividade, situação, minutos, número de gerações e aceite das sugestões; exportação só por ação do usuário | Implementado (versão 2) | `uso_v2.js`: "tempos". Subsídio para a medição do piloto; o número do parecer consta do arquivo |
+
 ### 2.4 Conhecimento, IA e gestão
 
 | ID | Requisito | Prior. | Critério de aceite | Situação | Evidência / observação |
@@ -109,10 +130,10 @@ Adicionado porque o computador de uso pode não ter Python. Reutiliza a leitura 
 
 | Situação | Quantidade | Requisitos |
 |---|---|---|
-| Implementado | 56 | RF001, RF003, RF005 a RF023, RF025 a RF027, RF031, RF033 a RF063 |
+| Implementado | 70 | RF001, RF003, RF005 a RF023, RF025 a RF027, RF031, RF033 a RF077 |
 | Parcial | 4 | RF002, RF004, RF024, RF030 |
 | Planejado | 3 | RF028, RF029, RF032 |
-| **Total** | **63** | |
+| **Total** | **77** | |
 
 "Implementado" significa que existe e foi testado em ambiente de desenvolvimento; não significa homologado nem validado com casos reais. O OCR (RF011), os provedores automáticos de IA (RF023) e o modo assistido com o Copilot Chat (RF033 a RF044, no motor e no modo local) estão implementados mas **não foram exercitados** contra serviços reais (o modo assistido foi testado com respostas simuladas). O modo local só busca na biblioteca de pareceres da COGER se o usuário conectar a pasta sincronizada.
 
@@ -132,3 +153,4 @@ Adicionado porque o computador de uso pode não ter Python. Reutiliza a leitura 
 | `app/services/analysis_service.py`, `app/api/routes.py` | RF013, RF017 |
 | `app/services/metrics_service.py` | RF025 |
 | `gerador-parecer-conflito.html` | RF008, RF010, RF014 a RF016, RF031 |
+| `gerador-parecer-conflito-v2.html` (`parecer/app.src.html`, `app.casos.js`, `situacoes_tracos.json`) | Os da linha anterior e RF064 a RF077 |

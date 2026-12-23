@@ -1,6 +1,6 @@
 # Análise de Riscos e Controles do AICI
 
-**Versão 0.3 - novembro/2026.** Análise de riscos **do projeto** feita pela equipe de concepção. Ela **não substitui** a Análise de Riscos específica do Copilot Chat conduzida pela área de tecnologia, cujo cumprimento integral é condição da autorização do CTSI (comunicado de 24/06/2026). Quando a TI entregar essa análise, este documento deve ser reconciliado com ela (item 5).
+**Versão 0.4 - dezembro/2026.** Análise de riscos **do projeto** feita pela equipe de concepção. Ela **não substitui** a Análise de Riscos específica do Copilot Chat conduzida pela área de tecnologia, cujo cumprimento integral é condição da autorização do CTSI (comunicado de 24/06/2026). Quando a TI entregar essa análise, este documento deve ser reconciliado com ela (item 5).
 
 Escalas: probabilidade (B baixa, M média, A alta) e impacto (B, M, A). Exposição = combinação das duas.
 
@@ -27,17 +27,25 @@ Escalas: probabilidade (B baixa, M média, A alta) e impacto (B, M, A). Exposiç
 | 18 | Índice da biblioteca (trechos de pareceres, com dados pessoais) guardado no navegador do usuário e a pasta sincronizada no computador | Conexão da biblioteca no modo local | M | A | Dados ficam na estação institucional; botão "Esquecer biblioteca"; nomes de servidores mascarados no prompt | Confirmar com a TI se a sincronização e o armazenamento no navegador são permitidos; criptografia de disco; política de retenção | Cotec |
 | 19 | Etapa 1 do Copilot sugerir atividade, incisos ou termos errados e o usuário aceitar sem crítica; caso exposto em duas rodadas | Fluxo em duas etapas | M | M | Validação da resposta (lista fechada, incisos válidos, termos saneados); sugestões só por ação do usuário; termos editáveis; etapa opcional; mascaramento nas duas etapas | Medir o ganho no piloto; incluir as duas rodadas na avaliação da TI | Concepção / Cotec |
 | 16 | Parecer emitido em desacordo com o modelo institucional | Alteração indevida de templates | B | M | Templates e textos institucionais em arquivos controlados | Controle de acesso a `templates/` e `institucional.json` | Coordenação |
+| 20 | Exposição de dados pessoais dos casos guardados no navegador (nome, matrícula, respostas do SeCI e texto do parecer) | Guarda automática da versão 2 do gerador, ligada por padrão; estação ou usuário de computador compartilhado; ausência de criptografia própria | M | A | Dados só na estação, sem envio; prazo de 7, 15 (padrão), 30 ou 90 dias; opção "Não guardar", que apaga na hora os casos; "Apagar" e "Apagar todos"; aviso na janela "Meus pareceres"; registro de tempos sem o nome do servidor | Confirmar com a TI se a guarda no navegador é permitida e qual o prazo; criptografia de disco e usuários separados por pessoa; orientar o uso de "Não guardar" em estação compartilhada; tratar as limitações descritas no item 1.1 | Cotec / COGER |
+
+### 1.1 Limitações dos controles do risco 20
+
+- O prazo conta da última vez em que o caso foi guardado. Os vencidos são apagados ao abrir o gerador ou ao mudar o prazo: **se o gerador não for mais aberto naquele navegador, os dados permanecem**.
+- "Apagar todos" apaga também o caso aberto, que continua na tela e só volta a ser guardado **se for alterado de novo**.
+- "Não guardar" e "Apagar todos" não alcançam o registro de tempos (que traz o número do parecer), os favoritos, as configurações nem o índice da biblioteca (risco 18). Cada um tem o seu próprio modo de apagar.
+- Com o HTML aberto direto da pasta, no Chromium, arquivos diferentes compartilharam o mesmo armazenamento (verificado entre as versões 1 e 2). Outra página local aberta no mesmo navegador poderia, portanto, ler esses dados. Avaliar com a TI a hospedagem em endereço próprio.
+- O Word baixado fica fora desses controles e segue a política de arquivos da unidade.
 
 ## 2. Matriz de exposição
 
 | | Impacto B | Impacto M | Impacto A |
 |---|---|---|---|
 | **P alta** | | 9 | |
-| **P média** | 12 | 6, 8, 11, 13, 14, 15, 17, 19 | 1, 2, 3, 4, 5, 18 |
-
+| **P média** | 12 | 6, 8, 11, 13, 14, 15, 17, 19 | 1, 2, 3, 4, 5, 18, 20 |
 | **P baixa** | | 16 | 7, 10 |
 
-Prioridade de tratamento: 1 a 5 (impacto alto e probabilidade média), seguidos de 9.
+Prioridade de tratamento: 1 a 5 (impacto alto e probabilidade média), seguidos de 9. Os riscos 18 e 20 têm a mesma exposição e devem ser tratados com a TI antes da distribuição da versão 2 do gerador.
 
 ## 3. Mapeamento dos controles técnicos já implementados
 
@@ -54,6 +62,8 @@ Prioridade de tratamento: 1 a 5 (impacto alto e probabilidade média), seguidos 
 | Trilha de auditoria | `ia_auditoria.jsonl`, `metricas.jsonl` | 3, 4, 7 |
 | Token, CORS, validação de upload, escuta local | `main.py`, `routes.py`, `analysis_service.py` | 10 |
 | Dados fora do controle de versão | `.gitignore` | 1 |
+| Prazo de guarda, "Não guardar" e exclusão dos casos no navegador | `parecer/app.casos.js` (versão 2) | 20 |
+| Caso novo a cada formulário e "Usar como base" sem os dados do servidor anterior | `parecer/app.src.html`, `parecer/app.casos.js` (versão 2) | 1, 20 |
 
 ## 4. Indicadores de risco a acompanhar no piloto
 

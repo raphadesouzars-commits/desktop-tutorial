@@ -1,6 +1,6 @@
 # Manual de Instalação e Operação - AICI-Motor
 
-**Para:** equipe de TI e administrador do sistema. **Versão 0.3 - novembro/2026.** Estes passos foram exercitados em Linux (Python 3.13). **Windows e outros ambientes não foram validados.**
+**Para:** equipe de TI e administrador do sistema. **Versão 0.4 - dezembro/2026.** Estes passos foram exercitados em Linux (Python 3.13). **Windows e outros ambientes não foram validados.**
 
 ## 1. Requisitos
 
@@ -90,11 +90,47 @@ Regras da COGER:
 python scripts/gerar_regras_coger.py      # regenera knowledge/regras_coger.md; preserva a seção "A consolidar pela COGER"
 ```
 
-Se um modelo de atividade for alterado no gerador HTML: `python scripts/exportar_categorias.py`.
+Se um modelo de atividade for alterado no gerador HTML: `python scripts/exportar_categorias.py` e, para o gerador, o build do item 6.2.
 
 ## 6. Hospedagem do gerador HTML e CORS
 
-O `gerador-parecer-conflito.html` funciona aberto como arquivo ou hospedado. A aba "Análise Inteligente" precisa alcançar o motor: se o HTML for hospedado em outro endereço, inclua essa origem em `servidor.cors_origens`. Em rede interna, publique o motor atrás de proxy HTTPS e informe o endereço na aba.
+O gerador (versão 1 ou 2) funciona aberto como arquivo ou hospedado. A tela do motor (na versão 1, aba "Análise Inteligente"; na versão 2, **Configurações** > **Abrir o Motor AICI (avançado)**) precisa alcançar o motor: se o HTML for hospedado em outro endereço, inclua essa origem em `servidor.cors_origens`. Em rede interna, publique o motor atrás de proxy HTTPS e informe o endereço nessa tela.
+
+### 6.1 Versões do gerador
+
+| Versão | Arquivo | Situação |
+|---|---|---|
+| 1 | `gerador-parecer-conflito.html` | Congelada e em teste com pareceristas até 31/12/2026. Não editar nem substituir nesse período |
+| 2 | `gerador-parecer-conflito-v2.html` | Gerada pelo build; a distribuir depois do teste |
+
+- **Distribuição:** entregar só o arquivo HTML da versão; nada a instalar.
+- **Armazenamento:** as configurações, os casos e a biblioteca indexada ficam no navegador de cada usuário (Modelo de Dados, item 7) e dependem do endereço de onde o HTML é aberto. Mudar o endereço de hospedagem faz o usuário recomeçar sem eles; os dados do endereço antigo continuam no navegador até serem apagados.
+- **Convivência:** com os dois arquivos abertos direto da pasta, no Chromium, as versões compartilharam configurações, cidade, último número e biblioteca. Uma mudança em Configurações em uma delas vale para a outra. Os casos guardados e os favoritos são só da versão 2.
+
+### 6.2 Build da versão 2
+
+Na raiz do repositório:
+
+```bash
+python3 parecer/build.py      # gera somente gerador-parecer-conflito-v2.html
+```
+
+O build usa só a biblioteca padrão do Python e junta `parecer/app.src.html` (tela), `parecer/app.casos.js` (casos guardados, desfazer, edição na prévia, favoritos, tempos), `parecer/modelos/*.json`, `parecer/situacoes_tracos.json`, os precedentes, o vocabulário e as bibliotecas de PDF e OCR. Não edite o HTML gerado: altere a origem e refaça o build. A **versão 1 não é mais gerada pelo build**; para recuperá-la, use o histórico do repositório.
+
+`parecer/situacoes_tracos.json` diz, para cada atividade, qual é a situação geral e qual traço (expressão regular, sem acentos e em minúsculas) precisa aparecer no caso para sugerir cada situação específica. O texto comparado já vem sem os trechos negados. O build para com erro se o arquivo citar situação que não existe nos modelos. **Ao mudar um traço, acrescente em `parecer/testes/situacoes.json` a frase que motivou a mudança** e rode os testes.
+
+### 6.3 Testes da versão 2
+
+Exigem Node.js, Playwright com Chromium e o comando `unzip`. Rode na raiz do repositório, depois do build:
+
+```bash
+node parecer/testes/uso_v2.js              # uso da tela, com consulta fictícia
+node parecer/testes/uso_v2.js <pasta>      # idem, e grava capturas de tela na pasta (que já deve existir)
+SO=favoritos node parecer/testes/uso_v2.js # só os testes cujo nome contém o texto
+node parecer/testes/regressao_v1.js        # compara o texto dos pareceres da versão 2 com o da versão 1
+```
+
+Os dois devolvem código de saída diferente de zero em caso de falha. A regressão pressupõe os mesmos modelos nas duas versões: se um modelo for corrigido só na versão 2, a diferença apontada nessa atividade é esperada e deve ser conferida. Últimos resultados: `07_Testes/Resultados_dos_Testes_Automatizados.md`.
 
 ## 7. Execução como serviço (exemplo Linux/systemd)
 
@@ -139,6 +175,8 @@ O equivalente em Windows (serviço ou tarefa agendada) fica a critério da TI. N
 | Prompt do Copilot sem alguns trechos | Limite de caracteres | Ajustar `ia.copilot_chat.limite_caracteres` (conforme a TI) ou usar prompt curto + arquivo |
 | Word com campos amarelos | Dados não presentes no PDF (unidade, processo, signatário) | Completar no Word; normal |
 | Teste falhando após atualizar | Dependência incompatível | Reverter a versão do pacote |
+| Versão 2 mostra "Não foi possível guardar: gere o Word antes de fechar" | Navegação privada, política da máquina ou espaço do navegador cheio | Gerar o Word antes de fechar; verificar a política do navegador; apagar casos em "Meus pareceres" |
+| Casos, favoritos ou configurações sumiram | Prazo de guarda vencido, dados de navegação apagados, outro navegador, outro usuário ou outro endereço do HTML | Casos vencidos ou apagados não são recuperáveis; usar o Word já gerado |
 
 ## 10. Segurança operacional
 
@@ -146,7 +184,10 @@ O equivalente em Windows (serviço ou tarefa agendada) fica a critério da TI. N
 - Restrinja o acesso às pastas `uploads/`, `output/`, `metrics/`, `vectorstore/` e `knowledge/pareceres|precedentes` (contêm dados pessoais).
 - Não versione nem envie esses dados por e-mail.
 - Credenciais só em variáveis de ambiente.
+- O gerador, versão 2, guarda casos com dados pessoais no navegador do usuário (padrão de 15 dias), sem criptografia própria. Em estação compartilhada, oriente a escolher **Não guardar**; avalie a criptografia do disco e perfis de usuário separados (Documento 07, riscos 18 e 20).
 - Aplique a criptografia em repouso, a retenção e os controles definidos pela Cotec e pela Análise de Riscos.
 
 ## 11. Desinstalação
 Parar o serviço, copiar o que for necessário, e apagar a pasta do projeto, incluindo `uploads/`, `output/`, `metrics/` e `vectorstore/`, conforme a política de descarte.
+
+No gerador, apagar o HTML **não** apaga o que ficou no navegador. Antes, em cada estação: **Meus pareceres** > **Apagar todos** e **Zerar registro de tempos**; **Precedentes e biblioteca** > **Esquecer biblioteca**. Para remover também as configurações, apague os dados do site no navegador.

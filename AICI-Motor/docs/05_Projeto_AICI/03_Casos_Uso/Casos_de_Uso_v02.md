@@ -1,6 +1,6 @@
 # Casos de Uso - v02
 
-**Versão 0.3 - novembro/2026.** Substitui a v01. Atores: **Parecerista** (principal), **Coordenador**, **Curador**, **Administrador (TI)**, **Copilot Chat** (sistema externo, operado pelo parecerista).
+**Versão 0.4 - dezembro/2026.** Substitui a v01. Atores: **Parecerista** (principal), **Coordenador**, **Curador**, **Administrador (TI)**, **Copilot Chat** (sistema externo, operado pelo parecerista).
 
 ## Visão geral
 
@@ -14,9 +14,11 @@
 | UC006 | Usar o Copilot Chat em modo assistido | Parecerista, Copilot Chat | RF033 a RF039 | Implementado (testado com respostas simuladas) |
 | UC007 | Decidir e gerar documentos | Parecerista | RF010, RF015 a RF019 | Implementado |
 | UC008 | Manter a base de conhecimento | Administrador, Coordenador | RF020, RF029 | Parcial |
-| UC009 | Acompanhar indicadores | Coordenador | RF025, RF032 | Parcial |
+| UC009 | Acompanhar indicadores | Coordenador | RF025, RF032, RF077 | Parcial |
 | UC010 | Supervisionar a IA (auditoria) | Curador | RF026, RF037 | Parcial |
 | UC011 | Analisar e usar o Copilot Chat no **modo local** (sem motor) | Parecerista, Copilot Chat | RF040 a RF044 | Implementado |
+| UC012 | Elaborar o parecer na tela única (versão 2 do gerador) | Parecerista, Copilot Chat (opcional) | RF064 a RF069, RF074 a RF076 | Implementado |
+| UC013 | Retomar, reaproveitar e apagar casos guardados (versão 2 do gerador) | Parecerista | RF070 a RF073 | Implementado |
 
 ---
 
@@ -25,7 +27,7 @@
 **Ator:** Parecerista. **Pré-condição:** motor em execução e base indexada (a análise funciona mesmo com a base vazia, mas avisa). **Pós-condição:** análise gravada com um identificador de consulta.
 
 **Fluxo principal**
-1. O parecerista abre a aba "Análise Inteligente" e informa o endereço do motor.
+1. O parecerista abre a tela do motor (versão 1: aba "Análise Inteligente"; versão 2: Configurações > "Abrir o Motor AICI (avançado)") e informa o endereço do motor.
 2. Escolhe o PDF do formulário do SeCI e aciona "Enviar Consulta (PDF)".
 3. O sistema valida o arquivo (PDF, até 25 MB), extrai o texto (com OCR se a página não tiver texto) e registra a consulta.
 4. O sistema extrai o servidor, o cargo, a matrícula, o protocolo, o tipo de demanda e as respostas 1 a 10.
@@ -87,7 +89,7 @@
 
 ## UC011 - Analisar e usar o Copilot Chat no modo local (sem motor)
 
-**Ator:** Parecerista (e Copilot Chat, operado por ele). **Pré-condição:** nenhuma instalação; só o navegador e o `gerador-parecer-conflito.html`.
+**Ator:** Parecerista (e Copilot Chat, operado por ele). **Pré-condição:** nenhuma instalação; só o navegador e o `gerador-parecer-conflito.html` (versão 1). Na versão 2, o fluxo equivalente é o UC012.
 
 **Fluxo principal**
 1. Na aba "Análise Inteligente" (modo Local), o parecerista escolhe o PDF e aciona "Analisar consulta".
@@ -99,6 +101,45 @@
 
 **Alternativas:** PDF digitalizado (sem texto): aviso, preencher manualmente; resposta inválida: recusada; fonte inexistente: parágrafo descartado.
 **Biblioteca (opcional):** o parecerista pode conectar a pasta da biblioteca sincronizada do SharePoint (uma vez); o navegador a indexa e passa a mostrar pareceres e precedentes da COGER parecidos e a levá-los ao prompt. **Limites:** não há bloqueio técnico de revisão; a biblioteca só é consultada se conectada.
+
+## UC012 - Elaborar o parecer na tela única (versão 2)
+
+**Ator:** Parecerista (e Copilot Chat, operado por ele, se quiser). **Pré-condição:** navegador e `gerador-parecer-conflito-v2.html`. **Pós-condição:** parecer em Word e, se couber, Termo de Compromisso; tempos registrados sem o nome do servidor.
+
+**Fluxo principal**
+1. O parecerista arrasta o formulário do SeCI para a tela, escolhe o arquivo ou cola o texto.
+2. O sistema lê o formulário, preenche dados e respostas, escolhe a atividade e a situação sugeridas e mostra o trecho que explica a sugestão, com as 3 situações mais próximas.
+3. O sistema mostra em "Falta preencher" só o que o arquivo não trouxe; o parecerista completa.
+4. O parecerista confirma ou troca a atividade, a situação e a conclusão.
+5. (Opcional) Marca precedentes a citar, conecta a biblioteca ou usa o Copilot Chat em duas etapas (validações do UC011).
+6. Lê a Conferência e a prévia e edita o texto na própria prévia; desfaz e refaz se preciso.
+7. Gera o Word e, se couber, o Termo de Compromisso.
+
+**Fluxos alternativos**
+- 1a. PDF sem texto: o sistema lê por OCR e avisa para conferir. Arquivo ilegível: informa o motivo e mantém o caso aberto.
+- 1b. Já há um caso com respostas na tela: começa outro caso e guarda o anterior. Se não for possível guardar, pede confirmação.
+- 2a. Nenhum traço de situação específica no pedido: sugere a situação geral da atividade, quando mapeada. Nenhuma situação serve: "Nenhuma destas: redigir com base no caso".
+- 2b. Pedido com itens a), b), c): cada item recebe a sugestão da sua atividade; o parecerista confirma e decide se inclui os fundamentos dela.
+- 6a. Dado de origem alterado depois da edição de um parágrafo: a edição é mantida e a Conferência avisa.
+- 7a. Restam campos pendentes: o Word sai com eles em amarelo e o sistema informa quantos são.
+
+**Limite:** não há bloqueio técnico de revisão; a revisão é do parecerista.
+
+## UC013 - Retomar, reaproveitar e apagar casos guardados (versão 2)
+
+**Ator:** Parecerista. **Pré-condição:** guarda ligada (padrão: 15 dias) e armazenamento do navegador disponível.
+
+**Fluxo principal**
+1. O sistema guarda o caso no navegador a cada mudança.
+2. Ao abrir o gerador, apaga os casos vencidos e, se houver rascunho, oferece "Continuar de onde parei".
+3. Em "Meus pareceres", o parecerista procura por nome, número ou atividade e abre o caso como estava.
+
+**Fluxos alternativos**
+- 3a. "Usar como base": abre parecer novo com o mesmo modelo e opções, sem os dados, as respostas nem os textos digitados do caso anterior.
+- 3b. "Apagar" ou "Apagar todos": pede confirmação; não há como desfazer. O parecer aberto continua na tela e só volta a ser guardado se for alterado.
+- 3c. O mesmo caso foi alterado em outra aba: o sistema guarda o desta como cópia e avisa.
+- 1a. "Não guardar": apaga os casos na hora e deixa de guardar; pede confirmação antes de trocar de caso.
+- 1b. Armazenamento indisponível: o sistema avisa e segue funcionando. Espaço cheio: o sistema avisa que não guardou e nada é descartado.
 
 ## UC007 - Decidir e gerar documentos
 
@@ -141,7 +182,7 @@
 
 ## UC009 - Acompanhar indicadores
 
-**Ator:** Coordenador. Consulta totais por atividade, resultado, precedente mais utilizado e mês (`GET /indicadores`, ou a seção "Indicadores gerenciais" da aba).
+**Ator:** Coordenador. Consulta totais por atividade, resultado, precedente mais utilizado e mês (`GET /indicadores`, ou a seção "Indicadores gerenciais" da tela do motor). Na versão 2 do gerador, cada parecerista pode baixar o seu registro de tempos em CSV, sem o nome do servidor (RF077), e entregá-lo ao Coordenador; não há consolidação automática.
 
 ## UC010 - Supervisionar a IA
 

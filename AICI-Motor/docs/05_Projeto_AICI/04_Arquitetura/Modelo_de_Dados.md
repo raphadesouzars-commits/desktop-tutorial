@@ -1,6 +1,6 @@
 # Modelo de Dados e Dicionário
 
-**Versão 0.3 - novembro/2026.**
+**Versão 0.4 - dezembro/2026.**
 
 ## 1. Banco operacional (SQLite - `metrics/aici.db`)
 
@@ -91,4 +91,36 @@ Colunas: TipoDocumento, Ano, Tema, Subtema, Resultado, PossuiCompromisso, Utiliz
 
 ## 6. Retenção (a definir com a TI)
 
-Não há rotina de retenção ou descarte. Proposta: definir prazo para `uploads/`, `output/` e `ia_auditoria.jsonl`, criptografia em repouso e cópia de segurança (Documento 04, solicitação 24).
+No motor, não há rotina de retenção ou descarte (no gerador, versão 2, ver o item 7). Proposta: definir prazo para `uploads/`, `output/` e `ia_auditoria.jsonl`, criptografia em repouso e cópia de segurança (Documento 04, solicitação 24).
+
+## 7. Dados guardados no navegador (gerador HTML)
+
+Ficam no perfil do navegador do usuário, sem criptografia própria, e nada é enviado. Valem por navegador e por endereço de onde o HTML é aberto.
+
+### 7.1 Chaves da versão 2 (`localStorage`, prefixo `aici2:`)
+
+| Chave | Conteúdo | Dados pessoais | Como sai |
+|---|---|---|---|
+| `aici2:caso:<id>` | Um caso (JSON abaixo) | **Sim** | Vence o prazo; "Apagar", "Apagar todos" ou "Não guardar" |
+| `aici2:prazo` | Dias de guarda: 0, 7, 15, 30 ou 90. Ausente ou inválido: 15 | Não | Só limpando os dados do navegador |
+| `aici2:favoritos` | Lista de `"<atividade>/<situação>"` | Não | Clicar de novo na estrela |
+| `aici2:tempos` | Registro de tempos, um item por caso | Sem nome; traz o número do parecer | "Zerar registro de tempos" |
+
+**Caso:** `em` (data e hora em que foi guardado, em milissegundos; base do prazo), `nome`, `numero`, `atividade`, `caso`, `estado` e `pacote` (fontes do prompt do Copilot, para validar a resposta depois de reabrir).
+- `caso`: `id`, `inicio`, `ult`, `ativo` (tempos em milissegundos), `gerado` (data do último Word ou vazio, se rascunho), `alterado` (mudou depois do Word), `sugerida` e `sugVar` (atividade e situação sugeridas) e `base` (quando veio de "Usar como base").
+- `estado`: tudo o que recompõe a tela: `v` (campos, inclusive o texto da consulta e as respostas 1 a 9), `c` (caixas marcadas), `atv`, `vari`, `res`, `rot`, `extras`, `campos`, `opc`, `citados`, `itens`, `porItem`, `ementa`, `ementaDe`, `ed` (parágrafos editados), `fund`, `e1`, `termos`, `aplicado` (Copilot) e `info` (mensagem da leitura do arquivo).
+
+**Item de `tempos`:** `em`, `numero`, `ano`, `atividade`, `situacao`, `primeiro` e `corrido` (minutos de uso e corridos até o 1º Word), `ultimo` (minutos de uso até o último), `n` (vezes que gerou), `edicoes`, `copilot`, `sugAtv`, `sugVar`, `versao`. O CSV `tempos-gerador-parecer.csv` traz esses dados em 14 colunas, separadas por ponto e vírgula.
+
+O histórico de desfazer e refazer (até 60 passos) fica só na memória e some ao recarregar a página.
+
+### 7.2 Armazenamento comum às versões 1 e 2
+
+| Onde | Chave | Conteúdo |
+|---|---|---|
+| `localStorage` | `parecerCfg2` | Configurações da unidade, inclusive nomes dos signatários |
+| `localStorage` | `parecerUltimos` | Cidade da assinatura e último número de parecer |
+| `localStorage` | `aiciLimite`, `aiciUrl` | Limite de caracteres do Copilot Chat; endereço do motor |
+| IndexedDB | `aici-biblioteca` | Índice da biblioteca conectada (trechos de pareceres, **com dados pessoais**); sai com "Esquecer biblioteca" |
+
+Com os dois arquivos abertos direto da pasta, no Chromium, as versões leram o mesmo armazenamento (verificado). Riscos e controles: Documento 07, riscos 18 e 20.

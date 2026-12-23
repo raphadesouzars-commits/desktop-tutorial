@@ -1,8 +1,12 @@
 # Gerador de parecer – conflito de interesses
 
-O arquivo `gerador-parecer-conflito.html` (na raiz) é montado a partir desta pasta:
+O arquivo `gerador-parecer-conflito-v2.html` (na raiz) é montado a partir desta pasta. A versão 1
+(`gerador-parecer-conflito.html`) está congelada durante o teste com os pareceristas (até 31/12/2026) e não é refeita pelo build.
 
 - `app.src.html` – tela, prévia e geração do Word
+- `app.casos.js` – casos guardados, desfazer, quadro "Falta preencher", edição na prévia, favoritos e tempos
+- `situacoes_tracos.json` – expressões que indicam cada situação específica
+- `testes/` – `node parecer/testes/uso_v2.js` (uso) e `node parecer/testes/regressao_v1.js` (texto igual ao da versão 1)
 - `modelos/*.json` – um arquivo por atividade, com uma variante por conclusão/situação
 - `cabecalho.jpg` – imagem padrão do cabeçalho
 - `build.py` – junta tudo em um arquivo único

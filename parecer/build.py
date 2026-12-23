@@ -44,7 +44,7 @@ def main():
     tracos = {k: v for k, v in json.loads((AQUI / "situacoes_tracos.json").read_text(encoding="utf8")).items() if k[0] != "_"}
     variantes = {m["id"]: {v["id"] for v in m["variantes"]} for m in modelos}
     for a, t in tracos.items():
-        ruins = ({t["geral"]} | set(t["tracos"])) - variantes.get(a, set())
+        ruins = (({t["geral"]} if "geral" in t else set()) | set(t["tracos"])) - variantes.get(a, set())
         if ruins:
             sys.exit(f"situacoes_tracos.json: {a} cita situação inexistente: {ruins}")
     html = html.replace("/*__TRACOS__*/{}", json.dumps(tracos, ensure_ascii=False, separators=(",", ":")))

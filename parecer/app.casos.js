@@ -24,6 +24,7 @@ function alternarFavorito(k){ const f = favoritos(), i = f.indexOf(k); i < 0 ? f
 /* ---------- caso atual: retrato completo do que foi preenchido ---------- */
 const idNovo = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 let CASO = {id: idNovo(), inicio: 0, ult: 0, ativo: 0, gerado: "", sugerida: "", sugVar: ""};
+let restaurando = false, estadoWord = "", ultSalvo = "";   // retrato do último Word gerado e do último estado guardado
 const EDICOES = new Map();   // parágrafos editados na prévia: id do parágrafo -> {orig, t}; t vazio = parágrafo retirado
 let ementaDe = "";           // modelo para o qual a ementa foi editada
 const chaveModelo = () => vari ? partes().map(p => p.a.id + "/" + p.v.id + "/" + p.v.resultado).join("+") : "";
@@ -33,22 +34,26 @@ function temConteudo(){ return !!atv || E_VAL.some(id => !["data","cargoSel","ge
 function capturar(){
   const v = {}, c = {}; E_VAL.forEach(id => v[id] = $(id).value); E_CHK.forEach(id => c[id] = $(id).checked);
   return {v, c, atv: atv ? atv.id : "", vari: vari ? vari.id : "", res: resPrincipal, rot: rotPrincipal, extras: extras.map(e => ({a: e.a.id, v: e.v.id, res: e.res, rot: e.rot})),
-    campos: {...valoresCampos}, opc: {...valoresOpc}, citados: [...citados], itens: itensPedido.map(i => ({...i})), porItem: $("porItem") ? $("porItem").checked : true,
+    campos: {...valoresCampos}, opc: {...valoresOpc}, citados: [...citados].sort(), itens: itensPedido.map(i => ({...i})), porItem: $("porItem") ? $("porItem").checked : true,
     ementa: ementaEditada ? $("ementaTxt").value : null, ementaDe, ed: [...EDICOES], fund: fundExterno, e1: LOC.e1, termos: LOC.termos, aplicado: LOC.aplicado, info: $("arqInfo").innerHTML};
 }
-function aplicarEstado(e){
+function aplicarEstado(e, mesmoCaso){
+  restaurando = true;
+  try { aplicarEstado0(e, mesmoCaso); } finally { restaurando = false; }
+}
+function aplicarEstado0(e, mesmoCaso){
   if (ED) terminarEdicao(false, true);
   E_VAL.forEach(id => { if (e.v[id] !== undefined) $(id).value = e.v[id]; });
   $("cargoOutro").style.display = $("cargoSel").value === "outro" ? "" : "none"; $("lblConv").style.display = $("tipo").value === "consulta" ? "" : "none";
   for (const [o, n] of [[valoresCampos, e.campos], [valoresOpc, e.opc]]){ for (const k in o) delete o[k]; Object.assign(o, n || {}); }
   citados.clear(); (e.citados || []).forEach(n => citados.add(n));
   EDICOES.clear(); (e.ed || []).forEach(([k, x]) => EDICOES.set(k, x));
-  limparCopilot(); fundExterno = e.fund || null; LOC.e1 = e.e1 || null; LOC.termos = e.termos || []; LOC.aplicado = e.aplicado || null;
+  if (!mesmoCaso) limparCopilot(); fundExterno = e.fund || null; LOC.e1 = e.e1 || null; LOC.termos = e.termos || []; LOC.aplicado = e.aplicado || null;
   atv = MODELOS.find(m => m.id === e.atv) || null; vari = atv ? atv.variantes.find(v => v.id === e.vari) || atv.variantes[0] : null; verTodasVar = false;
   if (e.vari && (!vari || vari.id !== e.vari)) toast("A situação usada neste caso não existe mais nesta versão; confira a escolha.");
   resPrincipal = e.res || ""; rotPrincipal = e.rot || null;
   extras.length = 0; (e.extras || []).forEach(x => { const a = MODELOS.find(m => m.id === x.a); if (a) extras.push({a, v: a.variantes.find(v => v.id === x.v) || a.variantes[0], res: x.res, rot: x.rot}); });
-  itensPedido = (e.itens || []).map(i => ({...i})); itensSig = $("q2").value + "|" + (vari ? vari.id : "") + "|" + resPrincipal;
+  itensPedido = (e.itens || []).map(i => ({...i})); itensSig = $("q2").value + "|" + (vari ? vari.id : "");
   montarItens(); if ($("porItem")) $("porItem").checked = e.porItem !== false;
   const ef = vari ? resEf() : []; sigRes = [...new Set(ef)].sort().join(",");
   $("lblTermo").style.display = ef.some(r => r.startsWith("sem_")) ? "" : "none";
@@ -62,29 +67,33 @@ function aplicarEstado(e){
 
 /* ---------- guardar e reabrir ---------- */
 const prazoDias = () => { const p = guarda.ler("prazo", 15); return [0, 7, 15, 30, 90].includes(p) ? p : 15; };
-function salvarCaso(){   // devolve true só se ficou mesmo guardado
+function salvarCaso(forcar){   // devolve true só se está mesmo guardado
   if (!iniciado || apagando || !temConteudo()) return false;
   if (!prazoDias()){ $("salvo").textContent = "Este caso não está sendo guardado"; return false; }
-  const reg = {em: Date.now(), nome: $("nome").value.trim(), numero: $("numero").value.trim(), atividade: atv ? atv.nome : "", caso: CASO, estado: capturar()};
-  let ok = guarda.por("caso:" + CASO.id, reg);
-  while (!ok){   // espaço cheio: descarta os pareceres já gerados mais antigos; nunca apaga rascunho sozinho
-    const velho = listaCasos().filter(c => c.caso.gerado && c.caso.id !== CASO.id).pop(); if (!velho) break;
-    guarda.tirar("caso:" + velho.caso.id); ok = guarda.por("caso:" + CASO.id, reg);
-  }
-  $("salvo").textContent = ok ? "Guardado às " + new Date().toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}) : "Não foi possível guardar: gere o Word antes de fechar";
+  const s = JSON.stringify(capturar()), la = guarda.ler("caso:" + CASO.id, null);
+  if (s === ultSalvo && !forcar) return !!la;   // sem mudança não regrava: outra aba pode ter versão mais nova, ou o caso pode ter sido apagado
+  if (la && la.em > (CASO.em || 0)){ CASO.id = idNovo(); toast("Este caso foi alterado em outra aba. O que está aqui ficou guardado como cópia, sem apagar a outra versão."); }
+  const em = Date.now(), pac = LOC.pacote ? Object.assign({}, LOC.pacote, {completo: ""}) : null, antes = CASO.em; CASO.em = em;
+  const ok = guarda.por("caso:" + CASO.id, {em, nome: $("nome").value.trim(), numero: $("numero").value.trim(), atividade: atv ? atv.nome : "", caso: CASO, pacote: pac, estado: JSON.parse(s)});
+  if (ok) ultSalvo = s; else CASO.em = antes;
+  $("salvo").textContent = ok ? "Guardado às " + new Date().toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}) : "Não foi possível guardar: gere o Word antes de fechar ou apague casos antigos em Meus pareceres";
   contarCasos(); return ok;
 }
+/* esquece o que está guardado do caso aberto; ele só volta a ser guardado se for alterado de novo */
+function naoGuardarAgora(){ clearTimeout(histT); histT = null; HIST.atual = JSON.stringify(capturar()); ultSalvo = HIST.atual; $("salvo").textContent = "Este caso não está guardado"; }
 function listaCasos(){
   return guarda.chaves("caso:").map(k => guarda.ler(k, null)).filter(c => c && c.caso && c.estado).sort((a, b) => b.em - a.em);
 }
 function limparVencidos(){ const p = prazoDias(); listaCasos().forEach(c => { if (Date.now() - c.em > p * DIA) guarda.tirar("caso:" + c.caso.id); }); }
 function contarCasos(){ const n = guarda.chaves("caso:").length; $("nCasos").textContent = n ? "(" + n + ")" : ""; }
-function novoCaso(){ CASO = {id: idNovo(), inicio: 0, ult: 0, ativo: 0, gerado: "", sugerida: "", sugVar: ""}; FALTAS.length = 0; reiniciarHist(); $("salvo").textContent = ""; }
+function novoCaso(){ CASO = {id: idNovo(), inicio: 0, ult: 0, ativo: 0, gerado: "", sugerida: "", sugVar: ""}; FALTAS.length = 0; estadoWord = ""; ultSalvo = ""; reiniciarHist(); $("salvo").textContent = ""; }
 function abrirCaso(id){
   const c = guarda.ler("caso:" + id, null); if (!c){ toast("Este caso não está mais guardado."); return; }
+  if (ED) terminarEdicao(true);
   if (id !== CASO.id && temConteudo() && !salvarCaso() && !confirm("O caso atual não está sendo guardado e será perdido. Abrir o outro mesmo assim?")) return;
-  CASO = Object.assign({}, c.caso, {ult: Date.now()}); FALTAS.length = 0;
-  aplicarEstado(c.estado); reiniciarHist(); $("salvo").textContent = "";
+  CASO = Object.assign({}, c.caso, {ult: Date.now(), em: c.em}); FALTAS.length = 0;
+  aplicarEstado(c.estado); reiniciarHist(); ultSalvo = HIST.atual; estadoWord = CASO.gerado && !CASO.alterado ? HIST.atual : ""; $("salvo").textContent = "";
+  if (c.pacote){ LOC.pacote = c.pacote; $("locPacoteBox").style.display = ""; locMostrarPrompt(); }
   $("avisoRetomar").style.display = "none"; if ($("dlgCasos").open) $("dlgCasos").close();
   window.scrollTo({top: 0}); toast("Caso reaberto.");
 }
@@ -92,7 +101,7 @@ const quando = ms => new Date(ms).toLocaleString("pt-BR", {day: "2-digit", month
 function desenharCasos(){
   const f = norm($("buscaCasos").value).trim(), l = listaCasos().filter(c => !f || norm([c.nome, c.numero, c.atividade].join(" ")).includes(f)), box = $("listaCasos");
   $("prazoCasos").value = String(prazoDias());
-  box.innerHTML = l.length ? l.map(c => `<div class="caso" data-id="${escH(c.caso.id)}"><div><b>${escH(c.nome || "Sem nome")}</b>${c.numero ? " · nº " + escH(c.numero) : ""} <span class="badge ${c.caso.gerado ? "b-sem_conflito" : "b-outro"}">${c.caso.gerado ? "Word gerado" : "rascunho"}</span>${c.caso.id === CASO.id ? ' <span class="badge b-outro">aberto agora</span>' : ""}<small>${escH(c.atividade || "sem atividade escolhida")} · ${quando(c.em)}</small></div><button class="sec mini" data-k="abrir">Abrir</button><button class="sec mini" data-k="copia" title="Abre uma cópia com o mesmo modelo e textos, sem os dados do servidor">Usar como base</button><button class="sec mini" data-k="apagar">Apagar</button></div>`).join("")
+  box.innerHTML = l.length ? l.map(c => `<div class="caso" data-id="${escH(c.caso.id)}"><div><b>${escH(c.nome || "Sem nome")}</b>${c.numero ? " · nº " + escH(c.numero) : ""} <span class="badge ${c.caso.gerado ? "b-sem_conflito" : "b-outro"}">${c.caso.gerado ? (c.caso.alterado ? "alterado depois do Word" : "Word gerado") : "rascunho"}</span>${c.caso.id === CASO.id ? ' <span class="badge b-outro">aberto agora</span>' : ""}<small>${escH(c.atividade || "sem atividade escolhida")} · ${quando(c.em)}</small></div><button class="sec mini" data-k="abrir">Abrir</button><button class="sec mini" data-k="copia" title="Começa outro parecer com a mesma atividade, situação e opções, sem os dados nem os textos deste servidor">Usar como base</button><button class="sec mini" data-k="apagar">Apagar</button></div>`).join("")
     : `<p class="hint">${f ? "Nada encontrado." : "Nenhum parecer guardado."}</p>`;
   box.querySelectorAll(".caso").forEach(d => d.querySelectorAll("button").forEach(b => b.onclick = () => {
     const id = d.dataset.id;
@@ -104,12 +113,12 @@ function desenharCasos(){
 /* o caso aberto foi apagado: a tela é limpa, para ele não voltar a ser guardado na próxima mudança */
 function novaDepoisDeApagar(){ apagando = true; try { novaAnalise(true); } finally { apagando = false; } }
 let apagando = false;
-/* mesmo modelo, trechos opcionais e compromissos; nada do servidor anterior nem das respostas dele */
+/* mesma atividade, situação, trechos opcionais e deveres; nenhum texto digitado, porque pode citar o servidor anterior ou a entidade dele */
 function usarComoBase(id){
   const c = guarda.ler("caso:" + id, null); if (!c) return;
   const e = c.estado; if (!novaAnalise(true)) return;
   const limpo0 = capturar();
-  aplicarEstado(Object.assign(limpo0, {atv: e.atv, vari: e.vari, res: e.res, rot: e.rot, extras: e.extras, opc: e.opc, citados: e.citados, c: e.c, v: Object.assign(limpo0.v, {compromissos: e.v.compromissos})}));
+  aplicarEstado(Object.assign(limpo0, {atv: e.atv, vari: e.vari, res: e.res, extras: (e.extras || []).map(x => ({...x, rot: rotPadrao(MODELOS.find(m => m.id === x.a) || {nome: "atividade"})})), opc: e.opc, citados: e.citados, c: e.c}));
   CASO.base = true; reiniciarHist(); $("dlgCasos").close(); toast("Modelo copiado. Envie o formulário do novo servidor ou preencha os dados.");
 }
 
@@ -121,47 +130,48 @@ function agendar(){ if (!iniciado) return; clearTimeout(histT); histT = setTimeo
 function registrarEstado(){
   clearTimeout(histT); histT = null; if (!iniciado) return;
   const s = JSON.stringify(capturar()); if (s === HIST.atual) return;
-  HIST.antes.push(HIST.atual); if (HIST.antes.length > 60) HIST.antes.shift(); HIST.depois = []; HIST.atual = s; botoesHist(); salvarCaso();
+  HIST.antes.push(HIST.atual); if (HIST.antes.length > 60) HIST.antes.shift(); HIST.depois = []; HIST.atual = s; botoesHist(); if (CASO.gerado) CASO.alterado = s !== estadoWord; salvarCaso();
 }
 function andar(de, para){
   if (ED) terminarEdicao(true); registrarEstado(); if (!HIST[de].length) return;
-  HIST[para].push(HIST.atual); aplicarEstado(JSON.parse(HIST[de].pop()));
+  HIST[para].push(HIST.atual); aplicarEstado(JSON.parse(HIST[de].pop()), true);
   clearTimeout(histT); histT = null; HIST.atual = JSON.stringify(capturar()); botoesHist(); salvarCaso();
 }
 $("btnDesfazer").onclick = () => andar("antes", "depois");
 $("btnRefazer").onclick = () => andar("depois", "antes");
 for (const ev of ["input", "change"]) document.addEventListener(ev, e => { if (!e.target.closest("#dlgCasos, #paneAI")){ iniciarTempo(); agendar(); } });
-window.addEventListener("pagehide", () => { if (ED) terminarEdicao(true); registrarEstado(); if (temConteudo() && !apagando) salvarCaso(); });
-window.addEventListener("beforeunload", e => { if (ED) terminarEdicao(true); if (temConteudo() && !CASO.gerado && !salvarCaso()) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("pagehide", () => { if (ED) terminarEdicao(true); registrarEstado(); });
+window.addEventListener("beforeunload", e => { if (ED) terminarEdicao(true); registrarEstado(); if (temConteudo() && HIST.atual !== estadoWord && !salvarCaso()){ e.preventDefault(); e.returnValue = ""; } });
 
 /* ---------- quadro "Falta preencher" ---------- */
+const ehSig = k => /^sig\d+$/.test(k);
 const FALTAS = [];   // {rot, k}: fica na lista depois de preenchido, para o campo não sumir enquanto se digita
 function desenharFaltas(rotulos){
   const card = $("cardFaltas"), pedir = [];
   if (vari){
-    for (const r of rotulos){ if (/signat[áa]rio/i.test(r)) cfg.sigs.forEach((s, i) => { if (!s.nome) pedir.push({k: "sig" + i, rot: i ? `Nome do ${i + 1}º signatário (${s.funcao || "despacho"})` : "Seu nome, para a assinatura", r}); });
-      else if (campoDe(r)) pedir.push({k: norm(r), rot: r, r}); }
+    for (const r of rotulos){ if (chaveRot(r) === "nome do signatario") cfg.sigs.forEach((s, i) => { if (!s.nome) pedir.push({k: "sig" + i, rot: i ? `Nome do ${i + 1}º signatário (${s.funcao || "despacho"})` : "Seu nome, para a assinatura", r}); });
+      else if (campoDe(r)) pedir.push({k: chaveRot(r), rot: r, r}); }
     if ($("termo").checked && $("lblTermo").style.display !== "none" && !$("cidade").value.trim()) pedir.push({k: "cidade", rot: "Cidade da assinatura do Termo", r: "cidade"});
   }
   for (const p of pedir) if (!FALTAS.some(f => f.k === p.k)) FALTAS.push(p);
-  const alvo = f => f.k.startsWith("sig") ? cfg.sigs[+f.k.slice(3)] : campoDe(f.r);
+  const alvo = f => ehSig(f.k) ? cfg.sigs[+f.k.slice(3)] : campoDe(f.r);
   for (let i = FALTAS.length - 1; i >= 0; i--) if (!vari || !alvo(FALTAS[i])) FALTAS.splice(i, 1);   // o campo não existe no modelo atual
   card.style.display = FALTAS.length ? "" : "none";
   const box = $("faltasLista"), sig = FALTAS.map(f => f.k + "|" + f.rot).join("~");
   if (box.dataset.sig !== sig || !FALTAS.length){
     box.dataset.sig = sig; box.innerHTML = "";
     FALTAS.forEach((f, i) => {
-      const a = alvo(f), ehSig = f.k.startsWith("sig"), d = document.createElement("div"), l = document.createElement("label");
-      const c = document.createElement(!ehSig && a.tagName === "TEXTAREA" ? "textarea" : "input"); if (c.tagName === "INPUT") c.type = !ehSig && a.type === "date" ? "date" : "text"; else c.rows = 3;
-      const orig = !ehSig && a.id && document.querySelector(`label[for="${a.id}"]`), t = f.k === "cidade" || ehSig ? f.rot : orig ? orig.textContent : !ehSig && a.previousElementSibling && a.previousElementSibling.tagName === "LABEL" ? a.previousElementSibling.textContent : f.rot;
-      l.textContent = f.k === "respostas do formulario seci" ? "O que o servidor pretende fazer (pergunta 2)" : t; c.id = "falta" + i; l.htmlFor = c.id; c.dataset.rot = norm(f.r); c.dataset.k = f.k; if (!ehSig && a.placeholder) c.placeholder = a.placeholder;
-      c.oninput = () => { const x = alvo(f); if (!x) return; if (ehSig){ x.nome = c.value; salvarCfg(); montarCfg(); render(); } else { x.value = c.value; x.dispatchEvent(new Event("input", {bubbles: true})); if (f.k === "cidade") salvarUltimos(); } };
-      if (!["nº", "processo", "data", "ano", "matricula"].includes(f.k)) d.className = "larga"; d.append(l, c); if (ehSig && !FALTAS.slice(0, i).some(o => o.k.startsWith("sig"))){ const h = document.createElement("p"); h.className = "hint"; h.textContent = "Os nomes dos signatários ficam salvos neste navegador; só são pedidos uma vez."; d.append(h); }
+      const a = alvo(f), sg = ehSig(f.k), d = document.createElement("div"), l = document.createElement("label");
+      const c = document.createElement(!sg && /^(TEXTAREA|SELECT)$/.test(a.tagName) ? a.tagName : "input"); if (c.tagName === "SELECT") c.innerHTML = a.innerHTML; else if (c.tagName === "INPUT") c.type = !sg && a.type === "date" ? "date" : "text"; else c.rows = 3;
+      const orig = !sg && a.id && document.querySelector(`label[for="${a.id}"]`), t = f.k === "cidade" || sg ? f.rot : orig ? orig.textContent : !sg && a.previousElementSibling && a.previousElementSibling.tagName === "LABEL" ? a.previousElementSibling.textContent : f.rot;
+      const itf = f.k.match(/^(conclusao do|fundamento do impedimento,) item (\S+)$/); l.textContent = itf ? (itf[1][0] === "c" ? "Conclusão da atividade " : "Fundamento do impedimento da atividade ") + itf[2] + ")" : f.k === "respostas do formulario seci" ? "O que o servidor pretende fazer (pergunta 2)" : t; c.id = "falta" + i; l.htmlFor = c.id; c.dataset.rot = chaveRot(f.r); c.dataset.k = f.k; if (!sg && a.placeholder) c.placeholder = a.placeholder;
+      c.oninput = () => { const x = alvo(f); if (!x) return; if (sg){ x.nome = c.value; salvarCfg(); montarCfg(); render(); } else { x.value = c.value; x.dispatchEvent(new Event(x.tagName === "SELECT" ? "change" : "input", {bubbles: true})); if (f.k === "cidade") salvarUltimos(); } };
+      if (!["nº", "processo", "data", "ano", "matricula"].includes(f.k)) d.className = "larga"; d.append(l, c); if (sg && !FALTAS.slice(0, i).some(o => ehSig(o.k))){ const h = document.createElement("p"); h.className = "hint"; h.textContent = "Os nomes dos signatários ficam salvos neste navegador; só são pedidos uma vez."; d.append(h); }
       box.appendChild(d);
     });
   }
   let n = 0;
-  box.querySelectorAll("[data-k]").forEach(c => { const f = FALTAS.find(f => f.k === c.dataset.k), a = alvo(f), v = (f.k.startsWith("sig") ? a.nome : a.value) || ""; if (c !== document.activeElement && c.value !== v) c.value = v; const ok = !!v.trim(); if (!ok) n++; c.parentElement.classList.toggle("falta-ok", ok); });
+  box.querySelectorAll("[data-k]").forEach(c => { const f = FALTAS.find(f => f.k === c.dataset.k), a = alvo(f), v = (ehSig(f.k) ? a.nome : a.value) || ""; if (c !== document.activeElement && c.value !== v) c.value = v; const ok = !!v.trim(); if (!ok) n++; c.parentElement.classList.toggle("falta-ok", ok); });
   $("faltasTit").textContent = n ? `Falta preencher (${n})` : "Tudo preenchido"; $("faltasDica").style.display = n ? "" : "none";
 }
 function resumoServidor(){ const d = dados(); $("servResumo").textContent = d.nome ? "- " + [d.nome, d.sigla, d.matricula, d.unidade].filter(Boolean).join(" · ") : ""; }
@@ -170,26 +180,37 @@ function resumoServidor(){ const d = dados(); $("servResumo").textContent = d.no
 let ED = null;   // {el, id, b, ini}
 /* valor atual de um campo que estava pendente quando o parágrafo foi editado */
 function resolverFaltas(x, d){
-  const m = {"NOME DO SERVIDOR": d.nome, "CARGO": d.cargo, "SIGLA DO CARGO": d.sigla, "UNIDADE DE EXERCÍCIO": d.unidade, "MATRÍCULA": d.matricula, "Nº": d.numero, "ANO": d.ano, "DATA": d.dataExt, "PROCESSO": d.processo};
-  todosCampos().forEach(c => m[c.rotulo.toUpperCase()] = (valoresCampos[c.id] || "").trim());
-  return x.replace(/\u0001\[(.*?)\]\u0002/g, (t, r) => m[r] || t);
+  const m = {"nome do servidor": d.nome, cargo: d.cargo, "sigla do cargo": d.sigla, "unidade de exercicio": d.unidade, matricula: d.matricula, "nº": d.numero, ano: d.ano, data: d.dataExt, processo: d.processo};
+  todosCampos().forEach(c => m[chaveRot(c.rotulo)] = lit((valoresCampos[c.id] || "").trim()));
+  itensPedido.forEach(i => m["fundamento do impedimento, item " + i.letra] = lit((i.motivo || "").trim()));
+  return x.replace(/\u0001\[(.*?)\]\u0002/g, (t, r) => m[chaveRot(r)] || t);
 }
+let RETIRADOS = [];
 function aplicarEdicoes(B, d){
-  const out = []; let n = 0;
+  const out = []; let n = 0; RETIRADOS = [];
   const vai = b => { if (b.k === "p") b.n = ++n; out.push(b); };
   for (const b of B){
     const e = b.id && EDICOES.get(b.id);
     if (b.k === "em" && ementaEditada) b.x = resolverFaltas(b.x, d);
     if (!e){ vai(b); continue; }
     const mudou = resolverFaltas(e.orig, d) !== b.x;
-    if (!e.t) continue;
+    if (!e.t){ if (!RETIRADOS.includes(b.id)) RETIRADOS.push(b.id); continue; }
     resolverFaltas(e.t, d).split("\n").map(l => l.trim()).filter(Boolean).forEach((l, i) => vai(Object.assign({}, b, {x: l, pre: i ? "" : b.pre, base: b.x, editado: true, mudou: mudou && !i})));
   }
   return out;
 }
-const semMarca = x => x.replace(/[\u0001\u0002]/g, "");
+function desenharRetirados(){
+  const n = new Set(PREVIA.filter(b => b.editado).map(b => b.id)).size, m = RETIRADOS.length, el = $("edInfo");
+  el.innerHTML = (n ? `<b>${n} editado(s) à mão.</b> ` : "") + (m ? `<b>${m} parágrafo(s) retirado(s).</b> <button type="button" class="lk">Restaurar os retirados</button>` : "");
+  const b = el.querySelector("button"); if (b) b.onclick = () => { RETIRADOS.forEach(id => EDICOES.delete(id)); render(); };
+}
+const semMarca = x => x.replace(/[\u0001\u0002]/g, "").replace(/\u0003/g, "*");
 function editarParagrafo(el){
-  if (ED) terminarEdicao(true); const b = PREVIA[+el.dataset.ed]; if (!b) return;
+  let b = PREVIA[+el.dataset.ed]; if (!b) return;
+  if (ED){   // concluir a edição anterior pode mudar a posição dos parágrafos: procura o mesmo de novo
+    const n = PREVIA.filter(o => o.k === b.k && o.id === b.id && o.x === b.x).indexOf(b); terminarEdicao(true);
+    b = PREVIA.filter(o => o.k === b.k && o.id === b.id && o.x === b.x)[n]; if (!b) return;
+  }
   el = document.querySelector(`#previa [data-ed="${b.i}"]`); if (!el) return;
   let texto = b.x;
   if (b.id && EDICOES.has(b.id)){   // parágrafo dividido em vários: edita o conjunto
@@ -206,17 +227,20 @@ function editarParagrafo(el){
   el.after(bar);
   el.onpaste = e => { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain").replace(/\r/g, "").replace(/\n{2,}/g, "\n")); };
   el.onkeydown = e => { if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); terminarEdicao(false); } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); terminarEdicao(true); } };
-  el.addEventListener("blur", () => setTimeout(() => { if (ED && ED.el === el && document.activeElement !== el && document.hasFocus()) terminarEdicao(true); }, 120));
+  el.addEventListener("blur", () => { const fecha = () => { if (!ED || ED.el !== el || document.activeElement === el || !document.hasFocus()) return; if (apontando) setTimeout(fecha, 60); else terminarEdicao(true); }; setTimeout(fecha, 120); });   // com o botão do mouse apertado, espera o clique terminar
   el.focus({preventScroll: true});
 }
+let apontando = false;
+document.addEventListener("pointerdown", () => { apontando = true; }, true); for (const ev of ["pointerup", "pointercancel"]) document.addEventListener(ev, () => { apontando = false; }, true);
 /* DOM editado -> texto com as marcações internas (** negrito, * itálico, campo pendente) */
 function serializar(no){
+  const cada = (t, m) => t.split("\n").map(l => l.trim() ? m + l.trim() + m + (/\s$/.test(l) ? " " : "") : l).join("\n").replace(/^/, /^[ \t]/.test(t) ? " " : "");   // a marca abre e fecha em cada linha
   let s = "";
   for (const c of no.childNodes){
-    if (c.nodeType === 3){ s += c.data.replace(/\u00a0/g, " "); continue; } if (c.nodeType !== 1) continue;
+    if (c.nodeType === 3){ s += lit(c.data.replace(/\u00a0/g, " ")); continue; } if (c.nodeType !== 1) continue;
     const t = serializar(c), g = c.tagName;
     if (g === "BR") s += "\n"; else if (g === "DIV" || g === "P") s += (s && !s.endsWith("\n") ? "\n" : "") + t;
-    else if (!t.trim()) s += t; else if (g === "B" || g === "STRONG") s += "**" + t + "**"; else if (g === "I" || g === "EM") s += "*" + t + "*";
+    else if (!t.trim()) s += t; else if (g === "B" || g === "STRONG") s += cada(t, "**"); else if (g === "I" || g === "EM") s += cada(t, "*");
     else if (g === "MARK") s += /^\[.*\]$/.test(t.trim()) ? M1 + t.trim() + M2 : t; else s += t;
   }
   return s;
@@ -234,7 +258,7 @@ function tirar(b){
   if (b.id.startsWith("dev/")){ EDICOES.delete(b.id); $("dev" + b.id.slice(4)).checked = false; }   // a letra do item é refeita
   else EDICOES.set(b.id, {orig: b.base || b.x, t: ""});
 }
-function retirarParagrafo(){ const b = ED.b; ED = null; if (b.k === "em") gravarEmenta(b, ""); else tirar(b); render(); toast("Parágrafo retirado.", "Desfazer", () => andar("antes", "depois")); }
+function retirarParagrafo(){ const b = ED.b; ED = null; if (b.k === "em") gravarEmenta(b, ""); else tirar(b); render(); toast("Parágrafo retirado.", "Desfazer", () => { if (b.k === "em"){ andar("antes", "depois"); return; } EDICOES.delete(b.id); if (b.id.startsWith("dev/")) $("dev" + b.id.slice(4)).checked = true; render(); }); }
 function restaurarParagrafo(){ const b = ED.b; ED = null; if (b.k === "em"){ ementaEditada = false; ementaDe = ""; } else EDICOES.delete(b.id); render(); }
 
 /* ---------- registro de tempos (sem dados pessoais) ---------- */
@@ -267,19 +291,21 @@ $("buscaCasos").oninput = desenharCasos;
 $("prazoCasos").onchange = e => {
   const p = +e.target.value;
   if (!p && listaCasos().length && !confirm("Parar de guardar e apagar agora todos os casos guardados neste navegador?")){ e.target.value = String(prazoDias()); return; }
+  const vence = p ? listaCasos().filter(c => Date.now() - c.em > p * DIA).length : 0;
+  if (vence && !confirm(`Com esse prazo, ${vence} caso(s) mais antigo(s) serão apagados agora. Continuar?`)){ e.target.value = String(prazoDias()); return; }
   if (!guarda.por("prazo", p)) toast("Este navegador não permite guardar os casos.");
   if (!p) listaCasos().forEach(c => guarda.tirar("caso:" + c.caso.id)); else { limparVencidos(); salvarCaso(); }
   if (!p) $("salvo").textContent = temConteudo() ? "Este caso não está sendo guardado" : "";
   contarCasos(); desenharCasos();
 };
-$("apagarCasos").onclick = () => { if (!confirm("Apagar todos os casos guardados neste navegador? O parecer aberto continua na tela. Não dá para desfazer.")) return; listaCasos().forEach(c => guarda.tirar("caso:" + c.caso.id)); $("salvo").textContent = ""; contarCasos(); desenharCasos(); };
+$("apagarCasos").onclick = () => { if (!confirm("Apagar todos os casos guardados neste navegador? O parecer aberto continua na tela e só volta a ser guardado se você mudar algo nele. Não dá para desfazer.")) return; listaCasos().forEach(c => guarda.tirar("caso:" + c.caso.id)); naoGuardarAgora(); contarCasos(); desenharCasos(); };
 $("btnCfg").onclick = () => { abaAtiva("ger"); focarElemento($("cfgBox")); };
 $("verTodas").onclick = () => { verTodasVar = !verTodasVar; desenharVariantes(); };
 $("usarLivre").onclick = () => selecionarVariante("__livre__");
 function iniciarCasos(){
   $("versao").textContent = `versão ${VERSAO.n} · ${VERSAO.data}`;
   limparVencidos(); contarCasos(); iniciado = true; reiniciarHist();
-  const c = listaCasos().find(c => !c.caso.gerado); if (!c) return;
+  const c = listaCasos().find(c => !c.caso.gerado || c.caso.alterado); if (!c) return;
   const box = $("avisoRetomar"); box.style.display = "";
   box.innerHTML = `<span>Você parou no parecer de <b>${escH(c.nome || c.atividade || "um servidor sem nome")}</b>, em ${quando(c.em)}.</span><button class="mini" data-k="sim">Continuar de onde parei</button><button class="sec mini" data-k="nao">Agora não</button>`;
   box.querySelector('[data-k="sim"]').onclick = () => abrirCaso(c.caso.id);
