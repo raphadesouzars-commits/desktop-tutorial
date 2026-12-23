@@ -67,7 +67,7 @@ A sugestão é um ponto de partida, não um enquadramento. **Quem escolhe é voc
 
 ### 3.5 Pedido com várias atividades
 - **Itens a), b), c) na pergunta 2:** aparece **"Conclusão por atividade do pedido"**. Cada item recebe a sugestão **da sua própria atividade**, com a indicação "Sugestão, a confirmar" e o parecer de origem. Confira item por item e ajuste se preciso: *sem conflito*, *com ressalvas*, *risco relevante*, *impedimento de outra ordem* (informe o fundamento) ou *não analisada neste parecer*. A ementa acompanha essas escolhas.
-- **Atividade não reconhecida:** o gerador não presume conclusão. O item fica pendente em **Falta preencher** até você escolher.
+- **Atividade não reconhecida:** o gerador não presume conclusão. O mesmo vale para item que fala em gerir empresa ou exercer o comércio (art. 117, X, da Lei nº 8.112/1990). O item fica pendente em **Falta preencher** até você escolher.
 - Nesses pedidos não há conclusão geral: ela é escolhida item a item, e mudar um item não altera os outros.
 - Se o item é de atividade diferente da principal, clique em **"＋ incluir os fundamentos dessa atividade no parecer"**. **Sem isso, a conclusão trata do item, mas os fundamentos dele não entram no texto.**
 - O Termo e o parágrafo de autorização citam só as atividades autorizadas. Para uma conclusão única, desmarque **"Tratar cada atividade na conclusão"**.
@@ -99,6 +99,7 @@ Confira o que foi preenchido. Só abra o que precisar:
 2. **Leia o parecer inteiro.** Para mudar um trecho, clique nele e escreva ali mesmo. **Concluir** (ou Ctrl+Enter, ou clicar fora) grava; **Cancelar** (ou Esc) desiste. Enter cria outro parágrafo, já numerado.
 3. **Retirar parágrafo** tira o trecho do parecer; acima da prévia aparece quantos foram retirados e o botão **Restaurar os retirados**. **Voltar ao texto do modelo** desfaz a sua edição; na ementa, o botão é **Restaurar toda a ementa**.
 4. Dá para editar assim a ementa, os parágrafos numerados, as citações e os deveres. O cabeçalho, as respostas do servidor e as assinaturas se corrigem nos cartões e em **Configurações**.
+   - Se você trocar a situação ou a conclusão, um trecho editado pode sair da tela. O gerador avisa acima da prévia, e ele volta se você retornar à opção anterior.
 5. O trecho editado fica com uma marca lateral e vai para o Word. Se você mudar depois um dado que ele usava (o nome, por exemplo), a **Conferência** avisa que o texto de origem mudou: confira.
 6. **↶** e **↷** desfazem e refazem as últimas mudanças, inclusive troca de situação e parágrafo retirado. Ao abrir outro caso ou recarregar a página, esse histórico recomeça.
 

@@ -62,7 +62,7 @@ Situação: **Atendido** (existe e foi verificado), **Parcial**, **Em aberto** (
 | RNF029 | Código testado e documentado | Testes automatizados; README; API documentada | **Atendido** | 23 testes automatizados do motor; documentação automática da API em `/docs` |
 | RNF030 | Trocar componentes sem reescrever o sistema | Provedor de IA, índice, banco | **Atendido** | Interface `AIProvider`; backends de índice (lexical/Chroma); camada de banco isolada (migração para PostgreSQL) |
 | RNF041 | A versão 2 do gerador deve conviver com a versão 1, congelada durante o teste, e manter o texto dos pareceres | `parecer/testes/regressao_v1.js` | **Atendido** | 230 situações comparadas, nenhuma diferença, exceto a dica de um campo que citava a aba extinta (desconsiderada pelo teste). O build não altera a versão 1 |
-| RNF042 | A versão 2 do gerador deve ter teste automatizado de uso | `parecer/testes/uso_v2.js` | **Atendido** | 41 testes no Chromium, com consulta fictícia |
+| RNF042 | A versão 2 do gerador deve ter teste automatizado de uso | `parecer/testes/uso_v2.js` | **Atendido** | 50 testes no Chromium, com consulta fictícia |
 | RNF043 | A versão 2 deve funcionar sem armazenamento no navegador e em tela pequena | Testes "navegador sem armazenamento" e "celular" | **Atendido** | Sem armazenamento, avisa que o caso não foi guardado. Tela de 390 px simulada no Chromium; não testado em aparelho real |
 | RNF031 | Portabilidade | Python 3.12 ou superior, Windows e Linux | **Parcial** | Desenvolvido e testado em Linux com Python 3.13; Windows a validar |
 | RNF032 | Navegadores | Chrome/Edge atuais | **Parcial** | Verificado com Chromium; Edge a validar |

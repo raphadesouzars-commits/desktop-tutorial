@@ -37,7 +37,7 @@ Os testes usam arquivos temporários e dados **sintéticos** (formulário SeCI f
 
 | Script | Resultado |
 |---|---|
-| `node parecer/testes/uso_v2.js` | **41 testes, 0 falhas** |
+| `node parecer/testes/uso_v2.js` | **50 testes, 0 falhas** |
 | `node parecer/testes/regressao_v1.js` | **230 situações comparadas, 0 diferentes** |
 
 A regressão compara o texto do parecer de cada situação das 68 atividades (163 situações dos modelos e 67 opções "Nenhuma destas") na versão 1 e na versão 2, com os mesmos dados. Ela desconsidera uma única diferença esperada: a dica do campo de fundamentos, que na versão 1 cita a aba "Análise Inteligente".
@@ -69,6 +69,7 @@ A regressão compara o texto do parecer de cada situação das 68 atividades (16
 | situação sugerida: negações e palavras soltas não mudam a conclusão | 41 frases de `parecer/testes/situacoes.json` (ex.: "não será voluntário", "advogar para aposentados") | RF068 |
 | consulta que fala em gerência não passa como sócio sem gerência | Aviso na Conferência | RF068 |
 | 17 testes "defeito: ..." | Um para cada defeito da revisão independente, descritos abaixo | RF066 a RF077 |
+| 9 testes "2ª rodada: ..." | Um para cada grupo de defeitos da segunda rodada | RF066 a RF077 |
 
 ### Revisão independente (23/12/2026)
 Um teste de uso exploratório e uma revisão de código, feitos em separado sobre a primeira montagem da versão 2, encontraram defeitos que os 22 testes iniciais não cobriam. Os principais, todos corrigidos e com teste próprio (rodados na montagem anterior, os testes de defeito falham):
@@ -80,6 +81,8 @@ Um teste de uso exploratório e uma revisão de código, feitos em separado sobr
 - situação sugerida por palavra solta ou negada, com conclusão jurídica diferente;
 - cargo de fora da carreira tratado como Auditor-Fiscal; tratamento e nome errados;
 - campo pendente ausente do quadro "Falta preencher".
+
+Uma segunda rodada, sobre a versão corrigida, achou outros pontos, também corrigidos e testados: fundamentação da atividade principal que citava as demais como compatíveis; ementa contraditória com duas atividades incluídas; caso novo aberto ao reidentificar o mesmo servidor; listas numeradas ou com traços; item que fala em gerir empresa ou exercer o comércio, que agora fica pendente. As correções da segunda rodada foram verificadas pelos testes automáticos, sem uma terceira rodada independente.
 
 **Dois desses defeitos foram reproduzidos também na versão 1**, que segue congelada: em pedido com itens a), b), c), os itens recebem a conclusão da atividade principal (no teste, "advogar para particulares contra a União" saiu como "não configura conflito"); e o cargo de fora da carreira sai como Auditor-Fiscal. **Quem testa a versão 1 deve conferir a conclusão de cada item e o cargo.** Os demais não foram verificados nela.
 

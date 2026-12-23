@@ -24,10 +24,10 @@ function alternarFavorito(k){ const f = favoritos(), i = f.indexOf(k); i < 0 ? f
 /* ---------- caso atual: retrato completo do que foi preenchido ---------- */
 const idNovo = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 let CASO = {id: idNovo(), inicio: 0, ult: 0, ativo: 0, gerado: "", sugerida: "", sugVar: ""};
-let restaurando = false, estadoWord = "", ultSalvo = "";   // retrato do último Word gerado e do último estado guardado
+let esquecido = false, restaurando = false, estadoWord = "", ultSalvo = "";   // retrato do último Word gerado e do último estado guardado
 const EDICOES = new Map();   // parágrafos editados na prévia: id do parágrafo -> {orig, t}; t vazio = parágrafo retirado
 let ementaDe = "";           // modelo para o qual a ementa foi editada
-const chaveModelo = () => vari ? partes().map(p => p.a.id + "/" + p.v.id + "/" + p.v.resultado).join("+") : "";
+const chaveModelo = () => vari ? partes().map(p => p.a.id + "/" + p.v.id + "/" + p.v.resultado).join("+") + (porItemAtivo() ? "|" + itensPedido.map(i => i.letra + i.res).join(",") : "") : "";
 const E_VAL = ["consulta","numero","data","processo","nome","cargoSel","cargoTxt","cargoSig","genero","matricula","unidade","equipe","compromissos","cidade","protocoloSeci","tipo","q1","q2","q3","q4","q5","q6","q7","q8","q9"];
 const E_CHK = ["converter","incluirEnc","termo","resumo","novaConsulta", ...ROMANOS.map((_, i) => "inc" + i), ...DEVERES.map((_, j) => "dev" + j)];
 function temConteudo(){ return !!atv || E_VAL.some(id => !["data","cargoSel","genero","tipo","cidade"].includes(id) && $(id).value.trim()); }
@@ -80,13 +80,13 @@ function salvarCaso(forcar){   // devolve true só se está mesmo guardado
   contarCasos(); return ok;
 }
 /* esquece o que está guardado do caso aberto; ele só volta a ser guardado se for alterado de novo */
-function naoGuardarAgora(){ clearTimeout(histT); histT = null; HIST.atual = JSON.stringify(capturar()); ultSalvo = HIST.atual; $("salvo").textContent = "Este caso não está guardado"; }
+function naoGuardarAgora(){ esquecido = true; clearTimeout(histT); histT = null; HIST.atual = JSON.stringify(capturar()); ultSalvo = HIST.atual; $("salvo").textContent = "Este caso não está guardado"; }
 function listaCasos(){
   return guarda.chaves("caso:").map(k => guarda.ler(k, null)).filter(c => c && c.caso && c.estado).sort((a, b) => b.em - a.em);
 }
 function limparVencidos(){ const p = prazoDias(); listaCasos().forEach(c => { if (Date.now() - c.em > p * DIA) guarda.tirar("caso:" + c.caso.id); }); }
 function contarCasos(){ const n = guarda.chaves("caso:").length; $("nCasos").textContent = n ? "(" + n + ")" : ""; }
-function novoCaso(){ CASO = {id: idNovo(), inicio: 0, ult: 0, ativo: 0, gerado: "", sugerida: "", sugVar: ""}; FALTAS.length = 0; estadoWord = ""; ultSalvo = ""; reiniciarHist(); $("salvo").textContent = ""; }
+function novoCaso(){ CASO = {id: idNovo(), inicio: 0, ult: 0, ativo: 0, gerado: "", sugerida: "", sugVar: ""}; FALTAS.length = 0; estadoWord = ""; ultSalvo = ""; esquecido = false; for (const k in AUTO) delete AUTO[k]; reiniciarHist(); $("salvo").textContent = ""; }
 function abrirCaso(id){
   const c = guarda.ler("caso:" + id, null); if (!c){ toast("Este caso não está mais guardado."); return; }
   if (ED) terminarEdicao(true);
@@ -130,12 +130,13 @@ function agendar(){ if (!iniciado) return; clearTimeout(histT); histT = setTimeo
 function registrarEstado(){
   clearTimeout(histT); histT = null; if (!iniciado) return;
   const s = JSON.stringify(capturar()); if (s === HIST.atual) return;
+  esquecido = false;
   HIST.antes.push(HIST.atual); if (HIST.antes.length > 60) HIST.antes.shift(); HIST.depois = []; HIST.atual = s; botoesHist(); if (CASO.gerado) CASO.alterado = s !== estadoWord; salvarCaso();
 }
 function andar(de, para){
   if (ED) terminarEdicao(true); registrarEstado(); if (!HIST[de].length) return;
   HIST[para].push(HIST.atual); aplicarEstado(JSON.parse(HIST[de].pop()), true);
-  clearTimeout(histT); histT = null; HIST.atual = JSON.stringify(capturar()); botoesHist(); salvarCaso();
+  clearTimeout(histT); histT = null; HIST.atual = JSON.stringify(capturar()); botoesHist(); if (CASO.gerado) CASO.alterado = HIST.atual !== estadoWord; salvarCaso();
 }
 $("btnDesfazer").onclick = () => andar("antes", "depois");
 $("btnRefazer").onclick = () => andar("depois", "antes");
@@ -185,14 +186,15 @@ function resolverFaltas(x, d){
   itensPedido.forEach(i => m["fundamento do impedimento, item " + i.letra] = lit((i.motivo || "").trim()));
   return x.replace(/\u0001\[(.*?)\]\u0002/g, (t, r) => m[chaveRot(r)] || t);
 }
-let RETIRADOS = [];
+let RETIRADOS = [], USADAS = new Set();
 function aplicarEdicoes(B, d){
-  const out = []; let n = 0; RETIRADOS = [];
+  const out = []; let n = 0; RETIRADOS = []; USADAS = new Set();
   const vai = b => { if (b.k === "p") b.n = ++n; out.push(b); };
   for (const b of B){
     const e = b.id && EDICOES.get(b.id);
     if (b.k === "em" && ementaEditada) b.x = resolverFaltas(b.x, d);
     if (!e){ vai(b); continue; }
+    USADAS.add(b.id);
     const mudou = resolverFaltas(e.orig, d) !== b.x;
     if (!e.t){ if (!RETIRADOS.includes(b.id)) RETIRADOS.push(b.id); continue; }
     resolverFaltas(e.t, d).split("\n").map(l => l.trim()).filter(Boolean).forEach((l, i) => vai(Object.assign({}, b, {x: l, pre: i ? "" : b.pre, base: b.x, editado: true, mudou: mudou && !i})));
@@ -200,8 +202,8 @@ function aplicarEdicoes(B, d){
   return out;
 }
 function desenharRetirados(){
-  const n = new Set(PREVIA.filter(b => b.editado).map(b => b.id)).size, m = RETIRADOS.length, el = $("edInfo");
-  el.innerHTML = (n ? `<b>${n} editado(s) à mão.</b> ` : "") + (m ? `<b>${m} parágrafo(s) retirado(s).</b> <button type="button" class="lk">Restaurar os retirados</button>` : "");
+  const n = new Set(PREVIA.filter(b => b.editado).map(b => b.id)).size, m = RETIRADOS.length, el = $("edInfo"), fora = [...EDICOES].filter(([id, e]) => e.t && !USADAS.has(id)).length;
+  el.innerHTML = (n ? `<b>${n} editado(s) à mão.</b> ` : "") + (m ? `<b>${m} parágrafo(s) retirado(s).</b> <button type="button" class="lk">Restaurar os retirados</button> ` : "") + (fora ? `<b class="foraEd">${fora} edição(ões) sua(s) não aparece(m)</b> porque a situação, a conclusão ou o pedido mudou; volta(m) se você retornar à opção anterior.` : "");
   const b = el.querySelector("button"); if (b) b.onclick = () => { RETIRADOS.forEach(id => EDICOES.delete(id)); render(); };
 }
 const semMarca = x => x.replace(/[\u0001\u0002]/g, "").replace(/\u0003/g, "*");

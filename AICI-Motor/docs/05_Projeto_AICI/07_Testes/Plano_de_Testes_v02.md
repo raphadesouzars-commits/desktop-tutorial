@@ -12,7 +12,7 @@ Validar a qualidade técnica do AICI e a qualidade das respostas (precisão dos 
 |---|---|---|---|
 | Automatizado | Leitura de PDF, extração de fatos, indexação, recuperação, classificação, contexto e provedores de IA, modo assistido, API, geração de Word, segurança básica | Desenvolvimento (`python -m pytest -q`) | 23 testes: 22 passando e 1 não executado sem o pacote opcional Chroma (23/12/2026) |
 | Verificação no navegador | Aba "Análise Inteligente" ponta a ponta contra o motor real (upload, decisão, Word, Copilot assistido, indicadores) e o gerador offline | Desenvolvimento (Chromium) | Realizada |
-| Automatizado, gerador versão 2 | Uso da tela única com consulta fictícia (preenchimento, casos guardados, edição na prévia, Word, Termo, Copilot simulado, situações sugeridas) e comparação do texto com a versão 1 | Desenvolvimento (`node parecer/testes/uso_v2.js` e `node parecer/testes/regressao_v1.js`) | 41 testes passando; 230 situações sem diferença |
+| Automatizado, gerador versão 2 | Uso da tela única com consulta fictícia (preenchimento, casos guardados, edição na prévia, Word, Termo, Copilot simulado, situações sugeridas) e comparação do texto com a versão 1 | Desenvolvimento (`node parecer/testes/uso_v2.js` e `node parecer/testes/regressao_v1.js`) | 50 testes passando; 230 situações sem diferença |
 | Teste com pareceristas, versão 1 | Uso da versão 1 do gerador, congelada | Pareceristas | Em andamento até 31/12/2026 |
 | Aceitação (piloto) | Qualidade das respostas com consultas reais | Pareceristas, Coordenação, Curador | **Pendente** |
 | Segurança | Varredura de vulnerabilidades e teste de intrusão | TI | **Pendente** |
