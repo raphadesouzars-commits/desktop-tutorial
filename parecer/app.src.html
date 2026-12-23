@@ -927,7 +927,7 @@ function conferir(B, d){
   }
   if (fundExterno && fundExterno.length) A.push("A fundamentação foi redigida com apoio do Copilot Chat e conferida apenas quanto à existência das fontes citadas: leia e revise o texto antes de assinar.");
   if (!porItemAtivo() && PS.some(p => p.v.resultado === "pendente")) A.push("Falta escolher a conclusão: o gerador não presumiu o resultado.");
-  { const o = outrasNoTexto($("q2").value, PS.map(p => p.a.id)); if (o.length) A.push(`O texto parece tratar também de: ${o.map(id => MODELOS.find(m => m.id === id).nome).join("; ")}. Inclua a atividade no parecer ou registre que ela não foi analisada.`); }
+  { const o = outrasNoTexto($("q2").value, PS.map(p => p.a.id)); if (o.length) A.push(`O texto parece tratar também de: ${o.map(id => MODELOS.find(m => m.id === id).nome).join("; ")}. Inclua a atividade no parecer ou registre que ela não foi analisada.`); else if (variasNoTexto($("q2").value)) A.push("O texto parece tratar de mais de uma atividade, e só uma foi incluída no parecer. Confira a pergunta 2."); }
   if (CASO.trat === "?") A.push(`Tratamento não confirmado pelo formulário: o parecer usa “${d.fem ? "a servidora" : "o servidor"}”.`);
   PS.forEach(pt => { if (/redação nova/.test(pt.v.fonte || "")) A.push(`${pt.a.nome}: texto de redação nova, sem parecer da COGER de referência. Revise os fundamentos antes de assinar.`); });
   PS.forEach(pt => { if (pt.v.trocada) A.push(`${pt.a.nome}: a conclusão foi trocada de “${RES_ROT[pt.v.trocada]}” para “${RES_ROT[pt.v.resultado]}”. Os fundamentos do modelo foram mantidos; revise-os para que sustentem a nova conclusão (e marque os incisos do art. 5º, se for o caso).`); });

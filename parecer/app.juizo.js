@@ -36,11 +36,16 @@ function outrasNoTexto(texto, ids){
 }
 const MOTIVO = {base: "", lista: []};
 /* razões do caso concreto para não presumir que a atividade está liberada */
+// sinais de enumeração: avisa mesmo quando a outra atividade não é reconhecida
+const RE_VARIAS = /\b(duas|dois|tres|quatro) (coisas|atividades|pedidos|consultas|situacoes)\b|\ba (segunda|terceira) (e|consiste|seria|atividade)\b|\boutra (coisa|atividade|duvida)\b|\b(tambem|tb|tbm|alem disso|paralelamente|ao mesmo tempo|por fim),? (eu )?(quero|queria|penso|pretendo|gostaria|desejo|me chamaram|fui convidad[oa]|obtive|passei|uma? \w+ .{0,60}quer)\b|[.;] e (uma? |tb |tambem )/;
+function variasNoTexto(texto){ return extrairItens(texto).length < 2 && partes().length < 2 && RE_VARIAS.test(norm(texto).replace(/\s+/g, " ")); }
 function riscos(texto, id){
   // "a) sim ... b) não": usa só a parte da resposta que trata do item
   const it = extrairItens($("q2").value), k = it.findIndex(i => i.rot === texto), parte = i => { const s = $("q" + i).value, p = k >= 0 && it.length >= 2 ? extrairItens(s.replace(/([a-z]\)\s*)(n[ãa]o|sim|nenhum\w*)(?=\s*[;.,\n]|\s+[a-z]\)|$)/gi, "$1$2 (resposta curta)")) : [], x = p.find(o => o.letra === it[k].letra); return x ? x.rot : s; };
   const l = [], leves = [], t = soPretensao(texto), f = semNegacao($("q6").value), v4 = parte(4), v = norm(v4), v8 = parte(8), q8 = norm(v8), sim = x => /^\s*[“"]?sim\b/i.test(x);
   for (const x of JR.t){ if (x.exceto.includes(id)) continue; const a = t.match(x.a), b = f.match(x.f); if (a && b) l.push(`A atividade (“${a[0].trim().slice(0, 40)}”) e a função atual (“${b[0].trim().slice(0, 40)}”) tratam do mesmo assunto: ${x.nome}. Avalie os incisos I, II e III do art. 5º.`); }
+  const trib = t.match(/pagar menos (imposto|tribut)\w*|(escritorio|banca|consultoria|empresa) de (advocacia|contabilidade|consultoria|auditoria) tribut\w*|o que (a|o) (receita|fisco) (\w+ )?(olh|verific|fiscaliz|observ|busc|analis)\w*|(vencer|ganhar) (uma? )?(licitac|pregao|pregoes)\w*|(evitar|escapar d[ae]|se preparar para) .{0,20}(fiscalizac|autuac|malha)\w*/);
+  if (trib) l.push(`O pedido envolve orientar particulares em matéria de atuação do órgão (“${trib[0].slice(0, 50)}”). Avalie os incisos I, III e IV do art. 5º.`);
   if (sim(v4) || /(unidade|equipe|setor|alfandega|delegacia|regiao|porto|aeroporto) (em )?(que|onde) (eu )?(atuo|trabalho|estou)|(minha|nossa) (unidade|equipe|delegacia|alfandega|regiao)|perante a (receita|rfb|alfandega)|aqui (da|na) (delegacia|receita|alfandega|unidade)/.test(semNegacao(v))) l.push("A pessoa ou empresa com quem o servidor se relacionará tem ligação com a RFB (pergunta 4). Avalie os incisos II e VII.");
   if (sim(v8) && !/\b(mas|porem|contudo|entretanto)\b.{0,60}\b(nao|nenhum)/.test(q8)) leves.push("O servidor declarou poder decisório (pergunta 8). Verifique se ele alcança a pessoa ou empresa do pedido (inciso II).");
   l.leves = leves; return l;
@@ -92,6 +97,7 @@ function desenharJuizo(){
   if (CASO.trat === "?") h += `<div class="juizo leve"><b>Confirme o tratamento</b><p>O formulário não deixa claro como tratar a pessoa no parecer.</p><button type="button" class="sec mini" data-g="m">o servidor</button> <button type="button" class="sec mini" data-g="f">a servidora</button></div>`;
   if (vari){
     const outras = outrasNoTexto($("q2").value, partes().map(p => p.a.id));
+    if (!outras.length && variasNoTexto($("q2").value)) h += `<div class="juizo"><b>O texto parece tratar de mais de uma atividade</b><p>O gerador não identificou as demais. Leia a pergunta 2 e, se for o caso, use “Adicionar outra atividade ao mesmo parecer”.</p></div>`;
     if (outras.length) h += `<div class="juizo"><b>O texto parece tratar de mais de uma atividade</b><p>O parecer só trata do que estiver incluído.</p>${outras.map(id => `<button type="button" class="sec mini" data-inc="${id}">＋ incluir ${escH(MODELOS.find(m => m.id === id).nome)}</button>`).join(" ")}</div>`;
     if (!porItemAtivo() && MOTIVO.lista.length){
       const pend = resPrincipal === "pendente", mod = (RES_ROT[vari.resultado] || "").replace(/ \(.*/, "").toLowerCase();

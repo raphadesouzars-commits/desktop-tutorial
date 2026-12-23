@@ -31,6 +31,7 @@ A conclusão fica "a definir", com o motivo em uma caixa vermelha, quando:
 - a atividade não foi reconhecida por uma expressão que a defina (`nucleo`), ou nenhuma situação a descreve;
 - a atividade e a função exercida (pergunta 6) tratam do mesmo assunto (`temas`);
 - a pergunta 4 indica ligação da pessoa ou empresa com a RFB;
+- o pedido envolve orientar particulares sobre a atuação do órgão (fiscalização, redução de imposto, licitações);
 - o fundamento do modelo vale só para a Carreira Tributária e Aduaneira e o cargo é outro.
 
 O poder decisório declarado na pergunta 8, sozinho, apenas gera aviso. Depois que o parecerista escolhe, nada muda sozinho.
