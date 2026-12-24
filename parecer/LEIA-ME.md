@@ -44,6 +44,10 @@ Pedido vago recebe a conclusão "Faltam informações". As regras são sinais de
 
 Para mudar uma regra: edite `gerar_juizo.py` e rode `python3 parecer/gerar_juizo.py && python3 parecer/build.py`.
 
+## Numeração das versões
+
+A equipe recebeu a 1.0 e receberá esta como **2.0**, que reúne as versões internas 2.1 a 2.8 descritas abaixo. O número mostrado na tela é o de distribuição.
+
 ## Ajustes do teste de primeiro uso (versão 2.8)
 
 - **Conclusão escolhida na lista.** Se o modelo da atividade diz o contrário, os fundamentos passam a ser os da "Análise pela lógica do caso" para aquela conclusão. Se não houver, a Conferência avisa que conclusão e fundamentos se contradizem.
