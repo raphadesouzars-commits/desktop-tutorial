@@ -44,6 +44,14 @@ Pedido vago recebe a conclusão "Faltam informações". As regras são sinais de
 
 Para mudar uma regra: edite `gerar_juizo.py` e rode `python3 parecer/gerar_juizo.py && python3 parecer/build.py`.
 
+## Ajustes do teste de primeiro uso (versão 2.8)
+
+- **Conclusão escolhida na lista.** Se o modelo da atividade diz o contrário, os fundamentos passam a ser os da "Análise pela lógica do caso" para aquela conclusão. Se não houver, a Conferência avisa que conclusão e fundamentos se contradizem.
+- **Incisos por atividade.** Cada atividade cita os incisos dos próprios fundamentos; aplicar a análise de uma não altera as outras.
+- **Campos do modelo.** Com mais de uma atividade, só ficam à vista os campos que entram no texto.
+- **"Incluir os fundamentos".** O botão some assim que a atividade entra no parecer.
+- **Termo de Compromisso.** Corrige "não se utilizar de minha condição".
+
 ## Novas frentes da Receita (versão 2.7)
 
 - **Vocabulário.** Reconhece CBS, IBS e Reforma Tributária, OEA, benefícios e incentivos fiscais, ciência de dados e gestão de riscos.

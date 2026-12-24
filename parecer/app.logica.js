@@ -239,9 +239,17 @@ function usarLogica(id, res){
   if (it){ it.res = res; it.manual = true; if (res === "outro" && !it.motivo) it.motivo = MOT_LOG[L.regra] || ""; }
   else { if (atv.id !== "generico" || vari.id !== "__livre__") selecionarAtividade("generico/__livre__"); DECIDIDO = true; resPrincipal = res; }   // os fundamentos da lógica substituem os do modelo: uma só análise por atividade
   if (!it && L.F.f && atv.id === "generico") rotPrincipal = nomeAtv(rot);
-  const chaveRotulo = it ? rot : textoPrincipal(); LOGICA.uso = LOGICA.uso.filter(u => u.rot !== chaveRotulo).concat({rot: chaveRotulo, res, paras, mot: MOT_LOG[L.regra] || ""});
-  ROMANOS.forEach((r, i) => { if (h && res === "conflito" && h.inc.includes(r)) $("inc" + i).checked = true; });
+  const chaveRotulo = it ? rot : textoPrincipal(); LOGICA.uso = LOGICA.uso.filter(u => u.rot !== chaveRotulo).concat({rot: chaveRotulo, res, paras, inc: h && res === "conflito" ? h.inc.slice() : [], mot: MOT_LOG[L.regra] || ""});
+  if (!it) ROMANOS.forEach((r, i) => { if (h && res === "conflito" && h.inc.includes(r)) $("inc" + i).checked = true; });
   ajustarPadroes(); montarOvr(); montarItens(); montarExtras(); montarCampos(); render(); agendar(); toast("Análise incluída no parecer. Leia os fundamentos na prévia.");
+}
+/* conclusão escolhida na lista: se o modelo da atividade diz o contrário (ou não há modelo), os fundamentos passam a ser os da lógica para essa conclusão */
+const contraria = it => { const lado = r => r === "conflito" ? 1 : /^sem_/.test(r) ? 2 : 0, l = lado(it.res), pt = partes().find(p => itensDaParte(p).some(x => x.it === it)); return !!l && !!pt && !usoDe(it) && lado(pt.v.resultado) > 0 && lado(pt.v.resultado) !== l; };
+function redigirSePreciso(i){
+  const it = itensPedido[i]; if (!it || !/^(sem_|conflito)/.test(it.res) || usoDe(it)) return false;
+  if (partes().some(p => itensDaParte(p).some(x => x.it === it)) && !contraria(it)) return false;
+  const L = logica(it.rot); if (!L || !L.H.some(h => h.res === it.res)) return false;
+  usarLogica(i, it.res); return true;
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-log]"); if (b){ e.preventDefault(); usarLogica(b.dataset.log, b.dataset.res); } });
 /* ---------- decisões da CGU para outros órgãos: só carrega quando o parecerista abre a lista ---------- */

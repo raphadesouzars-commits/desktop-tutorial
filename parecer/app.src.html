@@ -753,6 +753,7 @@ const CAMPO_DE_PERGUNTA = {atividade_caso:2, descricao_atividade:2, descricao_pr
 // "Pretendo lecionar..." -> "lecionar...", para caber na frase do modelo ("a atividade de ...")
 const semPretensao = t => t.replace(/^(eu\s+)?((pretendo|desejo|gostaria de|quero|solicito( autoriza[çc][ãa]o)?( para)?|pe[çc]o autoriza[çc][ãa]o para|venho solicitar autoriza[çc][ãa]o para)\s+)+(?=\p{L}{2,}[aeio]r\b)/iu, "");
 const AUTO = {};      // valor que o gerador pôs no campo: enquanto o usuário não mexer, acompanha a pergunta 2
+const USADOS = new Set();   // campos do modelo que entraram no texto montado
 let PARTE = null;     // atividade cujo texto está sendo montado
 /* itens do pedido que são desta atividade ("" = a principal), em uma frase */
 function textoItens(outra){
@@ -928,13 +929,14 @@ function precedentesDe(m){
 /* ---------- conferência de coerência ---------- */
 function conferir(B, d){
   const A = MOTIVO.lista.slice(), PS = partesTexto(); if (!vari) return A;
-  const sim = i => /^\s*[“"]?sim\b/i.test($("q" + i).value), inc = i => $("inc" + i).checked;
+  const sim = i => /^\s*[“"]?sim\b/i.test($("q" + i).value), inc = i => $("inc" + i).checked || porItemAtivo() && itensPedido.some(t => t.res === "conflito" && incisosDe(t).includes(ROMANOS[i]));
   const res = resEf(), libera = res.some(r => r.startsWith("sem_")), nega = res.includes("conflito");
   if (itensPedido.length >= 2 && !porItemAtivo()) A.push(`O pedido lista ${itensPedido.length} atividades (${itensPedido.map(i => i.letra + ")").join(" ")}), mas a conclusão trata o conjunto de uma só vez. Marque "Tratar cada atividade na conclusão" para que cada uma tenha a sua conclusão.`);
   if (porItemAtivo()){
     const semC = itensPedido.filter(i => !i.res); if (semC.length) A.push(`Falta a conclusão de ${semC.map(i => i.letra + ")").join(", ")}: o gerador não presumiu o resultado. O motivo está em cada item.`);
     const dif = itensPedido.filter(i => i.res && i.res !== "nao_tratada" && (i.manual || !i.comp || i.outra) && !usoDe(i) && partes().every(pt => pt.v.resultado !== i.res));
     { const sem = itensPedido.filter(i => i.res && i.res !== "nao_tratada" && i.res !== "complementar" && !usoDe(i) && !PS.some(p => itensDaParteCrua(p).includes(i))); if (sem.length) A.push(`Falta fundamentação para ${sem.map(i => i.letra + ")").join(", ")}: há conclusão, mas nenhum parágrafo trata da atividade.`); }
+    { const con = itensPedido.filter(contraria); if (con.length) A.push(`Atenção: a conclusão escolhida para ${con.map(i => i.letra + ")").join(", ")} é o contrário do que dizem os fundamentos do modelo. Reescreva esses parágrafos na prévia ou escolha outra situação no passo 3.`); }
     if (dif.length) A.push(`A conclusão de ${dif.map(i => i.letra + ")").join(", ")} difere da(s) do(s) modelo(s) escolhido(s): confira se os fundamentos e a ementa sustentam essa conclusão.`);
     if (itensPedido.some(i => i.res === "outro" && !i.motivo.trim())) A.push("Há atividade com conclusão de impedimento sem o fundamento: preencha o campo do item.");
     if (itensPedido.some(i => i.res === "nao_tratada")) A.push("Há atividade marcada como não analisada neste parecer: confira se o encaminhamento prevê o pedido próprio para ela.");
@@ -982,7 +984,7 @@ function conferir(B, d){
   const em = PS.flatMap(pt => pt.v.ementa).join(" ");
   if (!porItemAtivo() && d.tipo === "consulta" && !$("converter").checked && /Pedido de autoriza/i.test(em)) A.push("A demanda é consulta, mas a ementa do modelo fala em pedido de autorização; marque o parágrafo que trata a consulta como pedido ou ajuste a ementa.");
   if (d.tipo === "pedido" && /(^|\. )Consulta (sobre|acerca|formulada)/.test(em)) A.push("A demanda é pedido de autorização, mas a ementa do modelo fala em consulta; ajuste a ementa no Word ou o tipo de demanda.");
-  if (nega && !ROMANOS.some((_, i) => inc(i))) A.push("Conclusão de risco relevante sem enquadramento: marque os incisos do art. 5º que fundamentam o conflito.");
+  if (nega && !ROMANOS.some((_, i) => inc(i))) A.push("Conclusão de risco relevante sem enquadramento: em Dados do parecer > Mais opções do parecer, marque os incisos do art. 5º que fundamentam o conflito.");
   if (res.includes("outro") && !porItemAtivo() && $("incluirEnc").checked && PS.length === 1) A.push("Esta variante costuma concluir por devolução ou impedimento de outra ordem; confira se o encaminhamento à Comissão de Ética se aplica.");
   if (PS.length > 1 && new Set(res).size > 1) A.push("As atividades escolhidas têm conclusões diferentes; revise a ementa e a seção de conclusão para que cada atividade fique com o seu resultado.");
   if (PS.length > 1) A.push("Parecer com mais de uma atividade: fundamentos repetidos foram unificados; leia a sequência dos parágrafos antes de assinar.");
@@ -1169,7 +1171,7 @@ function montarItens(){
   box.querySelectorAll(".extra").forEach(d => {
     const it = itensPedido[+d.dataset.i], sel = d.querySelector('[data-k="res"]'), mot = d.querySelector('[data-k="motivo"]');
     d.dataset.letra = it.letra; if (!it.res) d.insertAdjacentHTML("beforeend", htmlLogica(logica(it.rot), +d.dataset.i));
-    sel.onchange = () => { it.res = sel.value; it.manual = true; mot.style.display = it.res === "outro" ? "" : "none"; ajustarPadroes(); render(); };
+    sel.onchange = () => { it.res = sel.value; it.manual = true; if (redigirSePreciso(+d.dataset.i)) return; mot.style.display = it.res === "outro" ? "" : "none"; ajustarPadroes(); render(); };
     const inc = d.querySelector("[data-inc]"); if (inc) inc.onclick = () => { const [a, v] = it.outra.split("/"); adicionarExtra(a, v); montarItens(); };
     mot.oninput = () => { it.motivo = mot.value; it.manual = true; render(); };
   });
@@ -1191,7 +1193,7 @@ function adicionarExtra(id, idVar){
   if (!m || usados.has(m.id)) return;
   const daFicha = FICHA.u && FICHA.u.ats.find(a => a.cat === m.id), txt = daFicha ? daFicha.desc : base(2);
   extras.push({a: m, v: m.variantes.find(v => v.id === (idVar || (id && ordenarVariantes(m, txt, base(3)).id))) || m.variantes[0], res: "", rot: rotPadrao(m)}); { const e = extras[extras.length - 1]; e.res = juizo(txt, m, e.v, true).res; }
-  ajustarPadroes(); montarExtras(); montarCampos(); listarPrecedentes(); render();
+  ajustarPadroes(); montarItens(); montarExtras(); montarCampos(); listarPrecedentes(); render();
 }
 function montarExtras(){
   const box = $("extras"); box.innerHTML = "";
@@ -1210,7 +1212,7 @@ function montarExtras(){
       <p class="hint">${escH(e.v.quandoUsar || "")} <i>(base: ${escH(e.v.fonte || "")})</i></p>
       ${porItemAtivo() ? "" : `<label>Conclusão do caso concreto</label><select data-k="r">${opcoesRes(e.v, e.res)}</select>`}
       <label>Como citar no texto</label><input type="text">`;
-    const muda = () => { ajustarPadroes(); montarExtras(); montarCampos(); listarPrecedentes(); render(); };
+    const muda = () => { ajustarPadroes(); montarItens(); montarExtras(); montarCampos(); listarPrecedentes(); render(); };
     d.querySelector('[data-k="a"]').onchange = ev => { e.a = MODELOS.find(m => m.id === ev.target.value); e.v = e.a.variantes[0]; e.res = ""; e.rot = rotPadrao(e.a); muda(); };
     d.querySelector('[data-k="v"]').onchange = ev => { e.v = e.a.variantes.find(v => v.id === ev.target.value); e.res = ""; muda(); };
     if (d.querySelector('[data-k="r"]')) d.querySelector('[data-k="r"]').onchange = ev => { e.res = ev.target.value; muda(); };
@@ -1229,10 +1231,10 @@ function montarCampos(){
     if (PS.length > 1 && cs.length){ const h = document.createElement("label"); h.style.color = "var(--acc)"; h.textContent = "Campos de: " + pt.a.nome; cb.appendChild(h); }
     for (const c of cs){
       vistosC.add(c.id);
-      const l = document.createElement("label"); l.dataset.rot = chaveRot(c.rotulo); l.textContent = c.rotulo + (c.obrigatorio === false ? " (opcional)" : ""); cb.appendChild(l);
+      const l = document.createElement("label"); l.dataset.rot = chaveRot(c.rotulo); l.dataset.campo = c.id; l.textContent = c.rotulo + (c.obrigatorio === false ? " (opcional)" : ""); cb.appendChild(l);
       const i = document.createElement(c.multilinha ? "textarea" : "input"); if (!c.multilinha) i.type = "text"; else i.rows = 3;
       if (valoresCampos[c.id] === undefined && !restaurando){ const sg = sugestaoCampo(c.id); if (sg){ AUTO[c.id] = valoresCampos[c.id] = sg; l.textContent += " – preenchido com a resposta do formulário; ajuste a redação"; } }
-      i.placeholder = c.exemplo ? "Ex.: " + c.exemplo : ""; i.value = valoresCampos[c.id] || "";
+      i.dataset.campo = c.id; i.placeholder = c.exemplo ? "Ex.: " + c.exemplo : ""; i.value = valoresCampos[c.id] || "";
       i.oninput = () => { valoresCampos[c.id] = i.value; render(); };
       cb.appendChild(i);
     }
@@ -1276,7 +1278,7 @@ function preencher(txt, d){
     if (k.startsWith("g:")){ const [a,b] = k.slice(2).split("|"); return d.fem ? b : a; }
     if (k in mapa) return mapa[k];
     const c = todosCampos().find(c => c.id === k);
-    if (c){ const daParte = PARTE && PARTE.a !== atv && itensPedido.length >= 2 && CAMPO_DE_PERGUNTA[k] === 2 ? textoItens(PARTE.a.id) : "";
+    if (c){ const daParte = PARTE && PARTE.a !== atv && itensPedido.length >= 2 && CAMPO_DE_PERGUNTA[k] === 2 ? textoItens(PARTE.a.id) : ""; if (!daParte) USADOS.add(k);
       const v = lit((daParte || valoresCampos[k]||"").trim()); return v || (c.obrigatorio === false ? "" : falta(c.rotulo)); }
     return falta(k);
   }).replace(/ +([,.;:])/g,"$1").replace(/  +/g," ");
@@ -1430,10 +1432,20 @@ const limpo = x => x.replace(/[\u0001\u0002]/g,"").replace(/\*\*/g,"").replace(/
 
 /* ---------- prévia ---------- */
 let PREVIA = [], inl = null, iniciado = false;
+/* com mais de uma atividade, só ficam à vista os campos que entram no texto */
+function mostrarUsados(B){
+  const txt = norm(B.filter(b => b.k !== "fq" && b.k !== "fa").map(b => b.x || "").join(" ")), cs = todosCampos(), entra = k => { const c = cs.find(c => c.id === k), v = norm((valoresCampos[k] || "").trim()); return USADOS.has(k) && (!c || c.obrigatorio === false || txt.includes(v || norm(falta(c.rotulo)))); };
+  const varias = porItemAtivo() || extras.length; let h = null, n = 0; const fecha = () => { if (h) h.style.display = n ? "" : "none"; };
+  for (const e of $("camposModelo").children){
+    if (e.tagName === "LABEL" && !e.dataset.rot){ fecha(); h = e; n = 0; continue; }
+    if (e.dataset.campo){ const v = !varias || e === document.activeElement || entra(e.dataset.campo); e.style.display = v ? "" : "none"; n += v; }
+  }
+  fecha();
+}
 function render(){
   if (ED) terminarEdicao(true, true);
   rejulgar(); atualizarItens(); desenharJuizo();
-  const {B, d} = blocos();
+  USADOS.clear(); const {B, d} = blocos(); mostrarUsados(B);
   const A = conferir(B, d);
   $("btnTermo").style.display = vari && $("termo").checked && resEf().some(r => r.startsWith("sem_")) ? "" : "none";
   $("conf").className = vari ? "conf" + (A.length ? "" : " ok") : "";
@@ -1503,7 +1515,7 @@ function paraXml(ppr, inner){ return `<w:p><w:pPr>${ppr}</w:pPr>${inner}</w:p>`;
 /* ---------- Termo de Compromisso ---------- */
 function blocosTermo(){
   const d = dados(), PS = partes(), T = [];
-  const meu = t => t.replace(/\bseus\b/g,"meus").replace(/\bsuas\b/g,"minhas").replace(/\bseu\b/g,"meu").replace(/\bsua\b/g,"minha");
+  const meu = t => t.replace(/\bseus\b/g,"meus").replace(/\bsuas\b/g,"minhas").replace(/\bseu\b/g,"meu").replace(/\bsua\b/g,"minha").replace(/\bnão se utilizar\b/g,"não me utilizar").replace(/\b([Aa])bster-se\b/g,"$1bster-me");
   const ativ = porItemAtivo() ? itensPedido.filter(i => i.res.startsWith("sem_")).map(i => "“" + i.rot + "”") : PS.filter(pt => pt.v.resultado.startsWith("sem_")).map(pt => pt.rot || rotPadrao(pt.a));
   const lista = ativ.length > 1 ? ativ.slice(0,-1).join(", ") + " e " + ativ[ativ.length-1] : (ativ[0] || falta("atividade"));
   const par = `Parecer ${cfg.sigla} nº ${d.numero || falta("nº")}/${d.ano || falta("ano")}`;

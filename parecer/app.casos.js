@@ -1,6 +1,6 @@
 /* ========== versão 2: casos guardados, desfazer, campos pendentes, edição na prévia, favoritos e tempos ==========
    Tudo fica no localStorage deste navegador, com o prefixo "aici2:"; nada é enviado. */
-const VERSAO = {n: "2.7", data: "24/12/2026"};
+const VERSAO = {n: "2.8", data: "24/12/2026"};
 const PRE = "aici2:", DIA = 86400000;
 const guarda = {   // o localStorage pode faltar (navegação privada, política da máquina, espaço cheio)
   ler(k, padrao){ try { const s = localStorage.getItem(PRE + k); return s === null ? padrao : JSON.parse(s); } catch(e){ return padrao; } },
@@ -156,7 +156,7 @@ function desenharFaltas(rotulos){
   }
   for (const p of pedir) if (!FALTAS.some(f => f.k === p.k)) FALTAS.push(p);
   const alvo = f => ehSig(f.k) ? cfg.sigs[+f.k.slice(3)] : campoDe(f.r);
-  for (let i = FALTAS.length - 1; i >= 0; i--) if (!vari || !alvo(FALTAS[i])) FALTAS.splice(i, 1);   // o campo não existe no modelo atual
+  for (let i = FALTAS.length - 1; i >= 0; i--) { const a = vari && alvo(FALTAS[i]); if (!a || a.dataset && a.dataset.campo && a.style.display === "none") FALTAS.splice(i, 1); }   // o campo não existe no modelo atual
   card.style.display = FALTAS.length ? "" : "none";
   const box = $("faltasLista"), sig = FALTAS.map(f => f.k + "|" + f.rot).join("~");
   if (box.dataset.sig !== sig || !FALTAS.length){

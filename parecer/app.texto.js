@@ -36,7 +36,7 @@ const usoDe = it => LOGICA.uso.find(u => u.rot === it.rot && u.res === it.res);
 /* incisos que os fundamentos daquela atividade transcrevem, limitados aos marcados no enquadramento */
 function incisosDe(it){
   const u = usoDe(it), pt = partes().find(p => itensDaParte(p).some(x => x.it === it)), bl = u ? u.paras.filter(x => x.cit).map(x => x.cit) : pt ? pt.v.corpo.filter(b => b.t === "cit").map(b => b.x) : [];
-  const l = ROMANOS.filter(r => bl.some(x => /art\. 5º configura/i.test(x[0]) && x.some(y => new RegExp("^\\s*" + r + "\\s*[-–]").test(y)))), m = l.filter(r => incisosMarcados().includes(r));
+  const l = ROMANOS.filter(r => bl.some(x => /art\. 5º configura/i.test(x[0]) && x.some(y => new RegExp("^\\s*" + r + "\\s*[-–]").test(y)))); if (!l.length && u && u.inc) l.push(...ROMANOS.filter(r => u.inc.includes(r))); const m = l.filter(r => incisosMarcados().includes(r));
   return m.length ? m : l;
 }
 /* o texto do modelo sai quando a análise de todas as atividades dele foi redigida para o caso concreto: um só bloco por atividade */
