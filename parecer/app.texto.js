@@ -21,7 +21,8 @@ function nomeAtv(rot){
   const n = nominal(f && f.desc || curto(rot));
   return f || n.length <= 200 && !/\b(eu|meus?|minhas?|sou|pretendo|gostaria|tenho|estou|consulto)\b/i.test(n) ? lit(n) : `“${lit(String(rot).trim().replace(/[.;]+$/, ""))}”`;
 }
-const fechaAposto = n => /,/.test(n) && !/”$/.test(n) ? n + "," : n;
+const fechaAposto = n => { const u = n.split(/,\s*/).pop();   // "consultoria, sem gerência," fecha o aposto; em enumeração ("riscos, logística e comércio") não há vírgula antes do verbo
+  return /,/.test(n) && !/”$/.test(n) && (!/ e /.test(u) || /^(sem|com|inclusive|como|em|n[ao]s?|por|mediante|para)\b/.test(u)) ? n + "," : n; };
 const juntaNomes = l => l.length > 1 && l.some(x => /,| e /.test(x)) ? l.slice(0, -1).join("; de ") + "; e de " + l[l.length - 1] : juntaE(l);
 /* título da ementa: só o núcleo do nome */
 const tituloDe = n => { let t = n.replace(/[“”]/g, ""); if (t.length > 100){ const ps = t.split(/(?=, | para | mediante | por meio )/); t = ""; for (const p of ps){ if (t.length >= 25) break; t += p; } t = t.replace(/[,\s]+$/, ""); } return t.toUpperCase() + "."; };
@@ -49,12 +50,31 @@ function paraPatrocinio(rot){
   const fato = f && f.interesse && RE_PATRO.test(norm(f.interesse)) ? ` Consta das informações prestadas que ${minuscula(f.interesse.replace(/[.;\s]+$/, "").replace(/^segundo [oa] servidora?, /i, ""))}. Vínculo dessa natureza não deve ser estabelecido sem nova consulta, com a identificação da empresa e de seus interesses perante a RFB.` : "";
   return `Quanto à monetização, {{g:o servidor|a servidora}} não pode aceitar patrocínio, publicidade contratada ou parceria de pessoa ou empresa que tenha interesse em decisão sua ou na atuação da unidade em que trabalha, sob pena de incidência no inciso II do art. 5º da Lei nº 12.813, de 2013.${fato}`;
 }
-function completar(pt){
+/* informação interna ligada à função: norma em elaboração e critérios de seleção ou de risco */
+function paraInterno(t){
+  const fu = norm([5, 6, 7, 8].map(i => base(i)).join(" ") + (FICHA.u ? " " + FICHA.u.func.desc + " " + FICHA.u.func.atua : "")), l = [];
+  if (/tribut|\bcbs\b|\bibs\b|legislac|norma/.test(t) && /(estudos?|discuss\w+|documentos?|grupos? de trabalho|minutas?|propostas?)[^.;]{0,60}(intern|institucion|reforma|legislac|normativ)|alterac\w+ (normativ|legislativ)/.test(fu)) l.push("antecipar, comentar ou utilizar estudos, minutas, propostas ou discussões internas sobre normas ainda não publicadas");
+  if (/risco|fraude|dados|fiscaliza|aduan|comercio exterior|importa|logistic/.test(t) && /indicador\w* (internos? )?de risco|gestao de riscos|selecao (fiscal|de (contribuintes|operac))|criterios de selecao|metodologias/.test(fu)) l.push("revelar ou utilizar critérios de seleção, indicadores de risco ou metodologias internas da RFB");
+  return l.length ? `Em razão das atribuições exercidas, {{g:o servidor|a servidora}} não poderá, em nenhuma hipótese, ${l.join(", nem ")}, ainda que a título de exemplo, sob pena de incidência no inciso I do art. 5º da Lei nº 12.813, de 2013.` : "";
+}
+/* atribuição do cargo que coincide com a matéria da atividade: Decreto nº 6.641/2008, com a redação do Decreto nº 13.195/2026 */
+const ATRIB = {
+  ATRFB: [[/\boea\b|operador\w* economicos? autorizad/, "à habilitação, ao monitoramento e ao atendimento de operadores econômicos autorizados", "alínea “a”"], [/risco/, "à gestão de riscos tributários e aduaneiros", "alínea “d”"], [/restituic|compensac\w+ de tribut|credito\w* tribut/, "aos pedidos de restituição ou compensação de tributos e de reconhecimento de benefícios fiscais", "alínea “f”"], [/(beneficios?|incentivos?) (fisca|tribut)/, "ao controle da fruição de benefícios fiscais", "alínea “g”"]],
+  AFRFB: [[/restituic|compensac\w+ de tribut|credito\w* tribut|(beneficios?|incentivos?) (fisca|tribut)/, "as decisões em processos de restituição ou compensação de tributos e de reconhecimento de benefícios fiscais", "alínea “b”"], [/aduan|importa|exporta|comercio exterior|\boea\b/, "os procedimentos de fiscalização, inclusive os relacionados com o controle aduaneiro", "alínea “c”"], [/consultori\w* tribut|legislacao tribut|reforma tributaria|\bcbs\b|\bibs\b/, "a orientação do sujeito passivo quanto à interpretação da legislação tributária", "alínea “e”"]]};
+function paraAtribuicao(t){
+  const c = $("cargoSel").value, a = (ATRIB[c] || []).filter(([r]) => r.test(t)); if (!a.length) return "";
+  const lista = l => l.length > 1 ? l.slice(0, -1).join(", ") + (c === "ATRFB" ? " e " : ", bem como ") + l[l.length - 1] : l[0], al = a.map(x => x[2]).map((x, i) => i ? x.replace("alínea ", "") : x), als = al.length > 1 ? al.slice(0, -1).join(", ").replace("alínea", "alíneas") + " e " + al[al.length - 1] : al[0];
+  return c === "ATRFB" ? `Cabe observar que o Decreto nº 6.641, de 10 de novembro de 2008, com a redação dada pelo Decreto nº 13.195, de 2 de dezembro de 2026, inclui entre as atribuições do cargo de Analista-Tributário as atividades técnicas, acessórias ou preparatórias relativas ${lista(a.map(x => x[1]))} (art. 3º, parágrafo único, inciso VI, ${als}), o que evidencia a correlação entre a atividade pretendida e o cargo.`
+    : `Cabe observar que o Decreto nº 6.641, de 10 de novembro de 2008, inclui entre as atribuições privativas do cargo de Auditor-Fiscal ${lista(a.map(x => x[1]))} (art. 2º, inciso I, ${als}), o que evidencia a correlação entre a atividade pretendida e o cargo.`;
+}
+function completar(pt, ditos){
   if (pt.v.id === "__livre__" || !Array.isArray(pt.v.corpo)) return pt;
   const its = itensDaParteCrua(pt), rot = its.length ? its[0].rot : porItemAtivo() ? "" : textoPrincipal(); if (!rot) return pt;
-  const f = fichaDe(rot), t = norm(f ? [f.desc, f.nome, f.papel].filter(Boolean).join("; ") : rot), corpo = JSON.stringify(pt.v.corpo), novo = [];
+  const f = fichaDe(rot), t = norm(f ? [f.desc, f.nome, f.papel].filter(Boolean).join("; ") : rot), tds = norm((its.length ? its : [{rot}]).map(i => { const g = fichaDe(i.rot); return g ? g.desc + "; " + g.nome : i.rot; }).join("; ")), corpo = JSON.stringify(pt.v.corpo), novo = [];
   if (pt.v.resultado === "conflito" && RE_GERE.test(t) && !/117/.test(corpo)) novo.push(PARA_GERE());
   if (pt.a.id === "conteudo_digital" && pt.v.resultado.startsWith("sem_") && !/patroc/i.test(corpo)){ const p = paraPatrocinio(rot); if (p) novo.push(p); }
+  if (pt.v.resultado === "conflito" && !/6\.641/.test(corpo)){ const p = paraAtribuicao(tds); if (p && !LOGICA.uso.some(u => u.paras.includes(p))) novo.push(p); }
+  if (["magisterio", "palestras", "escritor", "conteudo_digital", "mestrado"].includes(pt.a.id) && pt.v.resultado.startsWith("sem_")){ const p = paraInterno(t); if (p) novo.push(ditos.has(p) || LOGICA.uso.some(u => u.paras.includes(p)) ? `É vedado {{g:ao servidor|à servidora}} utilizar ou divulgar, ${({escritor: "nas publicações", conteudo_digital: "nos conteúdos", palestras: "nas palestras", magisterio: "nas aulas"})[pt.a.id] || "na atividade"}, informações internas da RFB, relacionadas às atribuições exercidas, que não sejam de domínio público, sob pena de incidência no inciso I do art. 5º da Lei nº 12.813, de 2013.` : p); ditos.add(p); }
   if (!novo.length) return pt; const c = pt.v.corpo.slice(), fim = c.length && c[c.length - 1].t === "p" ? c.length - 1 : c.length;   // antes do parágrafo de conclusão
   c.splice(fim, 0, ...novo.map(x => ({t: "p", x}))); return {...pt, v: {...pt.v, corpo: c}};
 }
@@ -68,7 +88,7 @@ function campoDaFicha(id){
   const f = fs.find(f => f.nexo); if (!f) return ""; const lim = t => minuscula(t.replace(/[.;\s]+$/, ""));
   return lim(f.nexo) + (f.rfb === "sim" && f.interesse ? `. Além disso, ${lim(f.interesse)}` : "");
 }
-const partesTexto = () => partes().filter(pt => !substituida(pt)).map(completar);
+const partesTexto = () => partes().filter(pt => !substituida(pt)).map((ditos => pt => completar(pt, ditos))(new Set()));
 
 /* frase com campo opcional vazio que ficaria quebrada ("concedida pela, nos moldes do,"): o parágrafo sai e a conferência avisa */
 let OMITIDOS = [];
@@ -137,7 +157,7 @@ const devolucao = () => `Dessa forma, propõe-se o retorno dos autos à ${COGEP}
 
 /* situações cujo texto narra um caso específico. Se a ficha descreve outra coisa (ex.: "artes plásticas, com exposição" para esculturas de gelo em festas),
    a conclusão do modelo permanece, mas os fundamentos passam a tratar da atividade do pedido */
-const NARRA = {"artes_plasticas_ilustracao/artes_plasticas_exposicao_venda": /exposic|galeria|vernissage/, "ator_audiovisual/": /\bator(es)?\b|atriz|figura(nte|cao)|filme|novela|teatr|cinema|\bseries?\b/, "tecnico_esportivo/": /\btrein|\btecnic[oa] d|instrut|preparador/,
+const NARRA = {"conteudo_digital/somente_conteudo": /canal|video|youtub|instagram|redes? socia|podcast|\blives?\b|tik ?tok/, "artes_plasticas_ilustracao/artes_plasticas_exposicao_venda": /exposic|galeria|vernissage/, "ator_audiovisual/": /\bator(es)?\b|atriz|figura(nte|cao)|filme|novela|teatr|cinema|\bseries?\b/, "tecnico_esportivo/": /\btrein|\btecnic[oa] d|instrut|preparador/,
   "escritor/": /\blivros?\b|romance|\bcontos\b|poesia|e-?books?|\bobras?\b|escritor/, "investigacao_particular/": /investiga\w* (particular|privad)|detetive|localiza\w* (de )?(pessoas|bens|devedor)|patrimoni/, "turismo/": /excurs|turis|viage|viaja|\bguia\b/, "turismo/turismo_compras_conflito": /compras|exterior|paragua/,
   "presidente_entidade/presidente_i": /relig|igreja|templo|paroqui|culto|pastor/, "tesoureiro/tesoureiro_": /relig|igreja|templo|paroqui|culto|pastor|macon/, "direcao_associacao/": /associa|entidade|clube|instituto|\bong\b/};
 const destoa = (pt, f) => { const k = pt.a.id + "/" + pt.v.id, t = norm([f.desc, f.nome, f.papel, f.trecho].filter(Boolean).join(" ")); return Object.entries(NARRA).some(([p, r]) => k.startsWith(p) && !r.test(t)); };

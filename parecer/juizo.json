@@ -5,7 +5,7 @@
   "locacao_imovel_conjuge": "\\balug\\w+ .{0,60}(marido|esposa|conjuge|companheir)|(sala|imovel) comercial.{0,60}(marido|esposa|conjuge|companheir)",
   "presentes_hospitalidade": "(pag|custe|banc|arc)\\w* .{0,50}\\b(passag|hotel|hosped|jantar|viagem|inscricao)|(passag|hotel|hosped|viagem)\\w* .{0,40}(pag[oa]s?|custead|por conta d)|\\bbrindes?\\b|\\b(receber|aceitar|ganhar|ganhei|recebi) .{0,30}\\b(presente|cortesia|ingresso|brinde|viagem)",
   "advocacia": "\\badvog(ar|ue|ando|acia|ad[oa] (autonom|associad|particular|volunt|dativ))|(como|ser|atuar de|trabalhar de) (uma? )?advogad[oa]|causas (trabalhist|previdenci|civ|de famil|criminai)|exercicio da advocacia|escritorio de advocacia",
-  "contabilidade": "(?<!profissionais de )(?<!alunos de )(?<!estudantes de )(?<!escritorios de )\\bcontabilidade|servicos? contab|escritorio contabil|(como|ser|atuar de|trabalhar de) (uma? )?contador(a)?\\b(?! de hist)|escrituracao (contabil|fiscal)|consultori?a (tributari|fiscal|contabil)|(assessori?a|planejamento) (tributari|fiscal|contabil)|consultor(a)? (tributari|fiscal)|recupera(r|cao) (de )?(impost|tribut|credit)|pedidos? de (restituicao|compensacao)|defesas? (administrativ|fisca)|folha de pagamento|fechar (os )?balanc|(risco|chance|possib)\\w* .{0,30}(autuac|fiscalizac|malha)|autuac\\w+ (fiscal|tributar)|\\bpgdas\\b",
+  "contabilidade": "(?<!profissionais de )(?<!alunos de )(?<!estudantes de )(?<!escritorios de )\\bcontabilidade|servicos? contab|escritorio contabil|(como|ser|atuar de|trabalhar de) (uma? )?contador(a)?\\b(?! de hist)|escrituracao (contabil|fiscal)|consultori?a (tributari|fiscal|contabil)|(assessori?a|planejamento) (tributari|fiscal|contabil)|consultor(a)? (tributari|fiscal)|recupera(r|cao) (de )?(impost|tribut|credit)|pedidos? de (restituicao|compensacao)|defesas? (administrativ|fisca)|folha de pagamento|fechar (os )?balanc|(risco|chance|possib)\\w* .{0,30}(autuac|fiscalizac|malha)|autuac\\w+ (fiscal|tributar)|\\bpgdas\\b|\\b(consultori\\w+|consultor(a)?|assessor\\w*|orientar)\\b(?![^.;]{0,30}(curso|aula|palestra)).{0,70}(\\bcbs\\b|\\bibs\\b|reforma tributaria|(beneficios?|incentivos?) (fisca|tribut))",
   "interveniente_aduaneiro": "despachante aduaneir|ajudante de despachante|despachante\\b|\\bimportar\\b|\\bexportar\\b|\\bimportacao\\b(?=.{0,80}\\b(vend|revend|loja|negocio))|(vend|revend)\\w*.{0,90}\\bimportacao\\b|\\btraria (da|do|de)\\b|trazer .{0,30}(da china|do exterior|do paraguai|dos estados unidos)|agente de carga|produtos? importad|dropshipping",
   "procuracao_orgaos": "\\bprocuracao\\b|como procurador|\\brepresentar .{0,40}(perante|junto|na receita|no inss)|despachante (documental|de transito)|(regulariz|parcel|negoci)\\w* .{0,40}(debito|divida)s?.{0,40}(empresa|irma|irmao|pai|mae|amig)|(respond|resolv|cuid)\\w* .{0,40}(intimac|pendencias?|notificac|malha fina)|acompanhar .{0,30}processos? .{0,40}(receita|orgao|reparticao)",
   "investigacao_particular": "\\bdetetive|investiga(dor|cao|coes) (particular|privad)|levantamento (patrimonial|de patrimonio)|localiza(r|cao de) (bens|pesso|devedor)",
@@ -18,7 +18,7 @@
   "conselho_administracao": "\\b(ceo|cfo|coo|cto)\\b|conselho de administracao|conselho consultivo|conselheir[oa] (independente|de administracao|consultiv)|diretor(a)? (d[aeo]|em|financeir\\w+ d[aeo]|comercial d[aeo]|executiv\\w+ d[aeo]) (uma |um )?(empresa|companhia|startup|sociedade|grupo)",
   "emprego_privado": "carteira assinada|\\bclt\\b|emprego (em|n[ao]|de)\\b|vaga (de|em|n[ao])\\b|\\bloja franca|free ?shop|(trabalhar|contratad[oa]) (em|n[ao]|por|para) (uma )?(empresa|supermercado|hotel|restaurante|farmacia|laboratorio|hospital|industria|fabrica|call ?center)|meio periodo",
   "empresa_privada": "diretor(a)? (administrativ|financeir|comercial|geral|executiv|president)\\w* (d[aeo]|em|n[ao]) (uma? )?(\\w+ )?(empresa|sociedade|firma|importadora|loja|industria|grupo)|(constituir|abrir|criar|montar) (uma |a )?(minha |sua )?empresa (propria|individual|minha|de|para)|soci[oa][- ]?(administrador|gerente|diretor)|administrador(a)? d[aeo] (empresa|sociedade|holding|negocio)|(administrar|gerenciar|gerir|dirigir|tocar|cuidar d|assumir)\\w* (a |o |d?a |d?o )?(gestao|administracao|gerencia|empresa|negocio|loja|restaurante|sociedade|holding|firma|pousada|padaria|clinica|escola)|gerente (d[aeo]|em|n[ao]) (loja|empresa|negocio|restaurante|firma)|(movimento|movimentar|assino|assinar).{0,40}(contas?|contratos).{0,40}(procuracao|empresa|holding)|(negoci|assin|contrat|moviment)\\w* .{0,70}(com|por) procuracao|(com|por) procuracao .{0,70}(contrat|contas?|alugue)|administrador(a)? (no|pelo) contrato|\\b(ser|seja|seje|serei|figurar como|como) (a |o |uma? )?(unic[oa] )?administrador(a)?\\b(?! (de|do|da) (rede|banco|sistema|condominio|bens))|(ficar )?tocando (a|o) \\w+|resolvo tudo|quem (manda|toca|decide) (sou|serei) eu|respons\\w+ (por|pel[ao]) .{0,30}(financas|equipe|fornecedor|gestao)",
-  "socio_cotista": "\\bsoci[oa]\\b(?![- ]?(administr|gerente|diretor))|\\bcotista|\\bquotista|\\bacionista|\\bcotas\\b|\\bquotas\\b|\\bsociedade (com|em|limitada|empresar)|investidor[- ]anjo|sem gerencia",
+  "socio_cotista": "\\bsoci[oa]\\b(?![- ]?(administr|gerente|diretor))|\\bcotista|\\bquotista|\\bacionista|\\bcotas\\b|\\bquotas\\b|\\bsociedade (com|em|limitada|empresar)|investidor[- ]anjo|sem gerencia|\\bcomo investidor(a)?\\b|(participacao|ingressar) (societaria|no capital)",
   "comercio": "\\bmei\\b|microempreendedor|empresari[oa] individual|\\babrir (uma? |minha |meu )?(loja|comercio|empresa|negocio|restaurante|bar|cafeteria|padaria|franquia|quiosque|mercad|farmacia|pousada|academia|pet ?shop|food)|\\b(re)?vend(er|endo|o|edor|edora)\\b(?! .{0,25}(acoes|cripto|cotas|titulos|imove|imovel|livro|seguro|softw|ingresso|milha|casa|apart|terren|meu carro|curso|aula|foto|quadro|servico|hotmart))|\\bloja\\b|\\bfranquia|\\b(re)?venda de (produt|roup|doce|bolo|artes|cosmet|comida|bebida|eletron|calcad|joia|semijoia)|marketplace|mercado livre|shopee|brech[oó]|\\bfood ?truck|\\bcervejaria",
   "leilao": "\\bleil(ao|oes)|\\barremat|\\bhasta publica",
   "corretor_imoveis": "corretor(a)? (de imove|imobiliari|autonom)|corretagem de imove|\\bcreci\\b|imobiliaria|intermedi\\w+ .{0,30}(imove|casas|apartamento|aluguel)",
@@ -62,7 +62,7 @@
   "assessoria_nacionalidade_estrangeira": "\\bcidadania (italian|portugues|espanhol|alem|europ)|\\bcidadania\\b.{0,60}(antepassad|consulad|document)|\\bgenealog|\\bnacionalidade",
   "esoterismo": "\\btarot?\\b|\\bastrolog|\\bcartoman|\\bmapa astral|\\bbuzios\\b(?=.{0,20}(jog|leit))|\\bnumerolog",
   "milhas_aereas": "\\bmilhas\\b",
-  "consultoria_comercio_exterior": "(consultor|assessor)\\w* .{0,60}(comercio exterior|aduan|importa|exporta|\\bradar\\b|siscomex)|treinamento.{0,80}(importa|exporta|comercio exterior|aduan|trading|habilitacao)",
+  "consultoria_comercio_exterior": "(consultor|assessor)\\w* .{0,60}(comercio exterior|aduan|importa|exporta|\\bradar\\b|siscomex)|treinamento.{0,80}\\b(importador|exportador|trading|habilitacao)|treinamento.{0,40}(para|a|de) (\\w+ ){0,2}empresas?.{0,60}(importa|exporta|comercio exterior|aduan)|\\b(consultori\\w+|consultor(a)?|assessor\\w*|orientar|preparar|prestar)\\b.{0,80}(\\boea\\b|operador(es)? economicos? autorizad)|(preparacao|diagnostico).{0,40}(\\boea\\b|operador(es)? economicos? autorizad)",
   "consultoria_organismo_internacional": "\\b(bid|fmi|banco mundial|onu|pnud|ocde|ciat)\\b|organismo internacional|\\bcepal",
   "organismo_internacional": "organizacao mundial das aduanas|\\boma\\b",
   "consultoria_rh": "(consultor\\w*|recrut\\w+|selecao) .{0,30}(rh|recursos humanos|pessoas|gestao de pessoas)|\\bheadhunter|\\brecrutador",
@@ -96,7 +96,7 @@
   {
    "a": "contabilidade",
    "v": "consultoria_tributaria_conflito",
-   "se": "consultori?a (tributari|fiscal)|consultor(a)? (tributari|fiscal)|(assessori?a|planejamento) (tributari|fiscal)|recupera(r|cao)|pedidos? de (restituicao|compensacao)|defesas? "
+   "se": "consultori?a (tributari|fiscal)|consultor(a)? (tributari|fiscal)|(assessori?a|planejamento) (tributari|fiscal)|recupera(r|cao)|pedidos? de (restituicao|compensacao)|defesas? |(\\bcbs\\b|\\bibs\\b|reforma tributaria|(beneficios?|incentivos?) (fisca|tribut))"
   },
   {
    "a": "contabilidade",
@@ -138,8 +138,8 @@
  "temas": [
   {
    "nome": "comércio exterior e aduana",
-   "a": "importa|exporta|aduan|despachante|trading|bagag|compras (a|em|no|nos|para) (miami|orlando|paraguai|exterior|estados unidos|europa)|viage\\w+ de compra|\\bcarga\\b|\\bporto\\b|\\bnavi|praticag|frete internac|zona franca|alfandeg|comercio exterior",
-   "f": "aduan|alfandeg|importa|exporta|bagag|despacho (de|adua)|\\bporto\\b|\\bnavi|zona primaria|comercio exterior|\\bcarga\\b|vigilancia e repress|desembarque|remessa|fronteira"
+   "a": "importa|exporta|aduan|despachante|trading|bagag|compras (a|em|no|nos|para) (miami|orlando|paraguai|exterior|estados unidos|europa)|viage\\w+ de compra|\\bcarga\\b|\\bporto\\b|\\bnavi|praticag|frete internac|zona franca|alfandeg|comercio exterior|\\boea\\b|operador\\w* (economic|logistic)|operac\\w+ logistic|cadeia logistica",
+   "f": "aduan|alfandeg|importa|exporta|bagag|despacho (de|adua)|\\bporto\\b|\\bnavi|zona primaria|comercio exterior|\\bcarga\\b|vigilancia e repress|desembarque|remessa|fronteira|\\boea\\b|operador\\w* economic"
   },
   {
    "nome": "mercadorias apreendidas e leilões",
@@ -230,11 +230,32 @@
   },
   {
    "nome": "contencioso e consultas tributárias",
-   "a": "direito tributar|legislac\\w+ (tributar|aduan)|\\btributos?\\b|\\btributari|\\bimpostos\\b|\\bfiscal\\b",
-   "f": "julgador|\\bdrj\\b|\\bcarf\\b|impugnac|tributacao|solucao de consulta|consultas? (sobre|tribut)|contencios|selecao .{0,30}fiscal|programacao fiscal|fiscalizac",
+   "a": "direito tributar|legislac\\w+ (tributar|aduan)|\\btributos?\\b|\\btributari|\\bimpostos\\b|\\bfiscal\\b|\\bcbs\\b|\\bibs\\b|reforma tributaria|tributacao",
+   "f": "julgador|\\bdrj\\b|\\bcarf\\b|impugnac|tributacao|solucao de consulta|consultas? (sobre|tribut)|contencios|selecao .{0,30}fiscal|programacao fiscal|fiscalizac|(estudos?|interpreta\\w*|analis\\w*|orienta\\w*)[^.;]{0,40}legislacao tributaria|reforma tributaria",
    "exceto": [
     "magisterio",
     "escritor"
+   ]
+  },
+  {
+   "nome": "análise de dados e modelos de risco",
+   "a": "ciencia de dados|cientista de dados|modelos? (predit|estatist|de risco)|(analise|gestao|avaliacao|indicador\\w*|identificacao) de riscos?|deteccao de fraude|inteligencia empresarial|inteligencia artificial.{0,60}(risco|fraude|fiscal|tribut)",
+   "f": "indicador\\w* (internos? )?de risco|gestao de riscos|analise de riscos?|analise de dados|selecao de (contribuintes|operac)|modelos? (analitic|estatist|predit)|algoritm|cruzamento de (dados|informac)",
+   "exceto": [
+    "magisterio",
+    "escritor",
+    "palestras",
+    "conteudo_digital"
+   ]
+  },
+  {
+   "nome": "benefícios e incentivos fiscais",
+   "a": "(beneficios?|incentivos?) (fisca|tribut)|incentivos? economic|regimes? (tributari\\w+ |aduaneir\\w+ )?especia(l|is)",
+   "f": "(beneficios?|incentivos?) (fisca|tribut)|direitos? creditori|fruicao de|regimes? (tributari\\w+ |aduaneir\\w+ )?especia(l|is)",
+   "exceto": [
+    "magisterio",
+    "escritor",
+    "palestras"
    ]
   }
  ]

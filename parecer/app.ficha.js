@@ -40,10 +40,11 @@ ${anexo ? '"respostas":{"1":"cópia literal da resposta à pergunta 1","2":"..."
 "funcao":{"descricao":"o que faz hoje na lotação","atua":"completa 'o servidor atua ...'. Ex.: na conferência de bagagens, com acesso a dados de viajantes","assuntos":[],"trecho":"cópia literal"},
 "faltam":["informação ausente que mudaria a análise"],"ignorar":[{"trecho":"cópia literal","motivo":"passada|de parente|negada|contexto"}],"termos_busca":["até 8 termos, com sinônimos"]}
 Regras:
-1. Uma entrada para cada atividade que o servidor PRETENDE exercer ou situação sobre a qual pergunta, mesmo que venham na mesma frase. Etapas do mesmo trabalho são uma só atividade, salvo quando uma delas é feita perante órgão público ou tem outro papel (ex.: ser sócio e fazer a contabilidade são duas).
+1. Uma entrada para cada atividade que o servidor PRETENDE exercer ou situação sobre a qual pergunta, mesmo que venham na mesma frase. Etapas do mesmo trabalho são uma só atividade, salvo quando uma delas é feita perante órgão público ou tem outro papel (ex.: ser sócio e fazer a contabilidade são duas). Se o pedido já separa em a), b), c), use uma entrada por letra; cursos, palestras e textos da mesma letra ficam juntos. As perguntas finais ("se posso...") não criam entrada quando tratam do que já foi descrito.
 2. Atividade passada, de parente, negada ou simples contexto vai em "ignorar".
 3. Não deduza. O que o pedido não diz é "nao_informado" ou vai em "faltam".
-4. relacao_com_rfb: "sim" só se quem contrata, paga ou é atendido tem contrato, processo, fiscalização, habilitação ou outro interesse em curso na Receita, ou é acompanhado pela unidade do servidor. Ser apenas contribuinte é "nao".
+4. relacao_com_rfb: "sim" só se quem contrata, paga ou é atendido tem contrato, processo, fiscalização, habilitação ou outro interesse em curso na Receita, ou é acompanhado pela unidade do servidor. Ser apenas contribuinte é "nao". Clientes futuros: "sim" se o pedido diz que são controlados, habilitados ou têm processo na Receita; se só "podem" ter, "nao_informado". Se o servidor for sócio ou contratado de uma empresa, considere também os clientes dela.
+4-A. decide_sobre_essa_pessoa: "sim" também quando a resposta à pergunta 8 diz que a função alcança o tipo de cliente descrito.
 5. perante_orgao_publico: "sim" só se o servidor vai representar alguém, protocolar, acompanhar processo ou tratar de interesse de terceiro em órgão público.
 6. assuntos: só nomes da lista ASSUNTOS, pelo conteúdo do trabalho e não por palavra solta. Vazio se nenhum servir.
 7. categoria: a que descreve o que será feito. Se nenhuma descrever, "nenhuma". Se o pedido não diz qual é a atividade, "vaga".
@@ -54,7 +55,7 @@ Regras:
 - alegacao: argumento do servidor, para completar "a alegação de que ...": "a mensagem é educativa"
 ASSUNTOS: ${TEMAS_FICHA.join("; ")}
 CATEGORIAS: ${cats(c)}`;
-  const ped = anexo ? "" : "\n\n=== PEDIDO ===\n" + [`Nome: ${$("nome").value.trim() || "não lido"}`, `Matrícula: ${$("matricula").value.trim() || "não lida"}`, `Cargo: ${dados().cargo || "não lido"}`].join("\n") + "\n"
+  const ped = anexo ? "" : "\n\n=== PEDIDO ===\n" + [`Nome: ${$("nome").value.trim() || "não lido"}`, `Matrícula: ${$("matricula").value.trim() || "não lida"}`, `Cargo: ${dados().cargo || "não lido"}`, `Unidade: ${$("unidade").value.trim() || "não lida"}`].join("\n") + "\n"
     + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => [i, $("q" + i).value.trim()]).filter(x => x[1]).map(([i, r]) => `${i} - ${SECI[i - 1].replace(/ Se sim.*$/, "").slice(0, 110)}\n${r}`).join("\n");
   const cheio = corpo(true) + ped; return limite >= 20000 || cheio.length <= limite ? cheio : corpo(false) + ped;
 }

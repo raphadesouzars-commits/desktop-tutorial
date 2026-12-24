@@ -44,6 +44,16 @@ Pedido vago recebe a conclusão "Faltam informações". As regras são sinais de
 
 Para mudar uma regra: edite `gerar_juizo.py` e rode `python3 parecer/gerar_juizo.py && python3 parecer/build.py`.
 
+## Novas frentes da Receita (versão 2.7)
+
+- **Vocabulário.** Reconhece CBS, IBS e Reforma Tributária, OEA, benefícios e incentivos fiscais, ciência de dados e gestão de riscos.
+- **Decreto nº 6.641/2008, com a redação do Decreto nº 13.195/2026.** Em caso de conflito, o parecer cita a atribuição do cargo que coincide com a atividade. O texto foi conferido no site do Planalto.
+- **Informação interna.** Nas ressalvas de cursos, livros, conteúdo e pesquisa, veda o uso de minutas e discussões internas ou de critérios de seleção e risco, quando a função dá acesso a eles.
+- **Sócio investidor.** A cota permitida pelo art. 117, X, não afasta o conflito quando a empresa atende público alcançado pela função. Quem investe e também trabalha na empresa não é tratado como simples cotista.
+- **Consultoria em comércio exterior.** Só usa o texto que cita "contrato juntado aos autos" quando o pedido menciona contrato ou organismo.
+- **Conferência.** Avisa quando o servidor fez várias perguntas específicas na pergunta 9.
+- **Leitura.** "Matrícula" seguida de outras palavras é lida e também ocultada na versão sem dados pessoais.
+
 ## Correções após o teste com cinco casos (versão 2.6)
 
 - **Leitura do formulário.** Aceita rótulos em lista ("* Nome: ...") e perguntas com redação próxima da oficial, desde que numeradas.

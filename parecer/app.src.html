@@ -685,7 +685,7 @@ const RE_FEM = new RegExp("(?:^|[^a-zà-ÿ])(?:(?:sou|estou|fui|serei|encontro-m
 const tratamentoFem = t => RE_FEM.test(t.replace(/(^|[^a-zà-ÿ])(espos[ao]|c[ôo]njuge|filha|irm[ãa]|m[ãa]e|companheira)(?![a-zà-ÿ])[^.;\n]*/gi, " "));
 const respostas = () => [1,2,3,4,5,6,7,8,9].map(i => $("q" + i).value).join(" ").trim();
 /* o texto é de outra pessoa que não a do caso aberto? A matrícula decide; sem ela, o nome (aceita abreviação: mesmo primeiro e último nome) */
-const acharMatricula = t => ((t.match(/matr[íi]cula(?:\s+(?:siape|funcional))?\s*:?\s*(\d[\d.\-]{3,11}\d)/i) || [])[1] || "").replace(/\D/g, "");
+const acharMatricula = t => ((t.match(/matr[íi]cula(?:\s+[a-zà-ÿ]+){0,2}\s*:?\s*(\d[\d.\-]{3,11}\d)/i) || [])[1] || "").replace(/\D/g, "");
 function outraPessoa(texto){
   const n = chaveRot(acharNome(texto)).split(" "), a = chaveRot($("nome").value).split(" "), m = $("matricula").value.replace(/\D/g, ""), mt = acharMatricula(texto);
   if (m && mt) return m !== mt;
@@ -729,7 +729,7 @@ function extrairDados(texto){
   if (ts){ $("tipo").value = /pedido/i.test(ts[1]) ? "pedido" : "consulta"; $("tipo").onchange(); achados.push("tipo de demanda"); }
   const nome = valorRotulo(L, /^\s*(?:nome(?: completo| civil| do (?:solicitante|servidor|agente p[úu]blico|requerente|interessado))?|solicitante|requerente|interessad[oa]|servidora?)\s*[:\-–]\s*(.*)$/i);
   if (nome && /^[A-Za-zÀ-ÿ'’. ]{5,}$/.test(nome) && nome.trim().includes(" ")) por("nome", nome.replace(/\s+/g," "), "nome");
-  const mat = texto.match(/(?:matr[íi]cula(?:\s+(?:siape|funcional))?|siape)\s*(?:n[ºo°.]*)?\s*[:\-–]?\s*(\d[\d.\-]{3,11}\d)/i);
+  const mat = texto.match(/(?:matr[íi]cula(?:\s+(?!n[ºo°.])[a-zà-ÿ]+){0,2}|siape)\s*(?:n[ºo°.]*)?\s*[:\-–]?\s*(\d[\d.\-]{3,11}\d)/i);
   if (mat) por("matricula", mat[1], "matrícula");
   const cargo = valorRotulo(L, /^\s*cargo(?:\s*\/\s*emprego| efetivo| ou emprego(?: p[úu]blico)?| p[úu]blico)?\s*[:\-–]\s*(.*)$/i);
   if (cargo && ic < 0){
@@ -900,7 +900,7 @@ async function lerArquivo(f){
     const n = distribuir();
     for (const k in CAMPO_DE_PERGUNTA) delete valoresCampos[k];
     const ach = extrairDados(bruto);
-    { const g = provaTratamento(respostas(), bruto); CASO.trat = g === "?" ? ($("genero").value === "f" ? "ok" : "?") : "ok"; if (g !== "?" && $("genero").value !== g){ $("genero").value = g; ach.push(`tratamento (${g === "f" ? "a servidora" : "o servidor"})`); } }
+    { const g = provaTratamento([2, 3, 4, 5, 6, 7, 8, 9].map(i => $("q" + i).value).join("\n"), bruto); CASO.trat = g === "?" ? ($("genero").value === "f" ? "ok" : "?") : "ok"; if (g !== "?" && $("genero").value !== g){ $("genero").value = g; ach.push(`tratamento (${g === "f" ? "a servidora" : "o servidor"})`); } }
     $("servBox").open = !$("nome").value.trim();
     identificar();
     info.innerHTML = `<span class="ai-ok">✓ ${escH(f.name)}</span>: ` + escH((n ? `${n} pergunta(s) reconhecida(s).` : "as perguntas do SeCI não foram reconhecidas; o texto foi para a pergunta 2.") + (ach.length ? " Preenchidos: " + ach.join(", ") + "." : " Nenhum dado do servidor foi localizado.") + (ach.includes("cargo") ? "" : " Cargo não localizado: confira em Dados do servidor.")) + (porOcr ? '<div class="aviso">Texto lido por OCR, pode ter erros: confira nome, matrícula, protocolo e respostas.</div>' : "");
@@ -958,6 +958,7 @@ function conferir(B, d){
   PS.forEach(pt => { if (pt.v.trocada) A.push(`${pt.a.nome}: a conclusão foi trocada de “${RES_ROT[pt.v.trocada]}” para “${RES_ROT[pt.v.resultado]}”. Os fundamentos do modelo foram mantidos; revise-os para que sustentem a nova conclusão (e marque os incisos do art. 5º, se for o caso).`); });
   const texto = B.filter(b => b.k === "p" || b.k === "it").map(b => b.x).join(" ");
   if (sim(7)){
+    { const k = ($("q9").value.match(/^[ \t*•·-]*(?:Se (?:posso|a |o |h[áa]|existe|existem|é)|Quais |Qual )/gmi) || []).length; if (k > 2) A.push(`O servidor fez ${k} perguntas específicas (pergunta 9). Confira se o parecer responde a cada uma.`); }
     if (nega && !inc(0)) A.push("Pergunta 7: o servidor declarou acesso a informações sigilosas ou privilegiadas e o inciso I do art. 5º não está marcado no enquadramento.");
     if (libera && !($("resumo").checked && $("dev0").checked)) A.push("Pergunta 7: o servidor declarou acesso a informações sigilosas e o dever “a” (não divulgar informação privilegiada) está desligado na lista de ressalvas.");
   }
@@ -1998,7 +1999,7 @@ try { $("locLimite").value = localStorage.getItem("aiciLimite") || "7500"; } cat
 $("locLimite").oninput = () => { try { localStorage.setItem("aiciLimite", $("locLimite").value); } catch(e){} };
 function anonimizarTxt(t, nome){
   t = t.replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, "[CPF]")
-    .replace(/(matr[íi]cula(?:\s+siape)?\s*(?:n[ºo°.]*)?\s*[:\-–]?\s*)\d[\d.\-]{3,11}\d/gi, "$1[MATRÍCULA]")
+    .replace(/(matr[íi]cula(?:\s+(?!n[ºo°.])[a-zà-ÿ]+){0,2}\s*(?:n[ºo°.]*)?\s*[:\-–]?\s*)\d[\d.\-]{3,11}\d/gi, "$1[MATRÍCULA]")
     .replace(/\(?\b\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b/g, "[TELEFONE]")
     .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[E-MAIL]");
   if (nome && nome.trim().length > 4){

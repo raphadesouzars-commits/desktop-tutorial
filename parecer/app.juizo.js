@@ -50,7 +50,7 @@ function riscos(texto, id){
   const l = [], leves = [], t = soPretensao(texto), f = semNegacao($("q6").value), v4 = parte(4), v = norm(v4), v8 = parte(8), q8 = norm(v8), sim = x => /^\s*[“"]?sim\b/i.test(x);
   for (const x of JR.t){ if (x.exceto.includes(id)) continue; const a = t.match(x.a), b = f.match(x.f); if (a && b) l.push(`A atividade (“${a[0].trim().slice(0, 40)}”) e a função atual (“${b[0].trim().slice(0, 40)}”) tratam do mesmo assunto: ${x.nome}. Avalie os incisos I, II e III do art. 5º.`); }
   { const o = orientaParticulares(t); if (o) l.push(o); }
-  if (sim(v4) || /(unidade|equipe|setor|alfandega|delegacia|regiao|porto|aeroporto) (em )?(que|onde) (eu )?(atuo|trabalho|estou)|(minha|nossa) (unidade|equipe|delegacia|alfandega|regiao)|perante a (receita|rfb|alfandega)|aqui (da|na) (delegacia|receita|alfandega|unidade)/.test(semNegacao(v))) l.push("A pessoa ou empresa com quem o servidor se relacionará tem ligação com a RFB (pergunta 4). Avalie os incisos II e VII.");
+  if (sim(v4) || !["magisterio", "palestras", "escritor", "conteudo_digital", "mestrado"].includes(id) && RE_VINC4.test(v) || /(unidade|equipe|setor|alfandega|delegacia|regiao|porto|aeroporto) (em )?(que|onde) (eu )?(atuo|trabalho|estou)|(minha|nossa) (unidade|equipe|delegacia|alfandega|regiao)|perante a (receita|rfb|alfandega)|aqui (da|na) (delegacia|receita|alfandega|unidade)/.test(semNegacao(v))) l.push("A pessoa ou empresa com quem o servidor se relacionará tem ligação com a RFB (pergunta 4). Avalie os incisos II e VII.");
   if (sim(v8) && !/\b(mas|porem|contudo|entretanto)\b.{0,60}\b(nao|nenhum)/.test(q8)) leves.push("O servidor declarou poder decisório (pergunta 8). Verifique se ele alcança a pessoa ou empresa do pedido (inciso II).");
   l.leves = leves; return l;
 }
@@ -98,14 +98,17 @@ function situacaoVedada(id, texto){
   const t = soPretensao(fichaTexto(texto)), carreira = /^(AFRFB|ATRFB)$/.test($("cargoSel").value) || !$("cargoSel").value;
   const r = JR.v.find(v => v.a === id && (!v.cargo || carreira) && (!v.re || v.re.test(t))); return r ? r.v : "";
 }
+/* o parecer sobre consultoria em comércio exterior narra um contrato juntado aos autos (PAR 235/2019); sem contrato no pedido, usa o texto geral sobre intervenientes */
+const semContrato = (id, texto) => id === "consultoria_comercio_exterior" && !/\baposentad/.test(norm(base(2))) && !/objeto do contrato|contrato (anexo|juntado|em anexo)|agencia de cooperacao|cooperacao (tecnica|internacional)|organismo/.test(norm(fichaTexto(texto) + " " + base(2) + " " + base(3)));
+const COMEX = "interveniente_aduaneiro/interveniente_conflito";
 function reconhecer(texto){
   const f = fichaDe(texto);
   if (f){   // a atividade foi identificada pelo Copilot e conferida pelo parecerista; sem tipo na ficha, nada é presumido
     if (f.cat === "vaga") return {id: "generico/informacoes_insuficientes", seguro: true};
-    if (!f.cat) return null; const v = situacaoVedada(f.cat, texto); return {id: f.cat + (v ? "/" + v : ""), seguro: true};
+    if (!f.cat) return null; if (semContrato(f.cat, texto)) return {id: COMEX, seguro: true}; const v = situacaoVedada(f.cat, texto); return {id: f.cat + (v ? "/" + v : ""), seguro: true};
   }
   if (/\b(uns|umas|alguns|algumas|certos|outros|diversos) (servicos?|trabalhos?|bicos?|atividades?)\b|(nao sei|a definir|ainda vou ver) (qual|o que|que tipo)/.test(norm(texto)) && !nucleos(texto).length) return {id: "generico/informacoes_insuficientes", seguro: true};
-  const n = nucleos(texto); if (!n.length) return null;
+  const n = nucleos(texto); if (!n.length) return null; if (semContrato(n[0].id, texto)) return {id: COMEX, seguro: true, n};
   const v = situacaoVedada(n[0].id, texto); return {id: n[0].id + (v ? "/" + v : ""), seguro: true, n};
 }
 function desenharJuizo(){
@@ -130,6 +133,7 @@ function desenharJuizo(){
 /* tratamento: só o que a pessoa escreve de si mesma serve de prova; sem prova, pergunta */
 function provaTratamento(resp, bruto){
   if (/^[ \t*•·-]*Servidora (?:h[áa]|lotada|com|desde)(?![a-zà-ÿ])/im.test(bruto)) return "f";
+  if (/voc[êe] (?:estaria|est[áa]|ficaria) vinculada(?![a-zà-ÿ])/i.test(bruto)) return "f";   // o SeCI flexiona a pergunta 3
   const t = resp.replace(/(^|[^a-zà-ÿ])(espos[ao]|marido|c[ôo]njuge|filh[oa]|irm[ãa]o?|m[ãa]e|pai|companheir[oa]|amig[oa]|s[óo]ci[oa] d)(?![a-zà-ÿ])[^.;,\n]*/gi, " ");
   const EU = "(?:^|[^a-zà-ÿ])(?:sou|fui|era|serei|seria|estou|estaria|ficaria|fiquei|me tornei)\\s+(?:j[áa]\\s+|tamb[ée]m\\s+|um\\s+|uma\\s+|s[óo]\\s+)?", FIM = "(?![a-zà-ÿ])";
   let f = new RegExp(EU + "(?!(?:jornada|toda|cada|nada|vida|embora|fora|agora|hora|segunda|quarta|pessoa f)" + FIM + ")[a-zà-ÿ]{2,}(?:ada|ida|eira|ora|[áa]ria|[óo]loga|[óo]grafa|[ée]dica|[íi]ndica|cnica|osa|ada-?)" + FIM, "i").test(t) || /eu mesma\b|\bobrigada\b|\bsozinha\b/i.test(t) || tratamentoFem(resp) || /Cargo[^:\n]{0,20}:\s*(AUDITORA|ANALISTA[- ]TRIBUT[ÁA]RIA|T[ÉE]CNICA|ENGENHEIRA)/i.test(bruto);
@@ -137,5 +141,7 @@ function provaTratamento(resp, bruto){
   // "como professora", "ser síndica": vale a profissão, não o particípio ("a empresa pode ser chamada")
   const pap = (fim) => new RegExp("(?:^|[^a-zà-ÿ])(?:como|ser)\\s+(?:um\\s+|uma\\s+)?[a-zà-ÿ]{2,}(?:" + fim + ")" + FIM, "i").test(t);
   f = f || pap("eira|[td]ora|sora|[áa]ria|[óo]loga|[óo]grafa|[ée]dica|[íi]ndica|cnica"); m = m || pap("eiro|[td]or|sor|[áa]rio|[óo]logo|[óo]grafo|[ée]dico|[íi]ndico|cnico");
+  const vin = fim => new RegExp("[:–-][ \\t]*(?:" + fim + ")" + FIM, "i").test($("q3").value);   // "CNPJ ...: professora convidada"
+  f = f || vin("s[óo]cia|professora|pesquisadora|consultora|investidora"); m = m || vin("s[óo]cio|professor|pesquisador|consultor|investidor");
   return f && !m ? "f" : m && !f ? "m" : "?";
 }
