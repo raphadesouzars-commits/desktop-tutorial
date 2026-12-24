@@ -23,7 +23,8 @@ function riscosFicha(f, id){
   const t = soPretensao(fichaTexto(f.desc)), tc = soPretensao([f.desc, f.papel, f.quem].filter(Boolean).join("; ")), fu = semNegacao(base(6));
   for (const x of JR.t){ if (x.exceto.includes(id)) continue; if ((f.assuntos.includes(x.nome) && u.func.assuntos.includes(x.nome)) || (x.a.test(tc) && x.f.test(fu))) l.push(`A atividade e a função atual tratam do mesmo assunto: ${x.nome}. Avalie os incisos I, II e III do art. 5º.`); }
   if (f.rfb === "sim") l.push("A pessoa ou empresa com quem o servidor se relacionará tem ligação com a RFB (ficha). Avalie os incisos II e VII.");
-  if (f.orgao === "sim") l.push("A atividade envolve atuar perante órgão público em nome de outra pessoa (ficha). Avalie o inciso IV.");
+  const permitido = id === "curatela" || (id === "procuracao_orgaos" && situacaoVedada(id, f.desc) === "beneficio_previdenciario_parente");   // representação que a lei admite: o próprio modelo trata
+  if (f.orgao === "sim" && !permitido) l.push("A atividade envolve atuar perante órgão público em nome de outra pessoa (ficha). Avalie o inciso IV.");
   if (f.decide === "sim") l.push("O servidor decide sobre a pessoa ou empresa do pedido (ficha). Avalie o inciso II.");
   else if (f.decide !== "nao" && /^\s*[“"]?sim\b/i.test($("q8").value)) leves.push("O servidor declarou poder decisório (pergunta 8). Verifique se ele alcança a pessoa ou empresa do pedido (inciso II).");
   const o = orientaParticulares(t); if (o) l.push(o);

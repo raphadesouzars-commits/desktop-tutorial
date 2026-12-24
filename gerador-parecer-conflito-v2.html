@@ -1770,7 +1770,8 @@ function juizo(texto, m, v, seguro){
   else if (v.id === "__livre__") lista.push("Nenhuma situação do modelo descreve o caso. Redija os fundamentos e escolha a conclusão.");
   const cargo = $("cargoSel").value, carreira = /^(AFRFB|ATRFB)$/.test(cargo);
   if (seguro && !carreira && cargo && /^(contabilidade|advocacia|pratico)$/.test(m.id) && v.resultado === "conflito" && !/cargo_administrativo/.test(v.id)) lista.push("O modelo se apoia na incompatibilidade prevista para a Carreira Tributária e Aduaneira (Portaria RFB nº 444/2015), e o cargo informado é outro. Confira se o fundamento se aplica.");
-  if (m.id === "comercio" && v.resultado === "outro"){ const e = soPretensao(fichaTexto(texto)).match(/\b(usad[oa]s?|que nao usamos?|artesan\w*|croche\w*|trico|bordad\w*|caseir[oa]s?|por encomenda|eu mesm[oa] (faco|fiz|produzo)|fabricacao propria|producao propria|de vez em quando|eventual\w*)\b/); if (e) lista.push(`O pedido fala em “${e[0]}”: venda eventual, de bens próprios ou de produção pessoal pode não ser exercício do comércio (art. 117, X, da Lei nº 8.112/1990). Avalie habitualidade, escala e estrutura.`); }
+  if (m.id === "comercio" && v.resultado === "outro"){ const e = soPretensao(fichaTexto(texto)).match(/\b((?:roupa|movel|moveis|objeto|livro|coisa|peca|item|itens)s? usad[oa]s?|que nao usamos?|artesan\w*|croche\w*|trico|bordad\w*|caseir[oa]s?|por encomenda|eu mesm[oa] (faco|fiz|produzo)|fabricacao propria|producao propria|de vez em quando|eventual\w*)\b/); if (e) lista.push(`O pedido fala em “${e[0]}”: venda eventual, de bens próprios ou de produção pessoal pode não ser exercício do comércio (art. 117, X, da Lei nº 8.112/1990). Avalie habitualidade, escala e estrutura.`); }
+  { const e = v.resultado.startsWith("sem_") && soPretensao(fichaTexto(texto)).match(/\b(rifas?|bingos?|sorteios? pagos?|jogo do bicho|agiota\w*)\b/); if (e) lista.push(`O pedido envolve “${e[0]}”, exploração que pode ser ilícita sem autorização legal. Verifique antes de concluir.`); }
   if (JUIZO.sempre[m.id]) lista.push(JUIZO.sempre[m.id]);
   let leves = []; if (v.resultado.startsWith("sem_")){ const r = riscos(texto, m.id); lista.push(...r); leves = r.leves; }   // poder decisório, sozinho, só avisa
   return {res: lista.length ? "pendente" : "", motivos: lista.concat(leves)};
@@ -1866,7 +1867,8 @@ function riscosFicha(f, id){
   const t = soPretensao(fichaTexto(f.desc)), tc = soPretensao([f.desc, f.papel, f.quem].filter(Boolean).join("; ")), fu = semNegacao(base(6));
   for (const x of JR.t){ if (x.exceto.includes(id)) continue; if ((f.assuntos.includes(x.nome) && u.func.assuntos.includes(x.nome)) || (x.a.test(tc) && x.f.test(fu))) l.push(`A atividade e a função atual tratam do mesmo assunto: ${x.nome}. Avalie os incisos I, II e III do art. 5º.`); }
   if (f.rfb === "sim") l.push("A pessoa ou empresa com quem o servidor se relacionará tem ligação com a RFB (ficha). Avalie os incisos II e VII.");
-  if (f.orgao === "sim") l.push("A atividade envolve atuar perante órgão público em nome de outra pessoa (ficha). Avalie o inciso IV.");
+  const permitido = id === "curatela" || (id === "procuracao_orgaos" && situacaoVedada(id, f.desc) === "beneficio_previdenciario_parente");   // representação que a lei admite: o próprio modelo trata
+  if (f.orgao === "sim" && !permitido) l.push("A atividade envolve atuar perante órgão público em nome de outra pessoa (ficha). Avalie o inciso IV.");
   if (f.decide === "sim") l.push("O servidor decide sobre a pessoa ou empresa do pedido (ficha). Avalie o inciso II.");
   else if (f.decide !== "nao" && /^\s*[“"]?sim\b/i.test($("q8").value)) leves.push("O servidor declarou poder decisório (pergunta 8). Verifique se ele alcança a pessoa ou empresa do pedido (inciso II).");
   const o = orientaParticulares(t); if (o) l.push(o);
