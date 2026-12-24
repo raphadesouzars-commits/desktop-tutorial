@@ -247,7 +247,7 @@
    "assunto": "Consulta SeCI.",
    "ementaTitulo": "GERÊNCIA OU ADMINISTRAÇÃO DE SOCIEDADE PRIVADA.",
    "ementa": [
-    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Vedação prevista no art. 117, inciso X, da Lei nº 8.112, de 1990."
+    "Exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}. Vedação prevista no art. 117, inciso X, da Lei nº 8.112, de 1990."
    ],
    "campos": [
     {
@@ -261,7 +261,7 @@
    "corpo": [
     {
      "t": "p",
-     "x": "A Lei nº 8.112, de 11 de dezembro de 1990, dispõe:"
+     "x": "Preliminarmente, cabe registrar que a participação na gerência ou administração de sociedade empresarial é matéria que se encontra fora do âmbito da Lei de Conflito de Interesses, dizendo respeito à legislação disciplinar. De acordo com o disposto no art. 117, inciso X, da Lei nº 8.112, de 11 de dezembro de 1990:"
     },
     {
      "t": "cit",
@@ -273,11 +273,19 @@
     },
     {
      "t": "p",
-     "x": "A vedação alcança o exercício efetivo da gerência, ainda que o servidor não figure no contrato social ou atue por procuração, e independe do ramo ou do porte da empresa. É admitida somente a condição de acionista, cotista ou comanditário, sem atos de gestão."
+     "x": "No presente caso, a partir das informações prestadas {{g:pelo consulente|pela consulente}}, verifica-se a pretensão de exercer a gerência ou a administração de empresa. A vedação supracitada alcança o exercício efetivo dessas funções, ainda que o servidor não figure no contrato social ou atue por procuração, e independe do ramo ou do porte da empresa."
     },
     {
      "t": "p",
-     "x": "Portanto, a situação relatada ({{atividade_caso}}) não pode ser autorizada, por configurar gerência ou administração de sociedade privada, vedada pelo art. 117, inciso X, da Lei nº 8.112, de 1990. Nada obsta a que {{g:o servidor|a servidora}} participe do capital como cotista, sem exercer a gerência, desde que a empresa não tenha interesse em decisão sua."
+     "x": "Dessa forma, {{g:o servidor|a servidora}} somente pode ser “acionista, cotista ou comanditário” de empresa, em respeito ao citado dispositivo legal, sendo-lhe expressamente vedados os atos de gerência e administração, ainda que praticados de maneira informal e eventual."
+    },
+    {
+     "t": "p",
+     "x": "Nada obsta a que {{g:o servidor|a servidora}} participe do capital como cotista, sem exercer a gerência, desde que a empresa não tenha interesse em decisão sua. Para tanto, é necessário que a administração seja atribuída a terceiro, que a exerça de fato."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a situação descrita {{g:pelo servidor|pela servidora}}, qual seja, {{atividade_caso}}, não pode ser autorizada, por configurar gerência ou administração de sociedade privada, vedada pelo art. 117, inciso X, da Lei nº 8.112, de 1990."
     }
    ]
   }

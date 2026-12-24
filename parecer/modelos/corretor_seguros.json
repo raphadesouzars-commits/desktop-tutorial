@@ -22,7 +22,7 @@
    "assunto": "Consulta SeCI.",
    "ementaTitulo": "CORRETAGEM DE SEGUROS.",
    "ementa": [
-    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
+    "Exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
    ],
    "campos": [
     {
@@ -36,33 +36,51 @@
    "corpo": [
     {
      "t": "p",
-     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, estabelece que a avaliação de eventual incompatibilidade entre o exercício de atividade privada e do cargo público deve pautar-se precipuamente pela natureza da atividade particular:"
     },
     {
      "t": "cit",
      "x": [
       "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
       "(...)",
-      "II - exercer atividade que implique a prestação de serviços ou a manutenção de relação de negócio com pessoa física ou jurídica que tenha interesse em decisão do agente público ou de colegiado do qual este participe;",
-      "(...)",
       "III - exercer, direta ou indiretamente, atividade que em razão da sua natureza seja incompatível com as atribuições do cargo ou emprego, considerando-se como tal, inclusive, a atividade desenvolvida em áreas ou matérias correlatas;"
      ]
     },
     {
      "t": "p",
-     "x": "A corretagem de seguros, por si só, não é materialmente incompatível com o cargo ocupado {{g:pelo servidor|pela servidora}}. {{g:O servidor|A servidora}} não deve oferecer produtos a contribuintes atendidos ou fiscalizados em razão do cargo, nem usar cadastros ou informações da RFB para captar clientes."
+     "x": "Analisando o teor da consulta sob o prisma do citado inciso III, verifica-se que o exercício da atividade privada de corretagem de seguros, por si só, não é materialmente incompatível com o cargo ocupado {{g:pelo servidor|pela servidora}}, sob a ressalva de que não envolva conhecimentos e procedimentos internos da RFB que não sejam de domínio público."
     },
     {
      "t": "p",
-     "x": "Caso pessoa ou empresa com quem {{g:o servidor|a servidora}} se relacione na atividade privada figure em procedimento ou processo sob sua atuação na RFB, deverá declarar-se {{g:impedido|impedida}} e comunicar o fato à chefia imediata."
+     "x": "Todavia, por se tratar de atividade que depende da captação de clientes, {{g:o consulente|a consulente}} deve agir preventivamente, de forma a não incluir na sua prospecção pessoas físicas ou jurídicas atendidas ou fiscalizadas em razão do cargo, bem como não utilizar, para esse fim, cadastros ou informações da RFB."
     },
     {
      "t": "p",
-     "x": "Ressalta-se que a atividade não pode implicar gerência ou administração de sociedade privada nem o exercício do comércio, vedados ao servidor em atividade pelo art. 117, inciso X, da Lei nº 8.112, de 1990."
+     "x": "Pelo mesmo motivo, é imperioso alertar para que {{g:o interessado|a interessada}} se abstenha de atuar em quaisquer procedimentos e processos que tramitem perante a RFB e que envolvam seus eventuais clientes ou as empresas cujos produtos ofereça, devendo declarar-se {{g:impedido|impedida}} e comunicar o fato à chefia imediata."
     },
     {
      "t": "p",
-     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
+     "x": "Deve-se ressalvar, ainda, considerando o aspecto disciplinar da questão, que {{g:o consulente|a consulente}} deve abster-se, nessa atividade, de exercer o comércio e de participar de gerência ou administração de sociedade privada, em razão da proibição do art. 117, inciso X, da Lei nº 8.112, de 11 de dezembro de 1990:"
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 117. Ao servidor é proibido:",
+      "(...)",
+      "X - participar de gerência ou administração de sociedade privada, personificada ou não personificada, exercer o comércio, exceto na qualidade de acionista, cotista ou comanditário;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "Ressalte-se que as hipóteses de conflito de interesses descritas nos incisos I, II, IV, V, VI e VII do art. 5º da Lei nº 12.813, de 2013, só podem ser aferidas quando do exercício efetivo da atividade privada. Assim, cabe {{g:ao servidor consulente|à servidora consulente}} impedir sua ocorrência."
+    },
+    {
+     "t": "p",
+     "x": "Outrossim, necessário frisar que a compatibilidade de horários é requisito imprescindível para a realização de qualquer atividade privada concomitante com o cargo público."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
     }
    ]
   }

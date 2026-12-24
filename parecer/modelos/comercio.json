@@ -77,7 +77,7 @@
     },
     {
      "t": "p",
-     "x": "Assim, esta {{orgao_corregedoria}} entende que é vedado o exercício da atividade empresarial de {{descricao_atividade}}, de forma que propõe-se o encaminhamento dos autos à Coordenação-Geral de Gestão de Pessoas (Cogep), para fins de cientificação {{g:do|da}} consulente."
+     "x": "Assim, esta {{orgao_corregedoria}} entende que é vedado o exercício da atividade empresarial de {{descricao_atividade}}, de forma que se propõe o encaminhamento dos autos à Coordenação-Geral de Gestão de Pessoas (Cogep), para fins de cientificação {{g:do|da}} consulente."
     }
    ]
   },
@@ -136,7 +136,7 @@
     },
     {
      "t": "p",
-     "x": "Assim, esta {{orgao_corregedoria}} entende que é vedado o exercício da atividade de “{{denominacao_revendedor}}”, de revenda/comércio de produtos dessa marca/empresa, de forma que propõe-se o encaminhamento dos autos à Coordenação-Geral de Gestão de Pessoas (Cogep), para fins de cientificação {{g:do|da}} consulente."
+     "x": "Assim, esta {{orgao_corregedoria}} entende que é vedado o exercício da atividade de “{{denominacao_revendedor}}”, de revenda/comércio de produtos dessa marca/empresa, de forma que se propõe o encaminhamento dos autos à Coordenação-Geral de Gestão de Pessoas (Cogep), para fins de cientificação {{g:do|da}} consulente."
     }
    ]
   },
@@ -272,7 +272,7 @@
     },
     {
      "t": "p",
-     "x": "A idéia do art. 966, parágrafo único, do novo Código Civil é que a princípio a profissão intelectual, de natureza científica, literária ou artística não é empresarial por não compreender a organização de fatores de produção."
+     "x": "A ideia do art. 966, parágrafo único, do novo Código Civil é que a princípio a profissão intelectual, de natureza científica, literária ou artística não é empresarial por não compreender a organização de fatores de produção."
     },
     {
      "t": "p",

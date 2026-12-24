@@ -238,7 +238,7 @@
    "assunto": "Consulta SeCI.",
    "ementaTitulo": "LOCAÇÃO DE IMÓVEL PRÓPRIO.",
    "ementa": [
-    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
+    "Exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
    ],
    "campos": [
     {
@@ -252,19 +252,39 @@
    "corpo": [
     {
      "t": "p",
-     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A Lei também dispõe que a divulgação ou o uso de informação privilegiada, em proveito próprio ou de terceiro, obtida em razão das atividades exercidas, é passível de enquadramento como conflito de interesses."
     },
     {
      "t": "p",
-     "x": "A locação de imóvel próprio pela pessoa física é ato de administração do patrimônio pessoal, sem relação com as atribuições do cargo. A situação seria diversa se houvesse organização empresarial da atividade sob gerência {{g:do servidor|da servidora}}, em razão do art. 117, inciso X, da Lei nº 8.112, de 1990."
+     "x": "Cumpre esclarecer que a locação de imóvel próprio pela pessoa física constitui ato de administração do patrimônio pessoal. Assim, permanecendo a atividade nesses limites, não se vislumbra incompatibilidade material com o cargo de {{cargo}} e com as atividades desempenhadas {{g:pelo servidor|pela servidora}}, à luz do art. 5º, inciso III, da Lei nº 12.813, de 2013."
     },
     {
      "t": "p",
-     "x": "Caso pessoa ou empresa com quem {{g:o servidor|a servidora}} se relacione na atividade privada figure em procedimento ou processo sob sua atuação na RFB, deverá declarar-se {{g:impedido|impedida}} e comunicar o fato à chefia imediata."
+     "x": "A situação seria diversa se a locação fosse explorada mediante organização empresarial, sob gerência {{g:do servidor|da servidora}}, hipótese em que incidiria a proibição do art. 117, inciso X, da Lei nº 8.112, de 11 de dezembro de 1990:"
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 117. Ao servidor é proibido:",
+      "(...)",
+      "X - participar de gerência ou administração de sociedade privada, personificada ou não personificada, exercer o comércio, exceto na qualidade de acionista, cotista ou comanditário;"
+     ]
     },
     {
      "t": "p",
-     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
+     "x": "Todavia, chamamos a atenção para o fato de que {{g:o servidor consulente|a servidora consulente}} deve se abster de atuar em quaisquer procedimentos e processos que tramitem na RFB envolvendo locatários, administradoras ou outras pessoas com as quais se relacione em razão da locação, devendo declarar-se {{g:impedido|impedida}} e comunicar o fato à chefia imediata."
+    },
+    {
+     "t": "p",
+     "x": "Com relação aos incisos I, II, IV, V, VI e VII do art. 5º da Lei nº 12.813, de 2013, verifica-se que neles são descritas situações que só podem ser aferidas quando do exercício efetivo da atividade. Assim, cabe {{g:ao servidor|à servidora}} impedir sua ocorrência."
+    },
+    {
+     "t": "p",
+     "x": "Outrossim, necessário frisar que a compatibilidade de horários é requisito imprescindível para a realização de qualquer atividade privada concomitante com o cargo público."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
     }
    ]
   }

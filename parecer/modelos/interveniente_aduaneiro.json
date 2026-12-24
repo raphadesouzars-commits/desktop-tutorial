@@ -21,9 +21,9 @@
    "quandoUsar": "Servidor que pretende importar ou exportar com finalidade comercial, ainda que em nome de familiar, ou prestar serviços a despachante, importador, exportador, transportador ou agente de carga.",
    "fonte": "redação nova, sem parecer da COGER de referência; validar",
    "assunto": "Consulta SeCI.",
-   "ementaTitulo": "COMÉRCIO EXTERIOR.",
+   "ementaTitulo": "ATUAÇÃO NO COMÉRCIO EXTERIOR.",
    "ementa": [
-    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Configura conflito de interesses."
+    "Exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}. Configura conflito de interesses."
    ],
    "campos": [
     {
@@ -44,16 +44,18 @@
    "corpo": [
     {
      "t": "p",
-     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+     "x": "Nos termos do inciso I do art. 3º da Lei nº 12.813, de 16 de maio de 2013, conflito de interesses é a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. Sua verificação, portanto, deve ser realizada caso a caso, levando-se em consideração as especificidades de cada situação concreta."
+    },
+    {
+     "t": "p",
+     "x": "A referida Lei também estabelece as situações que configuram conflito de interesses durante o exercício de cargo ou emprego no âmbito do Poder Executivo federal, com destaque para as seguintes:"
     },
     {
      "t": "cit",
      "x": [
       "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
       "I - divulgar ou fazer uso de informação privilegiada, em proveito próprio ou de terceiro, obtida em razão das atividades exercidas;",
-      "(...)",
       "II - exercer atividade que implique a prestação de serviços ou a manutenção de relação de negócio com pessoa física ou jurídica que tenha interesse em decisão do agente público ou de colegiado do qual este participe;",
-      "(...)",
       "III - exercer, direta ou indiretamente, atividade que em razão da sua natureza seja incompatível com as atribuições do cargo ou emprego, considerando-se como tal, inclusive, a atividade desenvolvida em áreas ou matérias correlatas;",
       "(...)",
       "V - praticar ato em benefício de interesse de pessoa jurídica de que participe o agente público, seu cônjuge, companheiro ou parentes, consanguíneos ou afins, em linha reta ou colateral, até o terceiro grau, e que possa ser por ele beneficiada ou influir em seus atos de gestão;"
@@ -61,7 +63,15 @@
     },
     {
      "t": "p",
-     "x": "Os intervenientes no comércio exterior são habilitados, controlados e fiscalizados pela RFB. A participação do servidor em operações dessa natureza, diretamente ou por intermédio de familiar, coloca-o na posição de interessado em matéria sob controle do órgão, com acesso potencial a critérios de seleção, valores e dados de concorrentes."
+     "x": "Pelo teor das informações prestadas, depreende-se que a atividade pretendida {{g:pelo servidor|pela servidora}} está relacionada a operações de comércio exterior. Segundo o § 2º do art. 76 da Lei nº 10.833, de 29 de dezembro de 2003, com redação dada pela Lei nº 13.043, de 13 de novembro de 2014, são intervenientes nas operações de comércio exterior, entre outros, o importador, o exportador, o despachante aduaneiro e seus ajudantes, o transportador e o agente de carga."
+    },
+    {
+     "t": "p",
+     "x": "Esses intervenientes são habilitados, controlados e fiscalizados pela RFB. A participação {{g:do servidor|da servidora}} em operações dessa natureza, diretamente ou por intermédio de familiar, {{g:o|a}} coloca na posição de {{g:interessado|interessada}} em matéria sob controle do órgão, o que configura atividade em área correlata às atribuições do cargo, hipótese do inciso III do art. 5º."
+    },
+    {
+     "t": "p",
+     "x": "Além disso, a prestação de serviços a esses intervenientes pode implicar relação de negócio com quem tenha interesse em decisão {{g:do servidor|da servidora}} (inciso II), assim como a participação por meio de pessoa jurídica, própria ou de familiar, pode ensejar a prática de ato em benefício dessa pessoa jurídica (inciso V)."
     },
     {
      "t": "p",
@@ -69,7 +79,11 @@
     },
     {
      "t": "p",
-     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}}, concomitante com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º da Lei nº 12.813, de 2013."
+     "x": "A propósito, o acesso potencial a critérios de seleção, valores de operações e dados de concorrentes, em razão das atribuições do cargo, pode representar uma vantagem competitiva {{g:ao servidor|à servidora}}, dentre outras facilitações e favorecimentos contrários ao interesse público, situação de risco relacionada ao inciso I do mesmo artigo."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º, especialmente do inciso III, da Lei nº 12.813, de 2013."
     }
    ]
   }

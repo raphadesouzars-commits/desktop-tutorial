@@ -1,0 +1,127 @@
+/* ---------- montagem do texto: nome da atividade, um bloco de análise por atividade, ementa por resultado ---------- */
+const juntaE = l => l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0] || "";
+const letraMin = s => /^[A-ZÀ-Ý][a-zà-ÿ]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
+const INF = "\\p{L}{2,}(?:ar|er|ir|or)";
+const NOMINAL = {vender: "venda", revender: "revenda", produzir: "produção", criar: "criação", fabricar: "fabricação", elaborar: "elaboração", organizar: "organização", administrar: "administração", gravar: "gravação", traduzir: "tradução", alugar: "locação", locar: "locação", gerenciar: "gerência", desenvolver: "desenvolvimento", avaliar: "avaliação", revisar: "revisão", importar: "importação", exportar: "exportação", transportar: "transporte", instalar: "instalação", representar: "representação"};
+/* "Atuar como mediador" -> "mediador"; "vender doces" -> "venda de doces". Com mais de um verbo, mantém o infinitivo, que os pareceres também usam ("a atividade de ministrar aulas") */
+const OUTRO_VERBO = new RegExp("(?:\\be|\\bou|,) (?:" + INF + ")(?![\\p{L}])", "iu");
+function nominal(t){
+  let s = letraMin(semPretensao(String(t).replace(/\s+/g, " ").trim()).replace(/[.;,:\s]+$/, ""));
+  s = s.replace(/^(?:exercer|desempenhar) (?:as? |o )?(?:atividades?|fun[çc][ãa]o|cargo|encargo) (?:de|como) (?!\p{L}+[aei]r(?![\p{L}]))/iu, "");
+  if (OUTRO_VERBO.test(s)) return s;   // "ministrar aulas e orientar casos": trocar só o primeiro verbo quebraria a frase
+  s = s.replace(/^(exercer|desempenhar|realizar|desenvolver) (?:as? |o )?(?:atividades?|fun[çc][ãa]o|cargo|encargo|profiss[ãa]o|of[íi]cio)(?: privadas?| remuneradas?)? (?:de|como) /i, "").replace(/^(?:exercer|praticar) [ao]s? /i, "").replace(/^(?:atuar|trabalhar) como /i, "").replace(/^ser (?!contrat|remuner)/i, "").replace(/^(?:ministrar|dar|proferir|lecionar) (?=(?:aulas?|cursos?|palestras?|treinamentos?|oficinas?|mentorias?)\b)/i, "").replace(/^prestar (?=consultoria|assessoria|mentoria|assist[êe]ncia)/i, "").replace(/^prestar servi[çc]os? /i, "prestação de serviços ");
+  const m = s.match(/^(\p{L}+) (?:(os|as|o|a) )?(.+)$/u);
+  if (m && NOMINAL[m[1]] && !/^(?:em|para|por|com|n[ao]s?|pel[ao]s?|de|d[ao]s?)\b/i.test(m[3])) s = `${NOMINAL[m[1]]} d${m[2] || "e"} ${m[3]}`;
+  return letraMin(s);
+}
+/* como o parecer cita a atividade: o nome da ficha, a forma nominal do que o pedido diz ou, se for um relato, o próprio trecho entre aspas */
+function nomeAtv(rot){
+  const f = fichaDe(rot); if (f && f.nome) return lit(letraMin(f.nome.replace(/[.;,:\s]+$/, "")));
+  const n = nominal(f && f.desc || rot);
+  return f || n.length <= 110 && !/\b(eu|meus?|minhas?|sou|pretendo|gostaria|tenho|estou|consulto)\b/i.test(n) ? lit(n) : `“${lit(String(rot).trim().replace(/[.;]+$/, ""))}”`;
+}
+const fechaAposto = n => /,/.test(n) && !/”$/.test(n) ? n + "," : n;
+const juntaNomes = l => l.length > 1 && l.some(x => /,| e /.test(x)) ? l.slice(0, -1).join("; de ") + "; e de " + l[l.length - 1] : juntaE(l);
+/* título da ementa: só o núcleo do nome */
+const tituloDe = n => { let t = n.replace(/[“”]/g, ""); if (t.length > 100){ const ps = t.split(/(?=, | para | mediante | por meio )/); t = ""; for (const p of ps){ if (t.length >= 25) break; t += p; } t = t.replace(/[,\s]+$/, ""); } return t.toUpperCase() + "."; };
+const incisosMarcados = () => ROMANOS.filter((_, i) => $("inc" + i).checked);
+const nosTermos = lista => { const l = lista && lista.length ? lista : incisosMarcados(); return l.length ? `nos termos do art. 5º, ${l.length > 1 ? "incisos" : "inciso"} ${juntaE(l)}, da Lei nº 12.813, de 2013` : "nos termos da Lei nº 12.813, de 2013"; };
+const COGEP = "Coordenação-Geral de Gestão de Pessoas da Receita Federal do Brasil (Cogep/RFB)";
+
+/* itens do pedido tratados por uma parte do parecer e os fundamentos da lógica em uso para cada um */
+const itensDaParte = pt => porItemAtivo() ? itensPedido.map((it, k) => ({it, k})).filter(({it}) => pt.a === atv ? !it.outra && it.comp : (it.outra || "").split("/")[0] === pt.a.id) : [];
+const usoDe = it => LOGICA.uso.find(u => u.rot === it.rot && u.res === it.res);
+/* incisos que os fundamentos daquela atividade transcrevem, limitados aos marcados no enquadramento */
+function incisosDe(it){
+  const u = usoDe(it), pt = partes().find(p => itensDaParte(p).some(x => x.it === it)), bl = u ? u.paras.filter(x => x.cit).map(x => x.cit) : pt ? pt.v.corpo.filter(b => b.t === "cit").map(b => b.x) : [];
+  const l = ROMANOS.filter(r => bl.some(x => /art\. 5º configura/i.test(x[0]) && x.some(y => new RegExp("^\\s*" + r + "\\s*[-–]").test(y)))), m = l.filter(r => incisosMarcados().includes(r));
+  return m.length ? m : l;
+}
+/* o texto do modelo sai quando a análise de todas as atividades dele foi redigida para o caso concreto: um só bloco por atividade */
+const substituida = pt => { const l = itensDaParte(pt); return l.length > 0 && l.every(({it}) => usoDe(it)) || porItemAtivo() && pt.v.id === "__livre__" && !(valoresCampos.fundamentos || "").trim() && LOGICA.uso.length > 0; };
+const partesTexto = () => partes().filter(pt => !substituida(pt));
+
+/* frase com campo opcional vazio que ficaria quebrada ("concedida pela, nos moldes do,"): o parágrafo sai e a conferência avisa */
+let OMITIDOS = [];
+const RE_QUEBRA = /“\s*”|"\s*"|\(\s*\)|(?:^|\s)(?:d[aeo]s?|pel[ao]s?|em|n[ao]s?|ao?s?|moldes d[eo])\s*[,.;:](?!\d)/i;
+function semDado(b){
+  const cs = (Array.isArray(b.x) ? b.x.join(" ") : b.x).match(/\{\{(?!g:)(.*?)\}\}/g) || [], v = cs.map(c => todosCampos().find(k => k.id === c.slice(2, -2))).filter(c => c && c.obrigatorio === false && !(valoresCampos[c.id] || "").trim());
+  return v.length ? v.map(c => c.rotulo) : null;
+}
+const concorda = x => x.replace(/\bpara a (?!mulher|militar|popular|titular|particular)(?=\p{L}{2,}[aei]r(?![\p{L}]))/gu, "para ");
+
+/* transcrições: o mesmo dispositivo entra uma vez; a frase que o anunciava passa a remeter à transcrição anterior */
+/* junta as transcrições do art. 5º em uma só, na primeira vez em que aparece, com todos os incisos citados no parecer */
+function unirArt5(fund){
+  const linhas = b => b.x.flatMap(l => l.split("\n")).map(l => l.trim()).filter(Boolean), inciso = l => (l.match(/^[“"]?([IV]+)\s*[-–—]/) || [])[1], salto = l => /^[“"]?\(?\s*(\.{3}|…)\s*\)?[”"]?$/.test(l);
+  const alvo = fund.filter(b => { if (b.t !== "cit") return false; const l = linhas(b); return /^art 5o? configura conflito/.test(norm(l[0]).replace(/[^a-z0-9]+/g, " ").trim()) && l.slice(1).every(x => salto(x) || ROMANOS.includes(inciso(x))); });
+  if (alvo.length < 2) return fund;
+  const tem = {}; alvo.forEach(b => linhas(b).slice(1).forEach(l => { const r = inciso(l); if (r && !tem[r]) tem[r] = l.replace(/^[“"]|[”"]$/g, ""); }));
+  const rs = ROMANOS.filter(r => tem[r]), x = [linhas(alvo[0])[0].replace(/^[“"]/, "")]; rs.forEach((r, k) => { const i = ROMANOS.indexOf(r); if (i > (k ? ROMANOS.indexOf(rs[k - 1]) + 1 : 0)) x[x.length - 1] += "\n(...)"; x.push(tem[r]); });
+  return fund.map(b => alvo.includes(b) ? {...b, x: x.slice()} : b);   // as repetidas ficam iguais à primeira e saem em semRepetir
+}
+function semRepetir(fund){
+  fund = unirArt5(fund);
+  const vistas = new Set(), out = []; let conceito = false;
+  for (const b of fund){
+    if (b.t === "p"){
+      const n = norm(b.x); if (/no inciso i do art(igo|\.) 3º?o?, conceitua conflito/.test(n)){ if (conceito) continue; conceito = true; }
+      out.push(b); continue;
+    }
+    if (b.t !== "cit"){ out.push(b); continue; }
+    const ls = b.x.flatMap(l => l.split("\n")).map(l => norm(l).replace(/[^a-z0-9]+/g, " ").trim()).filter(l => l.length > 3).map(l => l.slice(0, 70)), ch = ls[0] + "|";
+    if (/^art 5 configura conflito/.test(ls[0]) && ls.every(l => vistas.has(ch.slice(0, 25) + l))){
+      const a = out[out.length - 1]; if (a && a.t === "p" && /:\s*$/.test(a.x)) a.x = a.x.replace(/:\s*$/, ", conforme o dispositivo acima transcrito.");
+      continue;
+    }
+    if (/^art 5 configura conflito/.test(ls[0])) ls.forEach(l => vistas.add(ch.slice(0, 25) + l));
+    out.push(b);
+  }
+  return out;
+}
+
+/* abertura dos fundamentos quando o pedido traz várias atividades */
+const aberturaItens = () => [`Pelo teor ${$("tipo") && $("tipo").value === "consulta" ? "da consulta" : "do pedido"}, depreende-se que {{g:o servidor|a servidora}} pretende exercer as seguintes atividades, concomitantemente com o cargo de {{cargo}}: ${itensPedido.map(i => `${i.letra}) ${nomeAtv(i.rot)}`).join("; ")}. Considerando a diversidade dos objetivos, as atividades serão analisadas separadamente.`];
+
+/* ementa de pedido com várias atividades: um parágrafo por resultado, com o nome de cada uma */
+function ementaItens(d){
+  const g = new Map(); itensPedido.forEach(i => { const k = i.res === "conflito" ? "conflito/" + incisosDe(i).join() : i.res === "outro" ? "outro/" + i.motivo : i.res || "pend/" + i.letra; (g.get(k) || g.set(k, []).get(k)).push(i); });
+  const no = l => juntaNomes(l.map(i => nomeAtv(i.rot))), ex = l => `o exercício ${l.length > 1 ? "das atividades" : "da atividade"} de ${no(l)}`;
+  const F = {sem_conflito: l => `Não configura conflito de interesses ${ex(l)}.`, sem_conflito_ressalvas: l => `Não configura conflito de interesses, desde que observadas as ressalvas, ${ex(l)}.`,
+    conflito: l => `Configura conflito de interesses ${ex(l)}, ${nosTermos(ROMANOS.filter(r => l.some(i => incisosDe(i).includes(r))))}.`, outro: l => `Não pode ser autorizado ${ex(l)}, em razão de ${lit(l[0].motivo.trim()) || "impedimento de outra ordem"}.`,
+    complementar: l => `Necessidade de complementação das informações quanto ${l.length > 1 ? "às atividades" : "à atividade"} de ${no(l)}.`, nao_tratada: l => `Não ${l.length > 1 ? "são objeto deste Parecer as atividades" : "é objeto deste Parecer a atividade"} de ${no(l)}.`};
+  return [preencher(`${d.tipo === "pedido" ? "Pedido de autorização para o exercício" : "Consulta sobre o exercício"} de atividades privadas concomitantemente com o cargo de {{cargo}}.`, d)].concat([...g].map(([k, l]) => F[k.split("/")[0]] ? F[k.split("/")[0]](l) : `${falta("conclusão do item " + k.slice(5))}: ${no(l)}.`));
+}
+/* conclusão de cada atividade */
+function fraseItem(it){
+  const nome = `o exercício da atividade de ${fechaAposto(nomeAtv(it.rot))} `;
+  return ({sem_conflito: nome + "não configura conflito de interesses, nos termos da Lei nº 12.813, de 2013", sem_conflito_ressalvas: nome + "não configura conflito de interesses, desde que observadas as ressalvas acima expostas",
+    conflito: nome + "configura conflito de interesses, " + nosTermos(incisosDe(it)), outro: nome + "não pode ser autorizado nos termos pretendidos, em razão de " + (lit(it.motivo.trim()) || falta("fundamento do impedimento, item " + it.letra)),
+    complementar: nome + "não pode ser avaliado com as informações prestadas, sendo necessária a complementação do pedido", nao_tratada: nome + "não é objeto do presente Parecer"})[it.res] || nome + falta("conclusão do item " + it.letra);
+}
+/* lacunas do pedido, para a devolução */
+function lacunas(){
+  const rots = porItemAtivo() ? itensPedido.filter(i => i.res === "complementar").map(i => i.rot) : [textoPrincipal()], n = juntaNomes(rots.map(nomeAtv));
+  return `em que consiste e como será exercida a atividade de ${n}; se haverá participação em sociedade e, nesse caso, se com gerência ou administração; e quem contratará ou será atendido, informando se tem processo, contrato ou outro interesse na RFB`;
+}
+const devolucao = () => `Dessa forma, propõe-se o retorno dos autos à ${COGEP}, para que seja oportunizado {{g:ao interessado|à interessada}} complementar as informações inicialmente prestadas, ${[vari].concat(extras.map(e => e.v)).some(v => v && v.id === "informacoes_insuficientes") ? "a fim de suprir as lacunas apontadas nos fundamentos acima" : "esclarecendo: " + lacunas()}.`;
+
+/* situações cujo texto narra um caso específico. Se a ficha descreve outra coisa (ex.: "artes plásticas, com exposição" para esculturas de gelo em festas),
+   a conclusão do modelo permanece, mas os fundamentos passam a tratar da atividade do pedido */
+const NARRA = {"artes_plasticas_ilustracao/artes_plasticas_exposicao_venda": /exposic|galeria|vernissage/, "ator_audiovisual/": /\bator(es)?\b|atriz|figura(nte|cao)|filme|novela|teatr|cinema|\bseries?\b/, "tecnico_esportivo/": /\btrein|\btecnic[oa] d|instrut|preparador/,
+  "escritor/": /\blivros?\b|romance|\bcontos\b|poesia|e-?books?|\bobras?\b|escritor/, "investigacao_particular/": /investiga\w* (particular|privad)|detetive|localiza\w* (de )?(pessoas|bens|devedor)|patrimoni/, "turismo/": /excurs|turis|viage|viaja|\bguia\b/, "turismo/turismo_compras_conflito": /compras|exterior|paragua/,
+  "presidente_entidade/presidente_i": /relig|igreja|templo|paroqui|culto|pastor/, "tesoureiro/tesoureiro_": /relig|igreja|templo|paroqui|culto|pastor|macon/, "direcao_associacao/": /associa|entidade|clube|instituto|\bong\b/};
+const destoa = (pt, f) => { const k = pt.a.id + "/" + pt.v.id, t = norm([f.desc, f.nome, f.papel, f.trecho].filter(Boolean).join(" ")); return Object.entries(NARRA).some(([p, r]) => k.startsWith(p) && !r.test(t)); };
+let ADAPT = {sig: "", v: {}};
+function adaptar(pt){
+  if (!FICHA.u || pt.v.id === "__livre__" || !["sem_conflito_ressalvas", "sem_conflito", "conflito"].includes(pt.v.resultado) || pt.v.original) return pt;
+  const its = itensDaParteCrua(pt); if (porItemAtivo() && its.length !== 1) return pt;
+  const rot = its.length ? its[0].rot : textoPrincipal(), f = fichaDe(rot); if (!f || !destoa(pt, f)) return pt;
+  const sig = JSON.stringify([FICHA.u.ats, FICHA.u.func, itensPedido.map(i => i.res), incisosMarcados()]); if (ADAPT.sig !== sig) ADAPT = {sig, v: {}};
+  const k = pt.a.id + "/" + pt.v.id + "/" + rot;
+  if (!ADAPT.v[k]){ const L = logica(rot); if (!L || pt.v.resultado === "conflito" && !L.H.some(h => h.res === "conflito")) ADAPT.v[k] = pt.v;
+    else { const nome = nomeAtv(rot), corpo = parasLogica(L, pt.v.resultado === "conflito" ? "conflito" : "sem_conflito_ressalvas", rot).map(x => x.cit ? {t: "cit", x: x.cit} : {t: "p", x}).concat({t: "p", x: ""});
+      ADAPT.v[k] = {...efetiva({a: pt.a, rot: nome, res: pt.v.resultado, v: {...pt.v, resultado: "x", corpo}}), trocada: "", adaptada: true, campos: [], ementaTitulo: "LEI DE CONFLITO DE INTERESSES. " + tituloDe(nome)}; } }
+  return {...pt, v: ADAPT.v[k]};
+}
+const itensDaParteCrua = pt => porItemAtivo() ? itensPedido.filter(it => pt.a === atv ? !it.outra && it.comp : (it.outra || "").split("/")[0] === pt.a.id) : [];

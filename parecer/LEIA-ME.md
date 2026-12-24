@@ -6,6 +6,8 @@ O arquivo `gerador-parecer-conflito-v2.html` (na raiz) é montado a partir desta
 - `app.src.html` – tela, prévia e geração do Word
 - `app.casos.js` – casos guardados, desfazer, quadro "Falta preencher", edição na prévia, favoritos e tempos
 - `app.ficha.js` – ficha do pedido preparada com o Copilot antes da análise
+- `app.texto.js` – montagem do texto: nome da atividade, blocos por atividade, ementa, retorno à Cogep
+- `correcoes_texto.json` – correções de português feitas em textos autênticos (usadas pela regressão)
 - `app.logica.js` – lógica para casos sem antecedente e decisões da CGU para outros órgãos
 - `app.juizo.js` e `juizo.json` – o que o gerador presume e o que deixa para o parecerista (regras editadas em `gerar_juizo.py`)
 - `novos_modelos.py` – gera os modelos de redação nova, sem parecer da COGER de referência (**a validar pela COGER**)
@@ -41,6 +43,22 @@ Também há aviso para mais de uma atividade em texto corrido e pergunta sobre o
 Pedido vago recebe a conclusão "Faltam informações". As regras são sinais de texto: não substituem a leitura do caso.
 
 Para mudar uma regra: edite `gerar_juizo.py` e rode `python3 parecer/gerar_juizo.py && python3 parecer/build.py`.
+
+## Texto no padrão da Receita (versão 2.5)
+
+Base: leitura dos textos autênticos da Coger e de 24 pareceres completos.
+
+- **Uma análise por atividade**, com subtítulo (II.1, II.2…). O art. 5º é transcrito uma vez.
+- **Ementa** com um parágrafo por resultado. Atividades com incisos diferentes ficam em parágrafos diferentes.
+- **Nome da atividade** em forma nominal ("aulas particulares de matemática"). Vem da ficha e pode ser editado.
+- **Fatos do caso.** A ficha traz a relação com a função, o interesse na RFB e a alegação do servidor. As frases são editáveis e entram nos fundamentos. Frase com opinião sobre conflito ou citação de lei é descartada.
+- **Mesmos incisos** nos fundamentos, na ementa e na conclusão, quando o texto vem da lógica.
+- **Modelo que narra outro caso** (ex.: exposição de artes para escultura em festas) é substituído por fundamentos do pedido, com aviso na conferência. Só ocorre com ficha.
+- **Informação insuficiente** gera retorno à Cogep, com o que falta esclarecer.
+- **Sem remessa à CGU.** O encaminhamento é à Comissão de Ética da RFB. O texto pode ser alterado nas configurações.
+- **Trecho com dado opcional em branco** é omitido, com aviso.
+
+Os textos marcados como redação nova ainda dependem de validação da Coger.
 
 ## Lógica para casos sem antecedente (versão 2.4)
 

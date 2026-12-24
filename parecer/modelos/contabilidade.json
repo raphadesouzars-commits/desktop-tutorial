@@ -25,7 +25,7 @@
    "assunto": "Consulta SeCI.",
    "ementaTitulo": "EXERCÍCIO DA CONTABILIDADE.",
    "ementa": [
-    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Configura conflito de interesses."
+    "Exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}. Configura conflito de interesses."
    ],
    "campos": [
     {
@@ -39,7 +39,7 @@
    "corpo": [
     {
      "t": "p",
-     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, estabelece que a avaliação de eventual incompatibilidade entre o exercício de atividade privada e do cargo público deve pautar-se precipuamente pela natureza da atividade particular:"
     },
     {
      "t": "cit",
@@ -51,7 +51,7 @@
     },
     {
      "t": "p",
-     "x": "A contabilidade é atividade expressamente declarada incompatível com as atribuições dos cargos da Carreira:"
+     "x": "Conforme se depreende do pedido, a atividade pretendida {{g:pelo servidor|pela servidora}} insere-se no exercício da contabilidade. Analisando o teor da consulta sob o prisma do inciso III do art. 5º da referida Lei, verifica-se que essa atividade, por si só, é materialmente incompatível com o cargo ocupado. A Portaria RFB nº 444, de 23 de março de 2015, dispõe de maneira expressa tal entendimento:"
     },
     {
      "t": "cit",
@@ -65,11 +65,23 @@
     },
     {
      "t": "p",
-     "x": "A incompatibilidade decorre da natureza da atividade e não depende do porte dos clientes, de remuneração ou de a atuação ocorrer fora do horário de expediente. A abstenção em casos determinados não é suficiente para afastá-la, pois a matéria contábil está na base das atividades da RFB."
+     "x": "Cumpre ressaltar que essa Portaria não cria, não inova, não limita, não altera e não extingue direito, sendo uma norma meramente declaratória, harmonizada com a tutela preventiva que se extrai do art. 4º da Lei nº 12.813, de 2013."
     },
     {
      "t": "p",
-     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}}, concomitante com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º da Lei nº 12.813, de 2013."
+     "x": "A incompatibilidade decorre da própria natureza da atividade, uma vez que a matéria contábil está na base das atividades desenvolvidas pela RFB. Independe, portanto, do porte dos clientes, da existência de remuneração e de a atuação ocorrer fora do horário de expediente."
+    },
+    {
+     "t": "p",
+     "x": "A propósito, as informações a que {{g:o servidor|a servidora}} pode ter acesso em razão do cargo, tais como o conhecimento da situação patrimonial e financeira das empresas e de eventuais procedimentos fiscais a que estas podem estar submetidas em determinado momento, podem representar uma vantagem competitiva no exercício da contabilidade."
+    },
+    {
+     "t": "p",
+     "x": "Desse modo, a abstenção de atuar em casos determinados não é suficiente para afastar a incompatibilidade, que se verifica em relação às atribuições do cargo e tem sua configuração vinculada à integral extensão dessas atribuições, independentemente das condições momentâneas de lotação e de exercício."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}, configura conflito de interesses, nos termos do inciso III do art. 5º da Lei nº 12.813, de 2013."
     }
    ]
   },
@@ -80,9 +92,9 @@
    "quandoUsar": "Servidor que pretende orientar ou assessorar contribuintes em matéria tributária ou aduaneira, revisar apurações, preparar pedidos de restituição ou compensação, defesas ou respostas a intimações, ainda que sem assinar os documentos.",
    "fonte": "redação nova, sem parecer da COGER de referência; validar",
    "assunto": "Consulta SeCI.",
-   "ementaTitulo": "CONSULTORIA TRIBUTÁRIA.",
+   "ementaTitulo": "CONSULTORIA E ASSESSORIA TRIBUTÁRIA.",
    "ementa": [
-    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Configura conflito de interesses."
+    "Exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}. Configura conflito de interesses."
    ],
    "campos": [
     {
@@ -103,24 +115,29 @@
    "corpo": [
     {
      "t": "p",
-     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública."
+    },
+    {
+     "t": "p",
+     "x": "A referida Lei também estabelece as situações que configuram conflito de interesses durante o exercício de cargo ou emprego no âmbito do Poder Executivo federal, com destaque para as seguintes:"
     },
     {
      "t": "cit",
      "x": [
       "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
       "I - divulgar ou fazer uso de informação privilegiada, em proveito próprio ou de terceiro, obtida em razão das atividades exercidas;",
-      "(...)",
       "II - exercer atividade que implique a prestação de serviços ou a manutenção de relação de negócio com pessoa física ou jurídica que tenha interesse em decisão do agente público ou de colegiado do qual este participe;",
-      "(...)",
       "III - exercer, direta ou indiretamente, atividade que em razão da sua natureza seja incompatível com as atribuições do cargo ou emprego, considerando-se como tal, inclusive, a atividade desenvolvida em áreas ou matérias correlatas;",
-      "(...)",
       "IV - atuar, ainda que informalmente, como procurador, consultor, assessor ou intermediário de interesses privados nos órgãos ou entidades da administração pública direta ou indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios;"
      ]
     },
     {
      "t": "p",
-     "x": "Assessorar contribuintes em matéria tributária ou aduaneira é atividade em matéria idêntica à das atribuições da RFB, em favor de quem tem interesse em decisões do órgão. O fato de o servidor não assinar documentos, não se apresentar perante a repartição ou alegar suspeição em casos determinados não elimina o risco, porque o conhecimento empregado e o interesse atendido permanecem os mesmos."
+     "x": "Do relatado verifica-se que {{g:o consulente|a consulente}} pretende orientar ou assessorar contribuintes em matéria tributária ou aduaneira. De antemão, observa-se que a consultoria constitui atividade econômica regular, quando desempenhada nos limites da livre iniciativa privada. Essa atividade assume contornos infracionais, contudo, quando é exercida por agente público em área de conhecimento ou de atuação relacionada com as atribuições legais do cargo que ocupa."
+    },
+    {
+     "t": "p",
+     "x": "No caso em tela, a assessoria recairia sobre matéria idêntica à das atribuições da RFB e seria prestada a quem tem interesse em decisões do órgão, de forma que a atividade pretendida se enquadra na hipótese do inciso III do art. 5º e pode atrair, conforme a pessoa atendida, também a do inciso II."
     },
     {
      "t": "p",
@@ -128,7 +145,15 @@
     },
     {
      "t": "p",
-     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}}, concomitante com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º da Lei nº 12.813, de 2013."
+     "x": "Desse modo, tem-se que as informações privilegiadas a que {{g:o servidor|a servidora}} pode ter acesso em razão do cargo, quando contrapostas à natureza da atividade privada pretendida, representam um alto risco de que essa atuação se desenvolva com a utilização indevida de informações e de outras ferramentas restritas, disponíveis no exercício da função pública, em detrimento do interesse público, situação de que trata o inciso I."
+    },
+    {
+     "t": "p",
+     "x": "O fato de {{g:o servidor|a servidora}} não assinar documentos, não se apresentar perante a repartição ou alegar suspeição em casos determinados não elimina o risco, uma vez que o conhecimento empregado e o interesse atendido permanecem os mesmos. Ademais, o inciso IV do citado artigo alcança a atuação como procurador, consultor, assessor ou intermediário de interesses privados nos órgãos ou entidades da administração pública, ainda que informal."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º, especialmente do inciso III, da Lei nº 12.813, de 2013."
     }
    ]
   }

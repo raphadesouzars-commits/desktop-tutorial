@@ -129,9 +129,9 @@
    "quandoUsar": "A declaração não é do cônjuge, companheiro ou parente até o segundo grau, ou há contraprestação.",
    "fonte": "redação nova, sem parecer da COGER de referência; validar",
    "assunto": "Consulta SeCI.",
-   "ementaTitulo": "ELABORAÇÃO DE DECLARAÇÕES DE TERCEIROS.",
+   "ementaTitulo": "ELABORAÇÃO DE DECLARAÇÃO DE IMPOSTO DE RENDA DE TERCEIROS.",
    "ementa": [
-    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Configura conflito de interesses."
+    "Exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}. Configura conflito de interesses."
    ],
    "campos": [
     {
@@ -145,7 +145,11 @@
    "corpo": [
     {
      "t": "p",
-     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+     "x": "Nos termos do inciso I do art. 3º da Lei nº 12.813, de 16 de maio de 2013, conflito de interesses é a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. Sua verificação, portanto, deve ser realizada caso a caso, levando-se em consideração as especificidades de cada situação concreta."
+    },
+    {
+     "t": "p",
+     "x": "A referida Lei também estabelece as situações que configuram conflito de interesses durante o exercício de cargo ou emprego no âmbito do Poder Executivo federal, com destaque para as seguintes:"
     },
     {
      "t": "cit",
@@ -153,19 +157,46 @@
       "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
       "(...)",
       "II - exercer atividade que implique a prestação de serviços ou a manutenção de relação de negócio com pessoa física ou jurídica que tenha interesse em decisão do agente público ou de colegiado do qual este participe;",
-      "(...)",
       "III - exercer, direta ou indiretamente, atividade que em razão da sua natureza seja incompatível com as atribuições do cargo ou emprego, considerando-se como tal, inclusive, a atividade desenvolvida em áreas ou matérias correlatas;",
-      "(...)",
       "IV - atuar, ainda que informalmente, como procurador, consultor, assessor ou intermediário de interesses privados nos órgãos ou entidades da administração pública direta ou indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios;"
      ]
     },
     {
      "t": "p",
-     "x": "A elaboração de declarações de terceiros é prestação de assessoria em matéria própria das atribuições da RFB, a contribuintes com interesse em decisões do órgão. A incompatibilidade existe com ou sem remuneração e independe de registro profissional em contabilidade, atividade que a Portaria RFB nº 444, de 23 de março de 2015, declara incompatível com a Carreira."
+     "x": "Pelo teor das informações prestadas, depreende-se que {{g:o servidor|a servidora}} pretende elaborar declarações de terceiros, o que constitui prestação de assessoria em matéria própria das atribuições da RFB, a contribuintes com interesse em decisões do órgão."
     },
     {
      "t": "p",
-     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}}, concomitante com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º da Lei nº 12.813, de 2013."
+     "x": "Registre-se que, em consulta semelhante, esta Corregedoria adotou o seguinte entendimento, na Informação Coger/Codis/Diaco nº 215/2014:"
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Analisando especificamente sob o prisma do disposto no inciso III do art. 5º da Lei nº 12.813/2013, caso a atividade seja realizada por servidor, ainda que fora do ambiente e do horário de trabalho, mediante a cobrança de alguma contraprestação, pecuniária ou não, há afronta sobretudo ao princípio da lealdade, pois o servidor se utiliza do status e dos conhecimentos obtidos no órgão para obter vantagem pessoal, priorizando o interesse privado sobre o público.",
+      "(...)",
+      "Quando a declaração é elaborada sem qualquer tipo de contraprestação, apesar do dano à imagem do órgão ser bem inferior ao descrito no parágrafo anterior, há também ofensa ao princípio da moralidade. Desta forma, tal situação também é considerada conflitante."
+     ]
+    },
+    {
+     "t": "p",
+     "x": "O mesmo entendimento admite a elaboração da declaração, sem contraprestação, apenas para cônjuge ou companheiro e parentes até o segundo grau, situação diversa da que ora se analisa. Assim, a incompatibilidade existe com ou sem remuneração e independe de registro profissional em contabilidade."
+    },
+    {
+     "t": "p",
+     "x": "Ademais, a Portaria RFB nº 444, de 23 de março de 2015, inclui a contabilidade entre as atividades consideradas incompatíveis com as atribuições dos cargos da Carreira de Auditoria da Receita Federal do Brasil.",
+     "opc": {
+      "id": "portaria_444",
+      "rotulo": "Servidor da Carreira (a Portaria RFB nº 444/2015 não alcança cargo administrativo)",
+      "padrao": false
+     }
+    },
+    {
+     "t": "p",
+     "x": "Cabe ressaltar, por fim, que o acompanhamento da declaração perante a RFB, ainda que informal, também pode atrair a hipótese do inciso IV do art. 5º da Lei nº 12.813, de 2013, que veda a atuação como procurador, consultor, assessor ou intermediário de interesses privados nos órgãos ou entidades da administração pública."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º, especialmente do inciso III, da Lei nº 12.813, de 2013."
     }
    ]
   }

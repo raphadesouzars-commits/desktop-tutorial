@@ -31,13 +31,13 @@ function riscosFicha(f, id){
   l.leves = leves; return l;
 }
 function fichaPrompt(anexo, limite){
-  const nomes = anexo || limite >= 20000, cats = c => MODELOS.filter(m => m.id !== "generico").map(m => c ? `${m.id} (${m.nome})` : m.id + (DICA_CAT[m.id] ? ` (${DICA_CAT[m.id]})` : "")).join("; ");
+  const cats = c => MODELOS.filter(m => m.id !== "generico").map(m => c ? `${m.id} (${m.nome})` : m.id + (DICA_CAT[m.id] ? ` (${DICA_CAT[m.id]})` : "")).join("; ");
   const corpo = c => `Você prepara a ficha de um pedido de servidor da Receita Federal sobre atividade privada (Lei nº 12.813/2013). Só organize os FATOS. Não diga se há conflito.
 ${anexo ? "O pedido está no arquivo anexo (formulário SeCI). Se não houver anexo legível, responda apenas: SEM ANEXO." : "O pedido está no fim desta mensagem."}
 Responda só com este JSON:
 {"servidor":{"nome":"","matricula":"","cargo":"","unidade":"","tratamento":"o servidor|a servidora|nao_informado"},"tipo":"consulta|autorizacao",
-${anexo ? '"respostas":{"1":"cópia literal da resposta à pergunta 1","2":"...","3":"","4":"","5":"","6":"","7":"","8":"","9":""},\n' : ""}"atividades":[{"descricao":"verbo no infinitivo, até 150 caracteres","categoria":"id da lista","papel":"autônomo, empregado, sócio sem gerência, administrador, voluntário...","para_quem":"","relacao_com_rfb":"sim|nao|nao_informado","perante_orgao_publico":"sim|nao|nao_informado","decide_sobre_essa_pessoa":"sim|nao|nao_informado","assuntos":[],"detalhes":"outros fatos que pesam: remuneração, gerência, tema, público, frequência","trecho":"cópia literal"}],
-"funcao":{"descricao":"o que faz hoje na lotação","assuntos":[],"trecho":"cópia literal"},
+${anexo ? '"respostas":{"1":"cópia literal da resposta à pergunta 1","2":"...","3":"","4":"","5":"","6":"","7":"","8":"","9":""},\n' : ""}"atividades":[{"descricao":"verbo no infinitivo, até 150 caracteres","nome":"como o parecer citará a atividade depois de 'exercício da atividade de': substantivo, sem horário nem valor, até 80 caracteres. Ex.: aulas particulares de matemática; conselheiro fiscal de cooperativa","categoria":"id da lista","papel":"autônomo, empregado, sócio sem gerência, administrador, voluntário...","para_quem":"","relacao_com_rfb":"sim|nao|nao_informado","perante_orgao_publico":"sim|nao|nao_informado","decide_sobre_essa_pessoa":"sim|nao|nao_informado","assuntos":[],"detalhes":"remuneração, gerência, tema, público, frequência","relacao_com_a_funcao":"","interesse_na_rfb":"","alegacao":"","trecho":"cópia literal"}],
+"funcao":{"descricao":"o que faz hoje na lotação","atua":"completa 'o servidor atua ...'. Ex.: na conferência de bagagens, com acesso a dados de viajantes","assuntos":[],"trecho":"cópia literal"},
 "faltam":["informação ausente que mudaria a análise"],"ignorar":[{"trecho":"cópia literal","motivo":"passada|de parente|negada|contexto"}],"termos_busca":["até 8 termos, com sinônimos"]}
 Regras:
 1. Uma entrada para cada atividade que o servidor PRETENDE exercer ou situação sobre a qual pergunta, mesmo que venham na mesma frase. Etapas do mesmo trabalho são uma só atividade, salvo quando uma delas é feita perante órgão público ou tem outro papel (ex.: ser sócio e fazer a contabilidade são duas).
@@ -48,11 +48,15 @@ Regras:
 6. assuntos: só nomes da lista ASSUNTOS, pelo conteúdo do trabalho e não por palavra solta. Vazio se nenhum servir.
 7. categoria: a que descreve o que será feito. Se nenhuma descrever, "nenhuma". Se o pedido não diz qual é a atividade, "vaga".
 8. trecho: 4 a 25 palavras copiadas exatamente do pedido.
+9. Estas frases vão para o parecer: formais, em terceira pessoa, até 260 caracteres, só com fatos do pedido, sem opinião nem lei. Sem o fato, "".
+- relacao_com_a_funcao: o que liga a atividade à função. Ex.: "O servidor faz contagens de estoque em fiscalizações, a mesma matéria do serviço"
+- interesse_na_rfb: "O atacadista está sob fiscalização da equipe do servidor"
+- alegacao: argumento do servidor, para completar "a alegação de que ...": "a mensagem é educativa"
 ASSUNTOS: ${TEMAS_FICHA.join("; ")}
 CATEGORIAS: ${cats(c)}`;
   const ped = anexo ? "" : "\n\n=== PEDIDO ===\n" + [`Nome: ${$("nome").value.trim() || "não lido"}`, `Matrícula: ${$("matricula").value.trim() || "não lida"}`, `Cargo: ${dados().cargo || "não lido"}`].join("\n") + "\n"
     + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => [i, $("q" + i).value.trim()]).filter(x => x[1]).map(([i, r]) => `${i} - ${SECI[i - 1].replace(/ Se sim.*$/, "").slice(0, 110)}\n${r}`).join("\n");
-  const cheio = corpo(true) + ped; return nomes || cheio.length <= limite ? cheio : corpo(false) + ped;
+  const cheio = corpo(true) + ped; return limite >= 20000 || cheio.length <= limite ? cheio : corpo(false) + ped;
 }
 /* lê o JSON do Copilot (com ou sem texto em volta, com aspas curvas) */
 function jsonDoCopilot(t){
@@ -64,17 +68,18 @@ const soLetras = t => norm(String(t || "")).replace(/[^a-z0-9]+/g, " ").trim();
 function lerFicha(dado, transcrito){
   const tri = v => ({sim: "sim", nao: "nao"}[norm(String(v || "")).trim()] || "nao_informado"), txt = (v, n) => fichaLimpa(typeof v === "string" ? v.replace(/【[^】]*】/g, "") : "").slice(0, n || 400), lista = v => Array.isArray(v) ? v : [];
   const naoInf = t => /^(nao[ _]informad[oa]|n\/a|-|nenhum[a]?)$/.test(norm(t)) ? "" : t;
+  const frase = v => { const t = naoInf(txt(v, 320)).replace(/[.;\s]+$/, ""); return /conflito de interesse|\bart(igo|\.)|\binciso\b|\blei n/i.test(t) ? "" : t; };   // só fatos: opinião ou lei citada pelo Copilot não entra no parecer
   const temas = v => [...new Set(lista(v).map(x => TEMAS_FICHA.find(t => norm(t) === norm(String(x)).trim())).filter(Boolean))], ids = new Set(MODELOS.map(m => m.id));
   const tudo = " " + soLetras([1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => $("q" + i).value).join(" ")) + " ";
   const existe = t => { const ps = String(t || "").split(/\[?(?:\.\.\.|…)\]?/).map(soLetras).filter(p => p.length > 3); return ps.length > 0 && ps.every(p => tudo.includes(p)); };
   const ats = lista(dado.atividades).slice(0, 8).map(a => {
     const c = norm(String(a.categoria || "")).split(/[\s(]/)[0], tr = String(a.trecho || "").trim();
-    return {desc: txt(a.descricao, 200), cat: c === "vaga" ? "vaga" : ids.has(c) && c !== "generico" ? c : "", papel: naoInf(txt(a.papel, 120)), quem: naoInf(txt(a.para_quem, 160)), rfb: tri(a.relacao_com_rfb), orgao: tri(a.perante_orgao_publico), decide: tri(a.decide_sobre_essa_pessoa), assuntos: temas(a.assuntos), detalhes: naoInf(txt(a.detalhes, 400)), trecho: tr, achou: existe(tr)};
+    return {desc: txt(a.descricao, 200), nome: naoInf(txt(a.nome, 110)), nexo: frase(a.relacao_com_a_funcao), interesse: frase(a.interesse_na_rfb), alegacao: frase(a.alegacao).replace(/^(?:em que pese a alega[çc][ãa]o de )?que /i, ""), cat: c === "vaga" ? "vaga" : ids.has(c) && c !== "generico" ? c : "", papel: naoInf(txt(a.papel, 120)), quem: naoInf(txt(a.para_quem, 160)), rfb: tri(a.relacao_com_rfb), orgao: tri(a.perante_orgao_publico), decide: tri(a.decide_sobre_essa_pessoa), assuntos: temas(a.assuntos), detalhes: naoInf(txt(a.detalhes, 400)), trecho: tr, achou: existe(tr)};
   }).filter(a => a.desc);
   for (const a of ats) if (!a.cat){ const n = nucleos(a.desc)[0]; if (n){ a.cat = n.id; a.regra = true; } }   // o Copilot não achou o tipo: o gerador propõe, o parecerista confere
   if (!ats.length) return null;
   const f = dado.funcao || {}, ft = String(f.trecho || "").trim();
-  return {ats, func: {desc: txt(f.descricao, 400), assuntos: temas(f.assuntos), trecho: ft, achou: existe(ft)}, faltam: lista(dado.faltam).map(x => txt(x, 200)).filter(Boolean).slice(0, 8), ignorar: lista(dado.ignorar).map(x => ({trecho: txt(x && x.trecho, 200), motivo: txt(x && x.motivo, 60)})).filter(x => x.trecho).slice(0, 8),
+  return {ats, func: {desc: txt(f.descricao, 400), atua: frase(f.atua).replace(/^(?:[oa] servidora? )?atua /i, ""), assuntos: temas(f.assuntos), trecho: ft, achou: existe(ft)}, faltam: lista(dado.faltam).map(x => txt(x, 200)).filter(Boolean).slice(0, 8), ignorar: lista(dado.ignorar).map(x => ({trecho: txt(x && x.trecho, 200), motivo: txt(x && x.motivo, 60)})).filter(x => x.trecho).slice(0, 8),
     termos: lista(dado.termos_busca).map(x => txt(x, 60)).filter(Boolean).slice(0, 10), trat: {"o servidor": "m", "a servidora": "f"}[norm(String((dado.servidor || {}).tratamento || "")).trim()] || "", transcrito: !!transcrito, sig: sigRespostas()};
 }
 const fichaMsg = (t, erro) => { $("fichaMsg").innerHTML = t ? `<span class="${erro ? "ai-erro" : "ai-ok"}">${escH(t)}</span>` : ""; };
@@ -106,16 +111,16 @@ function desenharFicha(){
   const ass = (k, l) => l.length ? `<div class="chips">${l.map(x => `<button type="button" class="chip" data-tira="${k}" data-x="${escH(x)}" title="Retirar este assunto">${escH(x)} ✕</button>`).join("")}</div>` : '<p class="hint">Nenhum assunto da lista.</p>';
   box.innerHTML = `<div class="extra"><b>Ficha do pedido</b> <span class="badge ${FICHA.u ? "b-sem_conflito" : "b-outro"}">${FICHA.u ? "em uso na análise" : "aguardando sua conferência"}</span>`
     + (d.transcrito ? '<p class="aviso">As respostas do formulário foram copiadas pelo Copilot. Compare com o original antes de assinar: elas vão para o relatório do parecer.</p>' : "")
-    + d.ats.map((a, k) => `<div class="fat"><label>Atividade ${k + 1}</label><textarea rows="2" data-c="desc" data-k="${k}">${escH(a.desc)}</textarea><label>Tipo de atividade</label><select data-c="cat" data-k="${k}">${cats(a.cat)}</select>
+    + d.ats.map((a, k) => `<div class="fat"><label>Atividade ${k + 1}</label><textarea rows="2" data-c="desc" data-k="${k}">${escH(a.desc)}</textarea><label>Nome no parecer (“o exercício da atividade de …”)</label><input type="text" data-c="nome" data-k="${k}" value="${escH(a.nome || "")}" placeholder="${escH(nominal(a.desc || ""))}"><label>Tipo de atividade</label><select data-c="cat" data-k="${k}">${cats(a.cat)}</select>
       ${a.regra ? '<p class="aviso">Tipo proposto pelo gerador, porque o Copilot não encontrou um na lista. Confira.</p>' : a.cat ? "" : '<p class="aviso">Sem tipo na lista: a análise será redigida por você, ou escolha um tipo acima.</p>'}<p class="hint resumo">${escH(resumo(a))}</p>${a.achou ? "" : tre(a.trecho, false)}
       <details${a.cat && a.desc ? "" : " open"}><summary class="hint">Ver o trecho e corrigir os fatos</summary><label>Papel</label><input type="text" data-c="papel" data-k="${k}" value="${escH(a.papel)}" placeholder="não informado"><label>Para quem</label><input type="text" data-c="quem" data-k="${k}" value="${escH(a.quem)}" placeholder="não informado">
       <div class="tri"><div><label>Tem interesse na RFB?</label>${sel(k, "rfb", a.rfb)}</div><div><label>Atua perante órgão?</label>${sel(k, "orgao", a.orgao)}</div><div><label>Servidor decide sobre ela?</label>${sel(k, "decide", a.decide)}</div></div>
-      <label>Outros fatos</label><textarea rows="2" data-c="detalhes" data-k="${k}">${escH(a.detalhes)}</textarea><label>Assuntos</label>${ass(k, a.assuntos)}${a.achou ? tre(a.trecho, true) : ""}</details>${d.ats.length > 1 ? `<button type="button" class="lk" data-del="${k}">Retirar esta atividade</button>` : ""}</div>`).join("")
-    + `<div class="fat"><label>Função atual do servidor</label><textarea rows="2" data-c="func">${escH(d.func.desc)}</textarea><label>Assuntos</label>${ass("f", d.func.assuntos)}${tre(d.func.trecho, d.func.achou)}</div>`
+      <label>Relação com a função (vai para o parecer)</label><textarea rows="2" data-c="nexo" data-k="${k}">${escH(a.nexo || "")}</textarea><label>Interesse na RFB (vai para o parecer, se houver ligação)</label><textarea rows="2" data-c="interesse" data-k="${k}">${escH(a.interesse || "")}</textarea><label>Em que pese a alegação de que… (vai para o parecer)</label><textarea rows="2" data-c="alegacao" data-k="${k}">${escH(a.alegacao || "")}</textarea><label>Outros fatos</label><textarea rows="2" data-c="detalhes" data-k="${k}">${escH(a.detalhes)}</textarea><label>Assuntos</label>${ass(k, a.assuntos)}${a.achou ? tre(a.trecho, true) : ""}</details>${d.ats.length > 1 ? `<button type="button" class="lk" data-del="${k}">Retirar esta atividade</button>` : ""}</div>`).join("")
+    + `<div class="fat"><label>Função atual do servidor</label><textarea rows="2" data-c="func">${escH(d.func.desc)}</textarea><label>No parecer: “o servidor atua …”</label><textarea rows="2" data-c="atua">${escH(d.func.atua || "")}</textarea><label>Assuntos</label>${ass("f", d.func.assuntos)}${tre(d.func.trecho, d.func.achou)}</div>`
     + (d.faltam.length ? `<label>O pedido não informa</label><ul class="hint">${d.faltam.map(x => `<li>${escH(x)}</li>`).join("")}</ul>` : "")
     + (d.ignorar.length ? `<label>Deixado de fora da análise</label><ul class="hint">${d.ignorar.map(x => `<li>“${escH(x.trecho)}”${x.motivo ? " (" + escH(x.motivo) + ")" : ""}</li>`).join("")}</ul>` : "")
     + `<div class="links"><button type="button" id="fichaUsar">${FICHA.u ? "Atualizar a análise" : "Usar na análise"}</button><button type="button" class="sec" id="fichaDescartar">Descartar ficha</button></div></div>`;
-  box.querySelectorAll("[data-c]").forEach(e => e.onchange = () => { const c = e.dataset.c; if (c === "func") d.func.desc = fichaLimpa(e.value); else { const a = d.ats[+e.dataset.k]; a[c] = e.tagName === "SELECT" ? e.value : fichaLimpa(e.value); const r = e.closest(".fat").querySelector("p.resumo"); if (c === "cat") a.regra = false; if (r) r.textContent = resumo(a); } if (FICHA.u) fichaMsg("Ficha alterada. Clique em “Atualizar a análise”."); agendar(); });
+  box.querySelectorAll("[data-c]").forEach(e => e.onchange = () => { const c = e.dataset.c; if (c === "func") d.func.desc = fichaLimpa(e.value); else if (c === "atua") d.func.atua = fichaLimpa(e.value); else { const a = d.ats[+e.dataset.k]; a[c] = e.tagName === "SELECT" ? e.value : fichaLimpa(e.value); const r = e.closest(".fat").querySelector("p.resumo"); if (c === "cat") a.regra = false; if (r) r.textContent = resumo(a); } if (FICHA.u) fichaMsg("Ficha alterada. Clique em “Atualizar a análise”."); agendar(); });
   box.querySelectorAll("[data-tira]").forEach(b => b.onclick = () => { const o = b.dataset.tira === "f" ? d.func : d.ats[+b.dataset.tira]; o.assuntos = o.assuntos.filter(x => x !== b.dataset.x); if (FICHA.u) fichaMsg("Ficha alterada. Clique em “Atualizar a análise”."); desenharFicha(); agendar(); });
   box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { d.ats.splice(+b.dataset.del, 1); if (FICHA.u) fichaMsg("Ficha alterada. Clique em “Atualizar a análise”."); desenharFicha(); agendar(); });
   $("fichaUsar").onclick = usarFicha; $("fichaDescartar").onclick = () => { limparFicha(); LOC.termos = []; analisarDeNovo(); fichaMsg("Ficha descartada; a análise voltou a ler o formulário."); };

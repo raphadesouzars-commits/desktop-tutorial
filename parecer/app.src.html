@@ -337,7 +337,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
       <textarea id="encaminha" rows="2" data-cfg></textarea>
       <label for="ementaEnc">Última linha da ementa</label>
       <input type="text" id="ementaEnc" data-cfg>
-      <label for="encaminhaConflito">Parágrafo final quando há risco relevante (remessa à CGU)</label>
+      <label for="encaminhaConflito">Parágrafo final quando há risco relevante</label>
       <textarea id="encaminhaConflito" rows="3" data-cfg></textarea>
       <label for="ementaEncConflito">Última linha da ementa quando há risco relevante</label>
       <input type="text" id="ementaEncConflito" data-cfg>
@@ -508,8 +508,8 @@ const CFG_PADRAO = {
   orgao: "Corregedoria da Receita Federal do Brasil",
   encaminha: "Propõe-se o encaminhamento à Comissão de Ética da RFB.",
   ementaEnc: "Encaminhamento à Comissão de Ética da RFB para prosseguimento.",
-  encaminhaConflito: "Considerando a identificação de potencial conflito de interesses{{enquadramento}}, propõe-se o encaminhamento à Comissão de Ética da RFB para prosseguimento e remessa da solicitação à Controladoria-Geral da União, por meio do SeCI, acompanhada desta manifestação, conforme o disposto na Portaria Interministerial nº 333, de 19 de setembro de 2013.",
-  ementaEncConflito: "Encaminhamento à Comissão de Ética da RFB para prosseguimento e remessa à Controladoria-Geral da União.",
+  encaminhaConflito: "Propõe-se o encaminhamento dos autos à Comissão de Ética da RFB para prosseguimento, conforme o disposto na {{portaria_curta}}.",
+  ementaEncConflito: "Encaminhamento à Comissão de Ética da RFB para prosseguimento.",
   secoes: true,
   sigs: [
     {despacho:"", nome:"", cargo:"Auditor-Fiscal da Receita Federal do Brasil", funcao:"Membro do Grupo Nacional dos Pareceristas"},
@@ -518,7 +518,7 @@ const CFG_PADRAO = {
   logo: null, logoDim: null
 };
 let cfg = JSON.parse(JSON.stringify(CFG_PADRAO));
-try { const s = localStorage.getItem("parecerCfg2"); if (s) cfg = Object.assign(cfg, JSON.parse(s)); } catch(e){}
+try { const s = localStorage.getItem("parecerCfg2"); if (s) cfg = Object.assign(cfg, JSON.parse(s)); for (const k of ["encaminhaConflito", "ementaEncConflito"]) if (/remessa (da solicitação )?à Controladoria/.test(cfg[k])) cfg[k] = CFG_PADRAO[k]; } catch(e){}   // a remessa à CGU cabe à Comissão de Ética: o texto padrão antigo é trocado
 const salvarCfg = () => { try { localStorage.setItem("parecerCfg2", JSON.stringify(cfg)); } catch(e){} };
 
 let atv = null, vari = null;
@@ -536,21 +536,21 @@ const RES_ROT = {sem_conflito:"Sem conflito de interesses (autorização sem res
 function efetiva(p){
   const v = p.v, r = p.res;
   if (!r || r === v.resultado) return v;
-  const at = `Pedido de autorização para exercício da atividade de ${p.rot}, concomitante com o cargo de {{cargo}}.`;
-  const EM = {sem_conflito:"Não configura conflito de interesses.", sem_conflito_ressalvas:"Não configura conflito de interesses, desde que observadas as ressalvas.", conflito:"Configura conflito de interesses.", outro:"Impedimento de outra ordem.", complementar:"Informações insuficientes. Retorno para complementação.", pendente: falta("conclusão da análise")};
+  const rc = p.rot.replace(/[,\s]+$/, ""), rf = fechaAposto(rc), at = `${$("tipo").value === "consulta" && !$("converter").checked ? "Consulta sobre" : "Pedido de autorização para"} o exercício da atividade de ${rc}, concomitante com o cargo de {{cargo}}.`;
+  const EM = {sem_conflito:"Não configura conflito de interesses.", sem_conflito_ressalvas:"Não configura conflito de interesses, desde que observadas as ressalvas.", conflito:`Configura conflito de interesses, ${nosTermos()}.`, outro:"Impossibilidade, por impedimento de outra ordem.", complementar:"Necessidade de complementação de informações. Proposta de retorno do processo à Coordenação-Geral de Gestão de Pessoas.", pendente: falta("conclusão da análise")};
   const CO = {
-    sem_conflito:`Ante o exposto, nos limites das informações prestadas, conclui-se que o exercício da atividade de ${p.rot} não configura conflito de interesses, nos termos da Lei nº 12.813, de 2013, podendo ser autorizado.`,
-    sem_conflito_ressalvas:`Ante o exposto, nos limites das informações prestadas, conclui-se que o exercício da atividade de ${p.rot} não configura conflito de interesses, desde que observadas as ressalvas e os deveres acima expostos, podendo ser autorizado nessa condição.`,
-    conflito:`Ante o exposto, conclui-se que o exercício da atividade de ${p.rot} configura situação de conflito de interesses, nos termos da Lei nº 12.813, de 2013, razão pela qual não se recomenda a autorização.`,
-    outro:`Ante o exposto, o exercício da atividade de ${p.rot} não pode ser autorizado nos termos pretendidos, em razão de ${motivoLogica() || falta("fundamento do impedimento")}.`,
-    complementar:`Ante o exposto, as informações prestadas não permitem concluir sobre o exercício da atividade de ${p.rot}, razão pela qual se propõe o retorno do processo para que {{g:o servidor|a servidora}} esclareça ${falta("informações a complementar")}. Até nova manifestação, a atividade não está autorizada.`,
+    sem_conflito:`Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de ${rf} não configura conflito de interesses, nos termos da Lei nº 12.813, de 2013.`,
+    sem_conflito_ressalvas:`Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de ${rf} não configura conflito de interesses, desde que observadas as ressalvas acima expostas.`,
+    conflito:`Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de ${rc}, concomitante com o cargo de {{cargo}}, configura conflito de interesses, ${nosTermos()}.`,
+    outro:`Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de ${rf} não pode ser autorizado nos termos pretendidos, em razão de ${motivoLogica() || falta("fundamento do impedimento")}.`,
+    complementar:`Portanto, no entendimento da {{orgao_corregedoria}}, as informações prestadas são insuficientes para a análise do exercício da atividade de ${rc}, sob o prisma da Lei nº 12.813, de 2013. ${devolucao()}`,
     pendente: falta("conclusão da análise")};
   const corpo = v.corpo.slice(); let ic = -1; corpo.forEach((b, i) => { if (b.t === "p") ic = i; });
   const nova = {t:"p", x: CO[r]};
   if (ic >= 0) corpo[ic] = nova; else corpo.push(nova);
-  return {...v, resultado: r, ementa: [at + " " + EM[r]], corpo, trocada: r === "pendente" ? "" : v.resultado};
+  return {...v, resultado: r, original: v.resultado, ementa: [at + " " + EM[r]], corpo, trocada: r === "pendente" ? "" : v.resultado};
 }
-const partes = () => (vari ? [{a: atv, v: vari, rot: rotPrincipal || rotPadrao(atv), res: porItemAtivo() ? "" : resPrincipal}] : []).concat(extras).map(p => ({a: p.a, v: efetiva(p), rot: p.rot, res: p.res}));
+const partes = () => (vari ? [{a: atv, v: vari, rot: rotPrincipal || rotPadrao(atv), res: porItemAtivo() ? "" : resPrincipal}] : []).concat(extras).map(p => adaptar({a: p.a, v: efetiva(p), rot: p.rot, res: p.res}));
 const todosCampos = () => partes().flatMap(p => p.v.campos || []);
 let sigRes = "";   // conclusões para as quais os padrões (Termo, deveres, encaminhamento) já foram ajustados
 let verTodasVar = false;
@@ -755,6 +755,8 @@ function textoItens(outra){
 }
 function sugestaoCampo(id){
   if (itensPedido.length >= 2 && (id === "atividade_caso" || CAMPO_DE_PERGUNTA[id] === 2)) return textoItens("");
+  if (id === "perguntas_complementacao") return FICHA.u ? lacunas() : "";
+  if (id === "atividade_caso" && fichaDe(textoPrincipal())) return nomeAtv(textoPrincipal());
   if (id === "atividade_caso"){   // a atividade (sem o assunto) em até 160 caracteres, em minúscula: "proferir palestras e dar aulas ..."
     let c = semPretensao(cabTop(base(2).trim()).cab).replace(/[.;,\s]+$/, "").replace(/-me\b/g, "-se");
     if (c.length > 160) c = c.slice(0, 160).replace(/\s+\S*$/, "");
@@ -918,17 +920,19 @@ function precedentesDe(m){
 }
 /* ---------- conferência de coerência ---------- */
 function conferir(B, d){
-  const A = MOTIVO.lista.slice(), PS = partes(); if (!PS.length) return A;
+  const A = MOTIVO.lista.slice(), PS = partesTexto(); if (!vari) return A;
   const sim = i => /^\s*[“"]?sim\b/i.test($("q" + i).value), inc = i => $("inc" + i).checked;
   const res = resEf(), libera = res.some(r => r.startsWith("sem_")), nega = res.includes("conflito");
   if (itensPedido.length >= 2 && !porItemAtivo()) A.push(`O pedido lista ${itensPedido.length} atividades (${itensPedido.map(i => i.letra + ")").join(" ")}), mas a conclusão trata o conjunto de uma só vez. Marque "Tratar cada atividade na conclusão" para que cada uma tenha a sua conclusão.`);
   if (porItemAtivo()){
     const semC = itensPedido.filter(i => !i.res); if (semC.length) A.push(`Falta a conclusão de ${semC.map(i => i.letra + ")").join(", ")}: a atividade não foi reconhecida e nada foi presumido.`);
-    const dif = itensPedido.filter(i => i.res && i.res !== "nao_tratada" && (i.manual || !i.comp || i.outra) && partes().every(pt => pt.v.resultado !== i.res));
+    const dif = itensPedido.filter(i => i.res && i.res !== "nao_tratada" && (i.manual || !i.comp || i.outra) && !usoDe(i) && partes().every(pt => pt.v.resultado !== i.res));
     if (dif.length) A.push(`A conclusão de ${dif.map(i => i.letra + ")").join(", ")} difere da(s) do(s) modelo(s) escolhido(s): confira se os fundamentos e a ementa sustentam essa conclusão.`);
     if (itensPedido.some(i => i.res === "outro" && !i.motivo.trim())) A.push("Há atividade com conclusão de impedimento sem o fundamento: preencha o campo do item.");
     if (itensPedido.some(i => i.res === "nao_tratada")) A.push("Há atividade marcada como não analisada neste parecer: confira se o encaminhamento prevê o pedido próprio para ela.");
   }
+  if (OMITIDOS.length) A.push(`Trecho do modelo deixado de fora por falta de dado: ${[...new Set(OMITIDOS)].join("; ")}. Se a informação existir, preencha o campo.`);
+  if (PS.some(p => p.v.adaptada)) A.push("O texto da Coger para este tipo de atividade narra outro caso: os fundamentos foram redigidos a partir da ficha. Leia e revise.");
   if (daLogica().length) A.push("O parecer tem fundamentos redigidos pela lógica do caso, sem antecedente da Coger: leia e revise antes de assinar.");
   if (doCopilot().length){
     A.push(`O parecer tem ${doCopilot().length} parágrafo(s) sugerido(s) pelo Copilot Chat: leia e revise antes de assinar.`);
@@ -967,7 +971,7 @@ function conferir(B, d){
   const resp = [1,2,3,4,5,6,7,8,9].map(i => $("q" + i).value).join(" ");
   if (!d.fem && tratamentoFem(resp)) A.push("As respostas do formulário estão no feminino e o tratamento escolhido é “o servidor”.");
   const em = PS.flatMap(pt => pt.v.ementa).join(" ");
-  if (d.tipo === "consulta" && /Pedido de autoriza/i.test(em)) A.push("A demanda é consulta, mas a ementa do modelo fala em pedido de autorização; ajuste a ementa no Word ou o tipo de demanda.");
+  if (d.tipo === "consulta" && !$("converter").checked && /Pedido de autoriza/i.test(em)) A.push("A demanda é consulta, mas a ementa do modelo fala em pedido de autorização; marque o parágrafo que trata a consulta como pedido ou ajuste a ementa.");
   if (d.tipo === "pedido" && /(^|\. )Consulta (sobre|acerca|formulada)/.test(em)) A.push("A demanda é pedido de autorização, mas a ementa do modelo fala em consulta; ajuste a ementa no Word ou o tipo de demanda.");
   if (nega && !ROMANOS.some((_, i) => inc(i))) A.push("Conclusão de risco relevante sem enquadramento: marque os incisos do art. 5º que fundamentam o conflito.");
   if (res.includes("outro") && !porItemAtivo() && $("incluirEnc").checked && PS.length === 1) A.push("Esta variante costuma concluir por devolução ou impedimento de outra ordem; confira se o encaminhamento à Comissão de Ética se aplica.");
@@ -1161,18 +1165,6 @@ function montarItens(){
     mot.oninput = () => { it.motivo = mot.value; it.manual = true; render(); };
   });
 }
-function ementaItens(d){
-  const FR = {sem_conflito: "não configura conflito de interesses", sem_conflito_ressalvas: "não configura conflito de interesses, desde que observadas as ressalvas", conflito: "configura conflito de interesses", outro: "impedimento de outra ordem", complementar: "informações insuficientes para concluir", nao_tratada: "não analisada neste parecer"};
-  const g = new Map(); itensPedido.forEach(i => { const k = i.res || "pend/" + i.letra; (g.get(k) || g.set(k, []).get(k)).push(i.letra + ")"); });
-  const junta = l => l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0];
-  return preencher(`${d.tipo === "pedido" ? "Pedido de autorização para o exercício" : "Consulta sobre o exercício"} de atividades privadas, concomitante com o cargo de {{cargo}}.`, d) + " " + [...g].map(([k, l]) => `${l.length > 1 ? "Atividades" : "Atividade"} ${junta(l)}: ${FR[k] || falta("conclusão do item " + k.slice(5))}.`).join(" ");
-}
-function fraseItem(it){
-  const FR = {sem_conflito: "não configura conflito de interesses, nos termos da Lei nº 12.813/2013", sem_conflito_ressalvas: "não configura conflito de interesses com base na Lei nº 12.813/2013, desde que observadas as ressalvas acima expostas",
-    conflito: "configura situação de conflito de interesses, nos termos da Lei nº 12.813/2013, razão pela qual não se recomenda a autorização",
-    outro: "não pode ser autorizada nos termos pretendidos, em razão de " + (lit(it.motivo.trim()) || falta("fundamento do impedimento, item " + it.letra)), complementar: "não pode ser avaliada com as informações prestadas, devendo ser complementado o pedido antes da conclusão", nao_tratada: "não é objeto do presente parecer"};
-  return FR[it.res] || falta("conclusão do item " + it.letra);
-}
 function ajustarPadroes(){
   const res = resEf();
   const autoriza = res.some(r => r.startsWith("sem_"));
@@ -1290,17 +1282,23 @@ function blocos(){
   if (!vari) return {B, d};
   const pedido = d.tipo === "pedido", iEm = B.length;
   B.push({k:"em", first:true, x:"Assunto: " + (pedido ? "Pedido de autorização para exercício de atividade privada formulado por meio do SeCI." : (vari.assunto || "Consulta SeCI."))});
-  const PS = partes();
-  B.push({k:"em", x: [...new Set(PS.map(pt => { const t = preencher(pt.v.ementaTitulo, d).trim(); return pt.v.id === "__livre__" ? t.toUpperCase() : t; }))].join(" ")});
-  const porItem = porItemAtivo();
-  if (porItem && itensPedido.some(i => PS.some(pt => i.res !== pt.v.resultado))) B.push({k:"em", x: ementaItens(d)});   // a ementa do modelo diria outra coisa
+  const porItem = porItemAtivo(), PS = partesTexto(); OMITIDOS = [];
+  const usos = porItem ? itensPedido.map((it, k) => ({it, k, u: usoDe(it)})).filter(x => x.u) : [];
+  const ordem = pt => { const l = itensDaParte(pt); return l.length ? l[0].k : pt.a === atv ? -1 : 99; };
+  const tit = pt => { let t = preencher(pt.v.ementaTitulo, d).trim(); if (pt.v.id === "__livre__") t = "LEI DE CONFLITO DE INTERESSES. " + (/\u0001/.test(t) ? t.split("INTERESSES. ")[1] : tituloDe(t.split("INTERESSES. ")[1].replace(/\.$/, ""))); return /[.!?\u0002]$/.test(t) ? t : t + "."; };
+  const emItens = porItem && (usos.length || PS.length > 1 || itensPedido.some(i => PS.some(pt => i.res !== pt.v.resultado)));
+  B.push({k:"em", x: emItens ? "LEI DE CONFLITO DE INTERESSES. " + itensPedido.map(i => tituloDe(nomeAtv(i.rot))).join(" ") : [...new Set(PS.map(tit))].join(" ")});
+  if (emItens) for (const x of ementaItens(d)) B.push({k:"em", x});   // a ementa do modelo diria outra coisa
   else for (const e of new Set(PS.flatMap(pt => pt.v.ementa.map(e => preencher(e, d))))) B.push({k:"em", x: e});
+  const naFrase = porItem ? itensPedido.some(i => i.res === "conflito") : PS.some(pt => pt.v.original !== undefined && pt.v.resultado === "conflito");   // os incisos já estão na frase da ementa
   const enc = $("incluirEnc").checked, conf = porItem ? itensPedido.some(i => i.res === "conflito") : PS.some(pt => pt.v.resultado === "conflito");
   const inc = ROMANOS.filter((_, i) => $("inc" + i).checked);
   const incTxt = inc.length > 1 ? inc.slice(0,-1).join(", ") + " e " + inc[inc.length-1] : inc.join("");
-  if (inc.length) B.push({k:"em", x: `Lei nº 12.813/2013, art. 5º, ${incTxt}.`});
+  if (inc.length && !naFrase) B.push({k:"em", x: `Lei nº 12.813/2013, art. 5º, ${incTxt}.`});
   const emEnc = conf ? cfg.ementaEncConflito : cfg.ementaEnc;
-  if (enc && emEnc) B.push({k:"em", x: emEnc});
+  const devolve = porItem && itensPedido.some(i => i.res === "complementar");
+  if (devolve) B.push({k:"em", x: "Proposta de retorno do processo à Coordenação-Geral de Gestão de Pessoas."});
+  else if (enc && emEnc) B.push({k:"em", x: emEnc});
   const emPadrao = B.slice(iEm).map(b => b.x.replace(/\u0001/g, "").replace(/\u0002/g, "").replace(/\u0003/g, "*"));
   if (ementaEditada){   // o usuário editou a ementa: vale o texto dele (campos entre colchetes e em maiúsculas continuam destacados)
     B.length = iEm;
@@ -1325,37 +1323,46 @@ function blocos(){
   B.push({k:"gap"});
   if (!pedido && $("converter").checked)
     P("A despeito de constar no formulário que a presente demanda trata-se de uma consulta sobre a existência de conflito de interesses, por haver pretensão do exercício de uma atividade privada, de natureza continuada, o requerimento será tratado como um pedido de autorização para fins de análise sobre a existência de conflito de interesses, nos termos do art. 2º, II, da Portaria Interministerial nº 333, de 19 de setembro de 2013.", "conv");
-  const comResumo = $("resumo").checked, jaDito = new Set(), fund = [], concs = [];
+  const comResumo = $("resumo").checked, jaDito = new Set(), concs = [], blocosAt = []; let fund = [];
   const chave = (t, x) => t + norm(Array.isArray(x) ? x.join("|") : x).replace(/[^a-z0-9]+/g,"");
+  if (porItem) aberturaItens().forEach(x => fund.push({t: "p", x: preencher(x, d), id: "ab"}));
   for (const pt of PS){
-    PARTE = pt;
+    PARTE = pt; fund = []; blocosAt.push({o: ordem(pt), t: porItem && itensDaParte(pt).length ? juntaE(itensDaParte(pt).map(x => nomeAtv(x.it.rot))) : pt.rot || rotPadrao(pt.a), f: fund});
     let corpo = pt.v.corpo.filter(b => !b.opc || valoresOpc[pt.a.id + "/" + pt.v.id + "/" + b.opc.id]);
     let ic = -1; corpo.forEach((b, i) => { if (b.t === "p") ic = i; });
     const conc = corpo[ic];
     corpo = corpo.filter(b => b !== conc && !(comResumo && b.t === "p" && REPETE_DEVER(b.x)));
-    if (PS.length > 1) fund.push({t:"p", x:`Em relação à atividade de **${pt.rot || rotPadrao(pt.a)}**, cumpre observar o que segue.`, id: `fi/${PS.indexOf(pt)}/${pt.a.id}/${pt.v.id}`});
     for (const b of corpo){
       if (b.t === "p" && b.x === "{{fundamentos}}"){   // situação em branco: o texto digitado vira um parágrafo por linha
         const tx = (valoresCampos.fundamentos || "").split("\n").map(l => l.trim()).filter(Boolean);
-        if (!tx.length){ if (!doCopilot().length && !daLogica().length) fund.push({t: "p", x: falta("fundamentos da análise")}); } else tx.forEach(l => fund.push({t: "p", x: lit(l), campo: "fundamentos"}));
+        if (!tx.length){ if (!doCopilot().length && !daLogica().length && !usos.length) fund.push({t: "p", x: falta("fundamentos da análise")}); } else tx.forEach(l => fund.push({t: "p", x: lit(l), campo: "fundamentos"}));
         continue;
       }
       // com várias atividades, fundamentos idênticos (mesma lei, mesma citação) entram uma vez só
-      const x = b.t === "p" ? preencher(b.x, d) : b.x.map(l => preencher(l, d)), k = chave(b.t, x);
-      if (jaDito.has(k)) continue; jaDito.add(k); fund.push({t: b.t, x, id: `f/${pt.a.id}/${pt.v.id}/${pt.v.corpo.indexOf(b)}`});
+      const x = b.t === "p" ? concorda(preencher(b.x, d)) : b.x.map(l => preencher(l, d)), vz = semDado(b), k = chave(b.t, x);
+      if (vz && RE_QUEBRA.test([].concat(x).join(" "))){ OMITIDOS.push(...vz); continue; }
+      if (jaDito.has(k) && !(b.t === "cit" && /^art 5/.test(norm(x[0]).replace(/[^a-z0-9]+/g, " ")) && PS.length > 1)){   // o art. 5º repetido é tratado em semRepetir
+        const a = fund[fund.length - 1]; if (b.t === "cit" && PS.length > 1 && a && a.t === "p" && /:\s*$/.test(a.x)) a.x = a.x.replace(/:\s*$/, ", conforme o dispositivo já transcrito."); continue; }
+      jaDito.add(k); fund.push({t: b.t, x, id: `f/${pt.a.id}/${pt.v.id}/${pt.v.corpo.indexOf(b)}`});
     }
     if (conc){ const x = preencher(conc.x, d), k = chave("c", x); if (!jaDito.has(k)){ jaDito.add(k); concs.push({x, id: `c/${pt.a.id}/${pt.v.id}/${pt.v.resultado}`}); } }
   }
   PARTE = null;
-  { const pl = daLogica(); if (pl.length){ let pos = fund.length; if (PS.length === 1) for (let i = fund.length - 1; i >= 0; i--) if (fund[i].t === "p" && /compete registrar que a presente resposta/.test(fund[i].x)){ pos = i; break; }
-    fund.splice(pos, 0, ...pl.map((x, k) => x.cit ? {t: "cit", id: "lg/" + k + "/cit", x: x.cit} : {t: "p", id: "lg/" + k + "/" + norm(x).slice(0, 60), x: preencher(x, d)}).filter(b => b.t === "p" || !fund.some(f => f.t === "cit" && b.x.slice(1).every(l => f.x.some(y => norm(y).slice(0, 60) === norm(l).slice(0, 60)))))); } }
+  const paraB = (x, k, o) => x.cit ? {t: "cit", id: `lg/${o}${k}/cit`, x: x.cit} : {t: "p", id: `lg/${o}${k}/${norm(x).slice(0, 60)}`, x: preencher(x, d)};
+  for (const {it, k, u} of usos) blocosAt.push({o: k, t: nomeAtv(it.rot), f: u.paras.map((x, j) => paraB(x, j, it.letra))});
+  { const ab = porItem ? aberturaItens().map(x => ({t: "p", x: preencher(x, d), id: "ab"})) : [], varios = blocosAt.length > 1; blocosAt.sort((a, b) => a.o - b.o);
+    fund = ab.concat(blocosAt.flatMap((b, i) => (varios ? [cfg.secoes ? {t: "sub", x: `II.${i + 1}. ${b.t[0].toUpperCase() + b.t.slice(1)}`} : {t: "p", x: `Em relação à atividade de **${b.t}**, verifica-se o que segue.`, id: "fi/" + i}] : []).concat(b.f))); }
+  { const pl = porItem ? [] : daLogica(); if (pl.length){ let pos = fund.length; if (PS.length === 1) for (let i = fund.length - 1; i >= 0; i--) if (fund[i].t === "p" && /compete registrar que a presente resposta/.test(fund[i].x)){ pos = i; break; }
+    fund.splice(pos, 0, ...pl.map((x, k) => paraB(x, k, ""))); } }
+  if (blocosAt.length > 1 || daLogica().length) fund = semRepetir(fund);
   if (doCopilot().length){   // complemento sobre o caso concreto: depois do modelo e antes do fecho "compete registrar"
     let pos = fund.length; if (PS.length === 1) for (let i = fund.length - 1; i >= 0; i--) if (fund[i].t === "p" && /compete registrar que a presente resposta/.test(fund[i].x)){ pos = i; break; }
     fund.splice(pos, 0, ...doCopilot().map(p => ({t: "p", id: "x/" + p.k, x: p.x.replace(/\[SERVIDOR\]/g, d.nome || falta("nome do servidor")).replace(/\[MATRÍCULA\]/g, d.matricula || falta("matrícula"))})));
   }
   if (cfg.secoes) B.push({k:"h", x:"II. FUNDAMENTOS"});
   for (const b of fund){
-    if (b.t === "p"){ P(b.x, b.id); B[B.length - 1].campo = b.campo; }
+    if (b.t === "sub") B.push({k: "h", x: b.x});
+    else if (b.t === "p"){ P(b.x, b.id); B[B.length - 1].campo = b.campo; }
     else { let q = 0; for (const ln of b.x) for (const l2 of ln.split("\n")) B.push({k:"cit", x: l2, id: `${b.id}/${q++}`}); B.push({k:"gap"}); } // campo de várias linhas vira várias linhas
   }
   for (const p of (PRECEDENTES.itens||[]).filter(p => citados.has(p.n))){
@@ -1369,9 +1376,9 @@ function blocos(){
   if ($("novaConsulta").checked) P(preencher(NOVA_CONSULTA, d), "nova");
   if (cfg.secoes) B.push({k:"h", x:"III. CONCLUSÃO"});
   if (porItem){
-    P(preencher("Portanto, no entendimento da {{orgao_corregedoria}}, quanto às atividades descritas {{g:pelo servidor|pela servidora}} **{{nome}}**:", d), "ci");
-    itensPedido.forEach((it, k) => B.push({k: "it", id: `ci/${norm(it.rot)}/${itensPedido.slice(0, k).filter(o => norm(o.rot) === norm(it.rot)).length}/${it.res}`, pre: `**${it.letra})** `, x: `a atividade de “${lit(it.rot)}” ${fraseItem(it)}${k === itensPedido.length - 1 ? "." : ";"}`}));
-    B.push({k: "gap"});
+    P(preencher("Portanto, no entendimento da {{orgao_corregedoria}}, em relação às atividades informadas {{g:pelo servidor|pela servidora}} **{{nome}}**:", d), "ci");
+    itensPedido.forEach((it, k) => B.push({k: "it", id: `ci/${norm(it.rot)}/${itensPedido.slice(0, k).filter(o => norm(o.rot) === norm(it.rot)).length}/${it.res}`, pre: `**${it.letra})** `, x: fraseItem(it) + (k === itensPedido.length - 1 ? "." : k === itensPedido.length - 2 ? "; e" : ";")}));
+    B.push({k: "gap"}); if (itensPedido.some(i => i.res === "complementar")) P(preencher(devolucao(), d), "dev2");
   } else if (PS.length > 1){
     // várias atividades: uma só conclusão, agrupando as atividades que têm o mesmo resultado
     const PRED = {sem_conflito:"não configura conflito de interesses, nos termos da Lei nº 12.813/2013", sem_conflito_ressalvas:"não configura conflito de interesses com base na Lei nº 12.813/2013, desde que observadas as ressalvas acima expostas", conflito:"configura conflito de interesses, nos termos da Lei nº 12.813/2013", outro:`não pode ser autorizado nos termos pretendidos, em razão de ${falta("fundamento do impedimento")}`, complementar: "não pode ser avaliado com as informações prestadas, devendo ser complementado o pedido", pendente: falta("conclusão da análise")};
@@ -1382,11 +1389,11 @@ function blocos(){
     P(preencher(`Portanto, no entendimento da {{orgao_corregedoria}}, ${frases.join("; ")}.`, d), "cm/" + PS.map(p => p.a.id + ":" + p.v.resultado).join(","));
   } else concs.forEach(c => P(c.x, c.id));
   const autorizadas = porItem ? itensPedido.filter(i => i.res.startsWith("sem_")) : [];
-  if ((porItem ? autorizadas.length > 0 : PS.some(pt => pt.v.resultado.startsWith("sem_"))) && $("termo").checked)
+  if ((porItem ? autorizadas.length > 0 : PS.some(pt => pt.v.resultado.startsWith("sem_"))) && $("termo").checked && !devolve)
     P(porItem && autorizadas.length < itensPedido.length ? preencher(`Registre-se que a autorização d${autorizadas.length > 1 ? "as atividades indicadas nos itens" : "a atividade indicada no item"} ${autorizadas.length > 1 ? autorizadas.slice(0, -1).map(i => i.letra + ")").join(", ") + " e " + autorizadas[autorizadas.length - 1].letra + ")" : autorizadas[0].letra + ")"} fica condicionada à assinatura, {{g:pelo interessado|pela interessada}}, de Termo de Compromisso perante a Comissão de Ética da RFB e sua chefia imediata, no qual se obrigue a observar as ressalvas acima expostas.`, d)
       : preencher("Registre-se que a autorização fica condicionada à assinatura, {{g:pelo interessado|pela interessada}}, de Termo de Compromisso perante a Comissão de Ética da RFB e sua chefia imediata, no qual se obrigue a observar as ressalvas acima expostas.", d), "termo/" + autorizadas.map(i => i.letra).join(""));
   const encTxt = (conf ? cfg.encaminhaConflito : cfg.encaminha) || "";
-  if (enc && encTxt) P(preencher(encTxt.replace("{{enquadramento}}", inc.length ? `, nos termos do${inc.length > 1 ? "s incisos" : " inciso"} ${incTxt} do art. 5º da Lei nº 12.813/2013` : ""), d), "enc/" + conf);
+  if (enc && encTxt && !(porItem && itensPedido.some(i => i.res === "complementar"))) P(preencher(encTxt.replace("{{enquadramento}}", inc.length ? `, nos termos do${inc.length > 1 ? "s incisos" : " inciso"} ${incTxt} do art. 5º da Lei nº 12.813/2013` : ""), d), "enc/" + conf);
   for (const s of cfg.sigs){
     if (s.despacho) for (const ln of s.despacho.split("\n")) B.push({k:"desp", x: ln});
     B.push({k:"sgi", x:"Assinado Digitalmente"});
@@ -1712,6 +1719,7 @@ $("btnLimpar").onclick = () => novaAnalise();
 /*__APP_JUIZO__*/
 /*__APP_FICHA__*/
 /*__APP_LOGICA__*/
+/*__APP_TEXTO__*/
 /*__APP_CASOS__*/
 
 /* ---------- início ---------- */
@@ -1834,7 +1842,7 @@ const mascaraBib = (t, nome) => anonimizarTxt(t.replace(/((?:Servidor|Servidora|
 function varLivre(){
   return {id: "__livre__", rotulo: "Nenhuma destas situações - redigir com base no caso concreto", resultado: "sem_conflito_ressalvas",
     quandoUsar: "Use quando nenhuma das situações acima descreve o caso. O parecer sai com a estrutura padrão, os dados do caso e um espaço para os fundamentos (escreva, aproveite os precedentes ou marque os parágrafos sugeridos pelo Copilot).",
-    fonte: "modelo em branco", assunto: "Consulta SeCI.", ementaTitulo: "EXERCÍCIO DA ATIVIDADE PRIVADA DE {{atividade_caso}}.",
+    fonte: "modelo em branco", assunto: "Consulta SeCI.", ementaTitulo: "LEI DE CONFLITO DE INTERESSES. {{atividade_caso}}.",
     ementa: ["Pedido de autorização para o exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."],
     campos: [{id: "atividade_caso", rotulo: "Atividade, como constará na ementa e na conclusão", exemplo: "proferir palestras e dar aulas em minicursos"},
              {id: "fundamentos", rotulo: "Fundamentos da análise (escreva aqui, um parágrafo por linha; ou marque os sugeridos pelo Copilot)", multilinha: true, exemplo: "A atividade ..."}],

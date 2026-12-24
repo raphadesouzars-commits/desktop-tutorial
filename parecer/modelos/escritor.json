@@ -253,7 +253,7 @@
    "resultado": "sem_conflito_ressalvas",
    "quandoUsar": "Servidor pede autorização apenas para publicar livro de sua autoria (sem discussão sobre comercialização/ato de comércio).",
    "fonte": "PAR 53/2020",
-   "assunto": "Sistema Eletrônico de Conflito de Interesses (SeCI)",
+   "assunto": "Sistema Eletrônico de Prevenção de Conflito de Interesses (SeCI)",
    "ementaTitulo": "PEDIDO PARA PUBLICAÇÃO DE LIVRO DE AUTORIA PRÓPRIA.",
    "ementa": [
     "Pedido de autorização para publicação de livro {{tema_livro}}. A publicação do livro não é materialmente incompatível com o cargo de {{cargo_sigla}}."

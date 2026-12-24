@@ -20,9 +20,9 @@
    "quandoUsar": "Atendimento ou emprego privado, sem gerência de clínica e sem relação com as atribuições. Se o vínculo for com rede pública, trata-se de acumulação de cargos.",
    "fonte": "redação nova, sem parecer da COGER de referência; validar",
    "assunto": "Consulta SeCI.",
-   "ementaTitulo": "PROFISSÃO DE SAÚDE.",
+   "ementaTitulo": "EXERCÍCIO DE PROFISSÃO DE SAÚDE.",
    "ementa": [
-    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
+    "Exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
    ],
    "campos": [
     {
@@ -36,33 +36,51 @@
    "corpo": [
     {
      "t": "p",
-     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, estabelece que a avaliação de eventual incompatibilidade entre o exercício de atividade privada e do cargo público deve pautar-se precipuamente pela natureza da atividade particular:"
     },
     {
      "t": "cit",
      "x": [
       "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
       "(...)",
-      "II - exercer atividade que implique a prestação de serviços ou a manutenção de relação de negócio com pessoa física ou jurídica que tenha interesse em decisão do agente público ou de colegiado do qual este participe;",
-      "(...)",
       "III - exercer, direta ou indiretamente, atividade que em razão da sua natureza seja incompatível com as atribuições do cargo ou emprego, considerando-se como tal, inclusive, a atividade desenvolvida em áreas ou matérias correlatas;"
      ]
     },
     {
      "t": "p",
-     "x": "O exercício de profissão de saúde não guarda relação com as atribuições do cargo ocupado {{g:pelo servidor|pela servidora}}, não sendo, por si só, materialmente incompatível. Se houver vínculo com órgão ou entidade pública, a situação deverá ser examinada também sob as regras de acumulação de cargos (art. 118 da Lei nº 8.112, de 1990)."
+     "x": "No caso específico narrado {{g:pelo servidor consulente|pela servidora consulente}}, qual seja, o exercício privado de profissão de saúde, não se vislumbra qualquer característica que, por sua natureza, possa propiciar ou facilitar o uso do cargo em circunstâncias que prejudiquem a moralidade ou interesse público, considerando a ausência de correlação de matérias entre a referida atividade e as atribuições do cargo ocupado. É dizer, a atividade pleiteada não é, por si só, materialmente incompatível com o cargo."
     },
     {
      "t": "p",
-     "x": "Caso pessoa ou empresa com quem {{g:o servidor|a servidora}} se relacione na atividade privada figure em procedimento ou processo sob sua atuação na RFB, deverá declarar-se {{g:impedido|impedida}} e comunicar o fato à chefia imediata."
+     "x": "Todavia, chamamos a atenção para o fato de que {{g:o servidor consulente|a servidora consulente}} deve se abster de atuar em quaisquer procedimentos e processos que tramitem na RFB envolvendo seus eventuais pacientes ou os estabelecimentos em que preste serviços, devendo declarar-se {{g:impedido|impedida}} e comunicar o fato à chefia imediata."
     },
     {
      "t": "p",
-     "x": "Ressalta-se que a atividade não pode implicar gerência ou administração de sociedade privada nem o exercício do comércio, vedados ao servidor em atividade pelo art. 117, inciso X, da Lei nº 8.112, de 1990."
+     "x": "Deve-se ressalvar, ainda, considerando o aspecto disciplinar da questão, que {{g:o consulente|a consulente}} deve abster-se, nessa atividade, de exercer o comércio e de participar de gerência ou administração de sociedade privada, em razão da proibição do art. 117, inciso X, da Lei nº 8.112, de 11 de dezembro de 1990:"
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 117. Ao servidor é proibido:",
+      "(...)",
+      "X - participar de gerência ou administração de sociedade privada, personificada ou não personificada, exercer o comércio, exceto na qualidade de acionista, cotista ou comanditário;"
+     ]
     },
     {
      "t": "p",
-     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
+     "x": "Cumpre registrar que a presente análise se limita ao exercício da profissão na esfera privada. Caso haja vínculo com órgão ou entidade pública, a situação deverá ser examinada também sob as regras de acumulação de cargos, nos termos do art. 118 da Lei nº 8.112, de 1990."
+    },
+    {
+     "t": "p",
+     "x": "Com relação aos incisos I, II, IV, V, VI e VII do art. 5º da Lei nº 12.813, de 2013, verifica-se que neles são descritas situações que só podem ser aferidas quando do exercício efetivo da atividade. Assim, cabe {{g:ao servidor|à servidora}} impedir sua ocorrência."
+    },
+    {
+     "t": "p",
+     "x": "Outrossim, necessário frisar que a compatibilidade de horários é requisito imprescindível para a realização de qualquer atividade privada concomitante com o cargo público."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
     }
    ]
   }

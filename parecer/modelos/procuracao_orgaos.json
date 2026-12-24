@@ -23,7 +23,7 @@
    "assunto": "Consulta SeCI.",
    "ementaTitulo": "ATUAÇÃO COMO PROCURADOR PERANTE REPARTIÇÃO PÚBLICA.",
    "ementa": [
-    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Configura conflito de interesses."
+    "Exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}. Configura conflito de interesses."
    ],
    "campos": [
     {
@@ -37,7 +37,27 @@
    "corpo": [
     {
      "t": "p",
-     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+     "x": "Conforme se depreende do pedido, a atividade pretendida {{g:pelo servidor|pela servidora}} envolve a representação de interesse de terceiro perante repartição pública."
+    },
+    {
+     "t": "p",
+     "x": "O art. 117 da Lei nº 8.112, de 11 de dezembro de 1990, elenca as proibições impostas aos servidores. O inciso XI do citado artigo prevê que aos servidores públicos federais é proibido atuar como procurador ou intermediário junto a repartições públicas. O legislador quis impedir que o servidor atuasse no patrocínio, direto ou indireto, de interesse privado perante a Administração Pública, valendo-se da qualidade de servidor, de suas amizades, de seu livre trânsito pelas repartições, de seu prestígio ou de sua influência."
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 117. Ao servidor é proibido:",
+      "(...)",
+      "XI - atuar como procurador ou intermediário, junto a repartições públicas, salvo quando se tratar de benefícios previdenciários ou assistenciais de parentes até o segundo grau, e de cônjuge ou companheiro;"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "Importante ressaltar que o inciso supracitado traz uma exceção expressa, que alcança somente os benefícios previdenciários ou assistenciais de parentes até o segundo grau e de cônjuge ou companheiro. A exceção não abrange interesses de empresa nem matéria tributária, mesmo que a atuação seja gratuita e em favor de familiar."
+    },
+    {
+     "t": "p",
+     "x": "Com o advento da Lei nº 12.813, de 16 de maio de 2013, a vedação à atuação do servidor público como procurador foi ampliada. A determinação contida no art. 5º, inciso IV, daquela Lei definiu como situação ensejadora de conflito de interesses a atuação de servidor público federal como procurador perante qualquer esfera da administração pública, direta ou indireta:"
     },
     {
      "t": "cit",
@@ -49,23 +69,19 @@
     },
     {
      "t": "p",
-     "x": "A Lei nº 8.112, de 11 de dezembro de 1990, também veda a conduta:"
-    },
-    {
-     "t": "cit",
-     "x": [
-      "Art. 117. Ao servidor é proibido:",
-      "(...)",
-      "XI - atuar como procurador ou intermediário, junto a repartições públicas, salvo quando se tratar de benefícios previdenciários ou assistenciais de parentes até o segundo grau, e de cônjuge ou companheiro;"
-     ]
+     "x": "Destaca-se que a literalidade do referido dispositivo legal não leva em consideração o fim visado pelo agente, não distingue se o mandante ou beneficiário da intermediação é terceiro, alheio à Administração, ou outro servidor público, e tampouco distingue se a atuação se dará de modo presencial ou virtual, inclusive mediante procuração eletrônica."
     },
     {
      "t": "p",
-     "x": "A exceção legal alcança somente benefícios previdenciários ou assistenciais de parentes até o segundo grau, cônjuge ou companheiro. Não abrange interesses de empresa nem matéria tributária, mesmo que a atuação seja gratuita e em favor de familiar, e independe de ser presencial ou eletrônica."
+     "x": "Assim, a partir da publicação da Lei nº 12.813, de 2013, é vedada a atuação de servidor como procurador ou intermediário junto a qualquer órgão ou entidade (inclusa a RFB) da administração pública direta ou indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios."
     },
     {
      "t": "p",
-     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}}, concomitante com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º da Lei nº 12.813, de 2013."
+     "x": "Registre-se, ainda, que, de acordo com o art. 4º, § 2º, da Lei nº 12.813, de 2013, a ocorrência de conflito de interesses independe da existência de lesão ao patrimônio público, bem como do recebimento de qualquer vantagem ou ganho pelo agente público ou por terceiro."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}, configura conflito de interesses, nos termos do inciso IV do art. 5º da Lei nº 12.813, de 2013."
     }
    ]
   },
@@ -76,9 +92,9 @@
    "quandoUsar": "A representação se limita a benefício previdenciário ou assistencial das pessoas indicadas na exceção legal.",
    "fonte": "redação nova, sem parecer da COGER de referência; validar",
    "assunto": "Consulta SeCI.",
-   "ementaTitulo": "BENEFÍCIO PREVIDENCIÁRIO DE FAMILIAR.",
+   "ementaTitulo": "REQUERIMENTO DE BENEFÍCIO PREVIDENCIÁRIO OU ASSISTENCIAL DE FAMILIAR.",
    "ementa": [
-    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
+    "Exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
    ],
    "campos": [
     {
@@ -92,11 +108,11 @@
    "corpo": [
     {
      "t": "p",
-     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública."
     },
     {
      "t": "p",
-     "x": "A Lei nº 8.112, de 11 de dezembro de 1990, assim dispõe:"
+     "x": "No presente caso, pelas informações prestadas {{g:pelo consulente|pela consulente}}, verifica-se a pretensão de requerer benefício previdenciário ou assistencial em favor de familiar, o que envolve atuação junto a repartição pública. A respeito do tema, a Lei nº 8.112, de 11 de dezembro de 1990, assim dispõe:"
     },
     {
      "t": "cit",
@@ -108,11 +124,31 @@
     },
     {
      "t": "p",
-     "x": "A situação relatada está na exceção prevista na parte final do dispositivo. A atuação deve limitar-se ao benefício, sem invocar a condição de {{g:servidor|servidora}} e sem uso de sistemas ou informações a que tenha acesso em razão do cargo."
+     "x": "Importante ressaltar que o inciso supracitado traz uma exceção expressa, ao permitir a atuação do servidor como procurador junto a repartições públicas quando se tratar de benefícios previdenciários ou assistenciais de parentes até o segundo grau e de cônjuge ou companheiro. A situação descrita {{g:pelo servidor|pela servidora}} se insere nesse permissivo legal."
     },
     {
      "t": "p",
-     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
+     "x": "Analisando o pleito sob o prisma do inciso III do art. 5º da Lei nº 12.813, de 2013, opina-se que a atuação pretendida é materialmente compatível com o cargo ocupado, não se vislumbrando qualquer característica que, por sua natureza, possa propiciar ou facilitar o uso do cargo em circunstâncias que prejudiquem a moralidade ou interesse público."
+    },
+    {
+     "t": "p",
+     "x": "Tal permissão, entretanto, deve ser interpretada nos limites do dispositivo legal, de forma que a atuação deve se restringir ao benefício, não alcançando a representação do familiar em outros assuntos perante a RFB ou outra repartição pública. {{g:O servidor|A servidora}} também não deve invocar a condição de {{g:servidor público|servidora pública}} nem utilizar sistemas ou informações a que tenha acesso em razão do cargo."
+    },
+    {
+     "t": "p",
+     "x": "Todavia, chamamos a atenção para o fato de que {{g:o servidor consulente|a servidora consulente}} deve se abster de atuar em quaisquer procedimentos e processos que tramitem na RFB envolvendo o familiar representado, devendo declarar-se {{g:impedido|impedida}} e comunicar o fato à chefia imediata."
+    },
+    {
+     "t": "p",
+     "x": "Com relação aos incisos I, II, V, VI e VII do art. 5º da Lei nº 12.813, de 2013, verifica-se que neles são descritas situações que só podem ser aferidas quando do exercício efetivo da atividade. Assim, cabe {{g:ao servidor|à servidora}} impedir sua ocorrência."
+    },
+    {
+     "t": "p",
+     "x": "Outrossim, necessário frisar que a compatibilidade de horários é requisito imprescindível para a realização de qualquer atividade privada concomitante com o cargo público."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
     }
    ]
   }

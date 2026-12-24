@@ -23,7 +23,7 @@
    "assunto": "Consulta SeCI.",
    "ementaTitulo": "CURATELA OU TUTELA.",
    "ementa": [
-    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses."
+    "Exercício de encargo de curatela ou tutela, qual seja, {{atividade_caso}}, por ocupante do cargo de {{cargo}}. Não configura conflito de interesses."
    ],
    "campos": [
     {
@@ -37,19 +37,35 @@
    "corpo": [
     {
      "t": "p",
-     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A Lei também dispõe que a divulgação ou o uso de informação privilegiada, em proveito próprio ou de terceiro, obtida em razão das atividades exercidas, é passível de enquadramento como conflito de interesses."
     },
     {
      "t": "p",
-     "x": "A curatela e a tutela são encargos civis decorrentes de decisão judicial, fiscalizados pelo Juízo, e não atividade privada desenvolvida no mercado. A prática dos atos de administração e representação do curatelado ou tutelado decorre da lei e da nomeação."
+     "x": "Conforme se verifica, {{g:o consulente|a consulente}} tem por objetivo exercer encargo de curatela ou de tutela em favor de familiar, por nomeação judicial."
     },
     {
      "t": "p",
-     "x": "Recomenda-se que {{g:o servidor|a servidora}} não atue, na RFB, em procedimento ou processo de interesse da pessoa representada e não consulte dados a ela relativos em razão do cargo."
+     "x": "A curatela e a tutela constituem encargos civis decorrentes de decisão judicial, fiscalizados pelo Juízo, e não atividade privada desenvolvida no mercado. Os atos de administração e de representação da pessoa curatelada ou tutelada decorrem da lei e da própria nomeação."
     },
     {
      "t": "p",
-     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a situação relatada ({{atividade_caso}}) não configura conflito de interesses."
+     "x": "Analisando o pleito sob o prisma do disposto no inciso III do art. 5º da Lei nº 12.813, de 2013, verifica-se que o encargo é materialmente compatível com o cargo ocupado {{g:pelo servidor|pela servidora}}, não se vislumbrando qualquer característica que, por sua natureza, possa propiciar ou facilitar o uso do cargo em circunstâncias que prejudiquem a moralidade ou interesse público."
+    },
+    {
+     "t": "p",
+     "x": "Recomenda-se que {{g:o servidor|a servidora}} se abstenha de atuar, na RFB, em procedimento ou processo de interesse da pessoa representada, assim como de consultar, em razão do cargo, dados a ela relativos."
+    },
+    {
+     "t": "p",
+     "x": "Com relação aos incisos I, II, IV, V, VI e VII do art. 5º da Lei nº 12.813, de 2013, verifica-se que neles são descritas situações que só podem ser aferidas quando do exercício efetivo da atividade. Assim, cabe {{g:ao servidor|à servidora}} impedir sua ocorrência."
+    },
+    {
+     "t": "p",
+     "x": "Outrossim, necessário frisar que a compatibilidade de horários é requisito imprescindível para a realização de qualquer atividade privada concomitante com o cargo público."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a situação descrita {{g:pelo servidor|pela servidora}}, qual seja, {{atividade_caso}}, não configura conflito de interesses."
     }
    ]
   }

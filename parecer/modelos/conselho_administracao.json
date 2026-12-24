@@ -18,9 +18,9 @@
    "quandoUsar": "Órgão de administração de sociedade privada. Se a empresa tiver interesse em decisões do servidor ou da sua unidade, troque a conclusão para conflito.",
    "fonte": "redação nova, sem parecer da COGER de referência; validar",
    "assunto": "Consulta SeCI.",
-   "ementaTitulo": "ADMINISTRAÇÃO DE SOCIEDADE PRIVADA.",
+   "ementaTitulo": "PARTICIPAÇÃO EM CONSELHO DE ADMINISTRAÇÃO OU DIRETORIA DE SOCIEDADE PRIVADA.",
    "ementa": [
-    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Vedação prevista no art. 117, inciso X, da Lei nº 8.112, de 1990."
+    "Exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}. Vedação prevista no art. 117, inciso X, da Lei nº 8.112, de 1990."
    ],
    "campos": [
     {
@@ -34,7 +34,17 @@
    "corpo": [
     {
      "t": "p",
-     "x": "A Lei nº 8.112, de 11 de dezembro de 1990, dispõe:"
+     "x": "Cabe esclarecer, inicialmente, que a análise sobre conflito de interesses não exclui a competência e a obrigação de avaliar a legalidade da consulta sob outros aspectos previstos na legislação de pessoal aplicável ao caso. Nesse sentido, o art. 13 da Lei nº 12.813, de 16 de maio de 2013, estabelece expressamente que:"
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 13. O disposto nesta Lei não afasta a aplicabilidade da Lei nº 8.112, de 11 de dezembro de 1990, especialmente no que se refere à apuração das responsabilidades e possível aplicação de sanção em razão de prática de ato que configure conflito de interesses ou ato de improbidade nela previstos."
+     ]
+    },
+    {
+     "t": "p",
+     "x": "Face ao exposto acima, deve-se dar destaque ao disposto no art. 117, inciso X, da Lei nº 8.112, de 11 de dezembro de 1990:"
     },
     {
      "t": "cit",
@@ -46,15 +56,19 @@
     },
     {
      "t": "p",
-     "x": "O conselho de administração é órgão de administração da companhia (art. 138 da Lei nº 6.404, de 15 de dezembro de 1976). A participação como membro desse órgão ou como diretor enquadra-se, assim, na vedação legal, ainda que na condição de conselheiro independente."
+     "x": "O conselho de administração é órgão de administração da companhia, nos termos do art. 138 da Lei nº 6.404, de 15 de dezembro de 1976. Desta feita, a participação como membro desse órgão ou da diretoria se enquadra na vedação tipificada acima, ainda que na condição de conselheiro independente."
     },
     {
      "t": "p",
-     "x": "Se a empresa tiver interesse em decisão {{g:do servidor|da servidora}} ou for acompanhada pela unidade em que atua, a situação configura também conflito de interesses (art. 5º, incisos I, II e III, da Lei nº 12.813, de 2013)."
+     "x": "Do exposto se verifica que há impedimento expresso de outra ordem, não diretamente relacionado à Lei nº 12.813, de 2013, que inviabiliza, por si só, o exercício da atividade pretendida {{g:pelo consulente|pela consulente}}."
     },
     {
      "t": "p",
-     "x": "Portanto, a situação relatada ({{atividade_caso}}) não pode ser autorizada, por configurar participação na administração de sociedade privada, vedada pelo art. 117, inciso X, da Lei nº 8.112, de 1990."
+     "x": "Cabe ressalvar, entretanto, que, se a empresa tiver interesse em decisão {{g:do servidor|da servidora}} ou for acompanhada pela unidade em que atua, a situação configura também conflito de interesses, nos termos do art. 5º, incisos I, II e III, da Lei nº 12.813, de 2013."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a situação descrita {{g:pelo servidor|pela servidora}}, qual seja, {{atividade_caso}}, não pode ser autorizada, por configurar participação na administração de sociedade privada, vedada pelo art. 117, inciso X, da Lei nº 8.112, de 1990."
     }
    ]
   }

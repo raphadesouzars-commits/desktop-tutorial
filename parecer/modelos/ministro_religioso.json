@@ -21,9 +21,9 @@
    "quandoUsar": "Função religiosa sem gestão financeira ou representação da entidade, ainda que com ajuda de custo.",
    "fonte": "redação nova, sem parecer da COGER de referência; validar",
    "assunto": "Consulta SeCI.",
-   "ementaTitulo": "FUNÇÃO RELIGIOSA.",
+   "ementaTitulo": "EXERCÍCIO DE FUNÇÃO RELIGIOSA.",
    "ementa": [
-    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
+    "Exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."
    ],
    "campos": [
     {
@@ -37,23 +37,43 @@
    "corpo": [
     {
      "t": "p",
-     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A Lei também dispõe que a divulgação ou o uso de informação privilegiada, em proveito próprio ou de terceiro, obtida em razão das atividades exercidas, é passível de enquadramento como conflito de interesses."
     },
     {
      "t": "p",
-     "x": "O exercício de culto e a assistência religiosa são livres (art. 5º, inciso VI, da Constituição Federal) e não guardam relação com as atribuições do cargo ocupado {{g:pelo servidor|pela servidora}}."
+     "x": "No caso específico narrado {{g:pelo servidor consulente|pela servidora consulente}}, qual seja, o exercício de função de culto ou de assistência religiosa, não se vislumbra qualquer característica que, por sua natureza, possa propiciar ou facilitar o uso do cargo em circunstâncias que prejudiquem a moralidade ou interesse público. O exercício dos cultos religiosos é livre, nos termos do art. 5º, inciso VI, da Constituição Federal, e a função pretendida não guarda relação com as atribuições do cargo ocupado."
     },
     {
      "t": "p",
-     "x": "{{g:O servidor|A servidora}} não deve representar a entidade perante a RFB ou outra repartição pública, inclusive em assuntos de imunidade, cadastro ou débitos (art. 5º, inciso IV, da Lei nº 12.813, de 2013, e art. 117, inciso XI, da Lei nº 8.112, de 1990)."
+     "x": "Por oportuno, registre-se que a Lei nº 8.112, de 11 de dezembro de 1990, já previa em seu art. 117, inciso XI, que aos servidores públicos federais é proibido atuar, como procurador ou intermediário, junto a repartições públicas. Com o advento da Lei nº 12.813, de 2013, essa vedação foi ampliada, nos termos do inciso IV do art. 5º:"
+    },
+    {
+     "t": "cit",
+     "x": [
+      "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
+      "(...)",
+      "IV - atuar, ainda que informalmente, como procurador, consultor, assessor ou intermediário de interesses privados nos órgãos ou entidades da administração pública direta ou indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios;"
+     ]
     },
     {
      "t": "p",
-     "x": "Caso pessoa ou empresa com quem {{g:o servidor|a servidora}} se relacione na atividade privada figure em procedimento ou processo sob sua atuação na RFB, deverá declarar-se {{g:impedido|impedida}} e comunicar o fato à chefia imediata."
+     "x": "Logo, {{g:o consulente|a consulente}} não deve representar a entidade religiosa perante a RFB ou qualquer outra repartição pública, inclusive em assuntos de imunidade, cadastro ou débitos, cabendo a representação a outra pessoa."
     },
     {
      "t": "p",
-     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
+     "x": "Cabe ressaltar, ainda, que, no exercício de seu cargo público, {{g:o servidor|a servidora}} deve se abster de atuar em qualquer processo que possa ser do interesse da referida entidade, devendo declarar-se {{g:impedido|impedida}} e comunicar o fato à chefia imediata."
+    },
+    {
+     "t": "p",
+     "x": "Com relação aos incisos I, II, V, VI e VII do art. 5º da Lei nº 12.813, de 2013, verifica-se que neles são descritas situações que só podem ser aferidas quando do exercício efetivo da atividade. Assim, cabe {{g:ao servidor|à servidora}} impedir sua ocorrência."
+    },
+    {
+     "t": "p",
+     "x": "Outrossim, necessário frisar que a compatibilidade de horários é requisito imprescindível para a realização de qualquer atividade privada concomitante com o cargo público."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."
     }
    ]
   }

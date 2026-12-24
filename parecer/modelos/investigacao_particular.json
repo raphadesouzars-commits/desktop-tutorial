@@ -19,9 +19,9 @@
    "quandoUsar": "Servidor com acesso a bases de dados da RFB que pretende prestar serviços de investigação, localização de pessoas ou bens ou levantamento patrimonial.",
    "fonte": "redação nova, sem parecer da COGER de referência; validar",
    "assunto": "Consulta SeCI.",
-   "ementaTitulo": "INVESTIGAÇÃO PARTICULAR.",
+   "ementaTitulo": "INVESTIGAÇÃO PARTICULAR. LEVANTAMENTO DE INFORMAÇÕES SOBRE PESSOAS E BENS.",
    "ementa": [
-    "Exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Configura conflito de interesses."
+    "Exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}. Configura conflito de interesses."
    ],
    "campos": [
     {
@@ -42,7 +42,11 @@
    "corpo": [
     {
      "t": "p",
-     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A avaliação deve pautar-se pela natureza da atividade particular e pela sua relação com as atribuições do cargo."
+     "x": "A Lei nº 12.813, de 16 de maio de 2013, no inciso I do artigo 3º, conceitua conflito de interesses como a situação gerada pelo confronto entre interesses públicos e privados, que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. A Lei também dispõe que a divulgação ou o uso de informação privilegiada, em proveito próprio ou de terceiro, obtida em razão das atividades exercidas, é passível de enquadramento como conflito de interesses."
+    },
+    {
+     "t": "p",
+     "x": "A referida Lei também estabelece as situações que configuram conflito de interesses durante o exercício de cargo ou emprego no âmbito do Poder Executivo federal, com destaque para as seguintes:"
     },
     {
      "t": "cit",
@@ -55,7 +59,11 @@
     },
     {
      "t": "p",
-     "x": "A coleta de informações sobre pessoas, vínculos e patrimônio é atividade próxima das desempenhadas pela RFB e tem como matéria-prima dados do mesmo tipo dos protegidos pelo sigilo fiscal. Há risco relevante de uso, ou de aparência de uso, de informações e técnicas obtidas em razão do cargo, o que não se afasta com o compromisso de não consultar sistemas."
+     "x": "Conforme se depreende do pedido, a atividade pretendida {{g:pelo servidor|pela servidora}} compreende a coleta, para particulares, de informações sobre pessoas, vínculos ou patrimônio."
+    },
+    {
+     "t": "p",
+     "x": "Observa-se que essa atividade é próxima das desempenhadas pela RFB e recai sobre dados do mesmo tipo dos protegidos pelo sigilo fiscal, cuja previsão, regras e exceções estão dispostas no art. 198 do Código Tributário Nacional (CTN). Analisando o pleito sob o prisma do inciso III do art. 5º da referida Lei, verifica-se, portanto, que a atividade se desenvolve em matéria correlata às atribuições do cargo."
     },
     {
      "t": "p",
@@ -63,7 +71,15 @@
     },
     {
      "t": "p",
-     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, a atividade privada de {{atividade_caso}}, concomitante com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º da Lei nº 12.813, de 2013."
+     "x": "Desse modo, tem-se que as informações e as técnicas obtidas em razão do cargo, quando contrapostas à natureza da atividade privada pretendida, representam um alto risco de utilização indevida, com o objetivo de favorecer interesses próprios e de terceiros em detrimento do interesse público."
+    },
+    {
+     "t": "p",
+     "x": "Eventual compromisso de não consultar os sistemas do órgão não afastaria a incompatibilidade, que se configura à vista do risco potencial contemplado pelo legislador, sem depender do efetivo uso da informação estratégica ou sigilosa {{g:pelo servidor|pela servidora}}. Cabe ressaltar que a própria aparência de uso dessas informações afronta a moralidade administrativa."
+    },
+    {
+     "t": "p",
+     "x": "Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de {{atividade_caso}}, concomitantemente com o cargo de {{cargo}}, configura conflito de interesses, nos termos do art. 5º, especialmente do inciso III, da Lei nº 12.813, de 2013."
     }
    ]
   }
