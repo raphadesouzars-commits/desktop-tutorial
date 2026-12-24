@@ -40,6 +40,14 @@ Pedido vago recebe a conclusão "Faltam informações". As regras são sinais de
 
 Para mudar uma regra: edite `gerar_juizo.py` e rode `python3 parecer/gerar_juizo.py && python3 parecer/build.py`.
 
+## Apoio do Copilot Chat (versão 2.2)
+
+O texto do modelo não é substituído. O prompt leva o caso, o art. 5º inteiro, o modelo (parágrafos inteiros, até o limite) e
+precedentes, se couberem. O Copilot devolve até três parágrafos sobre o caso concreto e uma lista de pontos de revisão.
+Só entram no parecer os parágrafos marcados pelo parecerista, depois do texto do modelo. O gerador avisa quando um parágrafo
+cita norma ou parecer que não foi enviado, parece contrariar a conclusão ou quando o caso mudou depois da resposta.
+Instruções em `LOC_SISTEMA` e montagem em `locContexto`, em `app.src.html`.
+
 ## Precedentes da CGU
 
 `precedentes_cgu.json` guarda as ementas públicas da Busca de Precedentes do SeCI (https://seci.cgu.gov.br/busca/)

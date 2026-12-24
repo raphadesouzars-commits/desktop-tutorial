@@ -214,7 +214,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 
   <div class="card">
     <details id="copBox">
-      <summary>Fundamentação com o Copilot Chat <span class="hint">- opcional</span></summary>
+      <summary>Apoio do Copilot Chat <span class="hint">- opcional</span></summary>
       <details id="locE1Box" style="margin-top:10px"><summary>Etapa 1: entender o caso</summary>
         <p class="hint">O Copilot Chat lê o caso e devolve a atividade, os termos de busca (sinônimos e vocabulário dos pareceres), os incisos do art. 5º e os pontos de atenção. O gerador usa isso para <b>refazer a busca</b> nos precedentes e na biblioteca. Pode pular esta etapa.</p>
         <button class="sec" id="locE1Gerar">1. Gerar prompt da etapa 1</button>
@@ -227,8 +227,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
         </div>
         <div id="locE1Res"></div>
       </details>
-      <details id="locChatBox" style="margin-top:10px"><summary>Etapa 2: redigir a fundamentação</summary>
-        <p class="hint">Quer uma fundamentação mais elaborada? O gerador prepara o texto, você o cola no <b>Copilot Chat com a sua conta corporativa da RFB</b> e traz a resposta de volta. A resposta só entra no parecer depois de conferida (cada fundamento precisa citar uma fonte que foi enviada). Use somente o Copilot Chat corporativo.</p>
+      <details id="locChatBox" style="margin-top:10px"><summary>Etapa 2: complementar e revisar o parecer</summary>
+        <p class="hint">O texto do modelo da Coger <b>não é substituído</b>. O Copilot sugere até três parágrafos sobre o caso concreto e aponta contradições, riscos e informações que faltam. Só entram no parecer os parágrafos que você marcar. Use somente o Copilot Chat com a sua conta corporativa da RFB.</p>
         <label class="chk"><input type="radio" name="locModo" value="texto" checked> Prompt completo (cabe na caixa do chat)</label>
         <label class="chk"><input type="radio" name="locModo" value="arquivo"> Prompt curto + arquivo de contexto anexado</label>
         <label for="locLimite">Limite de caracteres da caixa do chat (confirme com a TI)</label>
@@ -244,8 +244,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
           <p class="hint" id="locPacoteInfo"></p>
           <label for="locResp">2. Cole aqui a resposta do Copilot (o JSON completo)</label><textarea id="locResp" rows="6"></textarea>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-            <button id="locAplicar">Aplicar resposta ao parecer</button>
-            <button class="sec" id="locRemover" style="display:none">Remover fundamentação do Copilot</button>
+            <button id="locAplicar">Ler resposta</button>
+            <button class="sec" id="locRemover" style="display:none">Descartar resposta do Copilot</button>
           </div>
         </div>
         <div id="locFundRes"></div>
@@ -523,7 +523,8 @@ const valoresCampos = {}; // por id de campo
 const valoresOpc = {};    // por id de opcional
 const extras = [];        // outras atividades do mesmo parecer: {a: modelo, v: variante, rot: como citar}
 let ementaEditada = false;   // true quando o usuário editou a ementa na caixa "Ementa do parecer"
-let fundExterno = null;  // fundamentação vinda do Copilot Chat (validada), que substitui a do modelo
+let fundExterno = null;  // parágrafos sugeridos pelo Copilot Chat: só os marcados (on) entram, depois do texto do modelo
+const doCopilot = () => (fundExterno || []).map((p, k) => ({...p, k})).filter(p => p.on === true);
 let rotPrincipal = null;  // como citar a atividade principal quando há mais de uma
 const rotPadrao = m => { const t = m.nome.replace(/\s*\(.*?\)/g,"").replace(/\s+–.*$/,"").trim(); return /^[A-ZÀ-Ý]{2}/.test(t) ? t : t[0].toLowerCase() + t.slice(1); };
 let resPrincipal = "";   // conclusão escolhida para a atividade principal ("" = a do modelo)
@@ -925,7 +926,10 @@ function conferir(B, d){
     if (itensPedido.some(i => i.res === "outro" && !i.motivo.trim())) A.push("Há atividade com conclusão de impedimento sem o fundamento: preencha o campo do item.");
     if (itensPedido.some(i => i.res === "nao_tratada")) A.push("Há atividade marcada como não analisada neste parecer: confira se o encaminhamento prevê o pedido próprio para ela.");
   }
-  if (fundExterno && fundExterno.length) A.push("A fundamentação foi redigida com apoio do Copilot Chat e conferida apenas quanto à existência das fontes citadas: leia e revise o texto antes de assinar.");
+  if (doCopilot().length){
+    A.push(`O parecer tem ${doCopilot().length} parágrafo(s) sugerido(s) pelo Copilot Chat: leia e revise antes de assinar.`);
+    if (LOC.aplicado && LOC.aplicado.sig && LOC.aplicado.sig !== sigCopilot()) A.push("O caso, a situação ou a conclusão mudou depois da resposta do Copilot: confira se os parágrafos marcados ainda servem ou gere outro prompt.");
+  }
   if (!porItemAtivo() && PS.some(p => p.v.resultado === "pendente")) A.push("Falta escolher a conclusão: o gerador não presumiu o resultado.");
   { const o = outrasNoTexto($("q2").value, PS.map(p => p.a.id)); if (o.length) A.push(`O texto parece tratar também de: ${o.map(id => MODELOS.find(m => m.id === id).nome).join("; ")}. Inclua a atividade no parecer ou registre que ela não foi analisada.`); else if (variasNoTexto($("q2").value)) A.push("O texto parece tratar de mais de uma atividade, e só uma foi incluída no parecer. Confira a pergunta 2."); }
   if (CASO.trat === "?") A.push(`Tratamento não confirmado pelo formulário: o parecer usa “${d.fem ? "a servidora" : "o servidor"}”.`);
@@ -1323,7 +1327,7 @@ function blocos(){
     for (const b of corpo){
       if (b.t === "p" && b.x === "{{fundamentos}}"){   // situação em branco: o texto digitado vira um parágrafo por linha
         const tx = (valoresCampos.fundamentos || "").split("\n").map(l => l.trim()).filter(Boolean);
-        if (!tx.length) fund.push({t: "p", x: falta("fundamentos da análise")}); else tx.forEach(l => fund.push({t: "p", x: lit(l), campo: "fundamentos"}));
+        if (!tx.length){ if (!doCopilot().length) fund.push({t: "p", x: falta("fundamentos da análise")}); } else tx.forEach(l => fund.push({t: "p", x: lit(l), campo: "fundamentos"}));
         continue;
       }
       // com várias atividades, fundamentos idênticos (mesma lei, mesma citação) entram uma vez só
@@ -1333,9 +1337,9 @@ function blocos(){
     if (conc){ const x = preencher(conc.x, d), k = chave("c", x); if (!jaDito.has(k)){ jaDito.add(k); concs.push({x, id: `c/${pt.a.id}/${pt.v.id}/${pt.v.resultado}`}); } }
   }
   PARTE = null;
-  if (fundExterno && fundExterno.length){   // fundamentação do Copilot Chat no lugar da do modelo
-    fund.length = 0;
-    fundExterno.forEach((p, k) => fund.push({t:"p", id: "x/" + k, x: p.x.replace(/\[SERVIDOR\]/g, d.nome || falta("nome do servidor")).replace(/\[MATRÍCULA\]/g, d.matricula || falta("matrícula"))}));
+  if (doCopilot().length){   // complemento sobre o caso concreto: depois do modelo e antes do fecho "compete registrar"
+    let pos = fund.length; if (PS.length === 1) for (let i = fund.length - 1; i >= 0; i--) if (fund[i].t === "p" && /compete registrar que a presente resposta/.test(fund[i].x)){ pos = i; break; }
+    fund.splice(pos, 0, ...doCopilot().map(p => ({t: "p", id: "x/" + p.k, x: p.x.replace(/\[SERVIDOR\]/g, d.nome || falta("nome do servidor")).replace(/\[MATRÍCULA\]/g, d.matricula || falta("matrícula"))})));
   }
   if (cfg.secoes) B.push({k:"h", x:"II. FUNDAMENTOS"});
   for (const b of fund){
@@ -1819,7 +1823,7 @@ function provaTratamento(resp, bruto){
 
 /* ========== versão 2: casos guardados, desfazer, campos pendentes, edição na prévia, favoritos e tempos ==========
    Tudo fica no localStorage deste navegador, com o prefixo "aici2:"; nada é enviado. */
-const VERSAO = {n: "2.1", data: "23/12/2026"};
+const VERSAO = {n: "2.2", data: "24/12/2026"};
 const PRE = "aici2:", DIA = 86400000;
 const guarda = {   // o localStorage pode faltar (navegação privada, política da máquina, espaço cheio)
   ler(k, padrao){ try { const s = localStorage.getItem(PRE + k); return s === null ? padrao : JSON.parse(s); } catch(e){ return padrao; } },
@@ -1912,7 +1916,7 @@ function abrirCaso(id){
   if (id !== CASO.id && temConteudo() && !salvarCaso() && !confirm("O caso atual não está sendo guardado e será perdido. Abrir o outro mesmo assim?")) return;
   CASO = Object.assign({}, c.caso, {ult: Date.now(), em: c.em}); FALTAS.length = 0;
   aplicarEstado(c.estado); reiniciarHist(); ultSalvo = HIST.atual; estadoWord = CASO.gerado && !CASO.alterado ? HIST.atual : ""; $("salvo").textContent = "";
-  if (c.pacote){ LOC.pacote = c.pacote; $("locPacoteBox").style.display = ""; locMostrarPrompt(); }
+  if (c.pacote && c.pacote.v === 2){ LOC.pacote = c.pacote; $("locPacoteBox").style.display = ""; locMostrarPrompt(); }
   $("avisoRetomar").style.display = "none"; if ($("dlgCasos").open) $("dlgCasos").close();
   window.scrollTo({top: 0}); toast("Caso reaberto.");
 }
@@ -2087,7 +2091,7 @@ function iniciarTempo(t0){ if (!CASO.inicio){ const a = Date.now(); CASO.inicio 
 for (const ev of ["pointerdown", "keydown", "wheel"]) document.addEventListener(ev, () => { if (!CASO.inicio) return; const a = Date.now(); CASO.ativo += Math.min(a - CASO.ult, 120000); CASO.ult = a; }, {passive: true, capture: true});   // pausa acima de 2 min não conta
 function registrarTempo(){
   iniciarTempo(); const T = guarda.ler("tempos", {}), a = Date.now(), min = ms => Math.round(ms / 6000) / 10, r = T[CASO.id] || {primeiro: min(CASO.ativo), corrido: min(a - CASO.inicio), n: 0};
-  Object.assign(r, {em: a, numero: $("numero").value.trim(), ano: $("data").value.slice(0, 4), atividade: atv.nome, situacao: vari.rotulo, ultimo: min(CASO.ativo), n: r.n + 1, edicoes: EDICOES.size + (ementaEditada ? 1 : 0), copilot: !!fundExterno,
+  Object.assign(r, {em: a, numero: $("numero").value.trim(), ano: $("data").value.slice(0, 4), atividade: atv.nome, situacao: vari.rotulo, ultimo: min(CASO.ativo), n: r.n + 1, edicoes: EDICOES.size + (ementaEditada ? 1 : 0), copilot: doCopilot().length > 0,
     sugAtv: CASO.sugerida ? (CASO.sugerida === atv.id ? "sim" : "não") : "sem sugestão", sugVar: CASO.sugVar ? (CASO.sugerida === atv.id && CASO.sugVar === vari.id ? "sim" : "não") : "sem sugestão", versao: VERSAO.n});
   T[CASO.id] = r; guarda.por("tempos", T);
 }
@@ -2253,11 +2257,11 @@ const mascaraBib = (t, nome) => anonimizarTxt(t.replace(/((?:Servidor|Servidora|
 /* ---------- recomendador de atividade e de situação (usa os modelos, as situações e os precedentes) ---------- */
 function varLivre(){
   return {id: "__livre__", rotulo: "Nenhuma destas situações - redigir com base no caso concreto", resultado: "sem_conflito_ressalvas",
-    quandoUsar: "Use quando nenhuma das situações acima descreve o caso. O parecer sai com a estrutura padrão, os dados do caso e um espaço para os fundamentos (escreva, aproveite os precedentes ou aplique a resposta do Copilot).",
+    quandoUsar: "Use quando nenhuma das situações acima descreve o caso. O parecer sai com a estrutura padrão, os dados do caso e um espaço para os fundamentos (escreva, aproveite os precedentes ou marque os parágrafos sugeridos pelo Copilot).",
     fonte: "modelo em branco", assunto: "Consulta SeCI.", ementaTitulo: "EXERCÍCIO DA ATIVIDADE PRIVADA DE {{atividade_caso}}.",
     ementa: ["Pedido de autorização para o exercício da atividade de {{atividade_caso}}, concomitante com o cargo de {{cargo}}. Não configura conflito de interesses, desde que observadas as ressalvas."],
     campos: [{id: "atividade_caso", rotulo: "Atividade, como constará na ementa e na conclusão", exemplo: "proferir palestras e dar aulas em minicursos"},
-             {id: "fundamentos", rotulo: "Fundamentos da análise (escreva aqui, um parágrafo por linha; ou aplique a resposta do Copilot)", multilinha: true, exemplo: "A atividade ..."}],
+             {id: "fundamentos", rotulo: "Fundamentos da análise (escreva aqui, um parágrafo por linha; ou marque os sugeridos pelo Copilot)", multilinha: true, exemplo: "A atividade ..."}],
     corpo: [{t: "p", x: "{{fundamentos}}"}, {t: "p", x: "Portanto, no entendimento da {{orgao_corregedoria}}, o exercício da atividade de {{atividade_caso}} não configura conflito de interesses, desde que observadas as ressalvas acima expostas."}]};
 }
 MODELOS.forEach(m => { if (!m.variantes.some(v => v.id === "__livre__")) m.variantes.push(varLivre()); });
@@ -2412,7 +2416,6 @@ function anonimizarTxt(t, nome){
   return t;
 }
 const limpaModelo = t => t.replace(/\{\{g:([^|}]*)\|[^}]*\}\}/g, "$1").replace(/\{\{[^}]*\}\}/g, "[...]").replace(/\*\*/g, "");
-function resumeRegras(txt){ return txt.split(/^(?=## )/m).filter(p => !/^## (3|7)\./.test(p)).join(""); }
 function precSugeridos(n){
   const its = PRECEDENTES.itens || [];
   const termos = new Set(atv && atv.id !== "generico" ? (atv.palavrasChave || []).map(norm) : []);
@@ -2438,12 +2441,31 @@ function locMostrar(){
     h = "<label>Na biblioteca da COGER</label>" + (pa.length || pr.length ? pa.map(lin).join("") + pr.map(lin).join("") : '<p class="hint">Nada parecido na biblioteca conectada.</p>');
   }
   $("bibResultado").innerHTML = h;
-  $("locFundRes").innerHTML = fundExterno && LOC.aplicado ? `<div class="extra"><b>Fundamentação do Copilot aplicada</b><p class="hint">${fundExterno.length} parágrafo(s) aceito(s); ${LOC.aplicado.desc} descartado(s) por não citar fonte válida.${LOC.aplicado.resultado ? " Resultado sugerido pelo Copilot: <b>" + escH(RES_ROT[LOC.aplicado.resultado]) + "</b> (decisão sua)." : ""}</p>`
-    + fundExterno.map(p => `<div class="pp">${escH(p.x)}<small>origem: ${escH(p.fontes.join(" · "))}</small></div>`).join("")
-    + (LOC.aplicado.lacunas.length ? '<p class="hint"><b>Lacunas apontadas:</b> ' + escH(LOC.aplicado.lacunas.join(" | ")) + "</p>" : "") + "</div>" : "";
+  $("locFundRes").innerHTML = locRespostaCard();
+  $("locFundRes").querySelectorAll("[data-px]").forEach(c => c.onchange = () => { fundExterno[+c.dataset.px].on = c.checked; render(); });
   listarPrecedentes(); agendar();
 }
 $("precBox").addEventListener("toggle", () => { if ($("precBox").open) locMostrar(); });
+const ROT_REV = {contradicao: "Contradição", risco: "Risco não tratado", falta: "Falta informação"};
+function locRespostaCard(){
+  const a = LOC.aplicado; if (!fundExterno || !a) return "";
+  const antigo = !a.sig;   // resposta guardada quando o Copilot ainda substituía o modelo
+  return `<div class="extra"><b>Resposta do Copilot</b>`
+    + (antigo ? '<p class="hint">Resposta do formato anterior, que substituía o modelo. O texto da Coger voltou; marque abaixo só o que quiser acrescentar.</p>' : "")
+    + (a.opiniao ? `<p class="hint"><b>${a.opiniao === "sim" ? "Concorda com a conclusão." : a.opiniao === "nao" ? "Discorda da conclusão." : "Diz que a conclusão depende de mais informações."}</b> ${escH(a.motivo || "")} A decisão é sua.</p>` : "")
+    + ((a.revisao || []).length ? `<label>Pontos para você conferir (não entram no parecer)</label><ul class="hint">${a.revisao.map(r => `<li><b>${escH(ROT_REV[r.tipo] || "Ponto")}:</b> ${escH(r.ponto)}</li>`).join("")}</ul>` : "")
+    + (fundExterno.length ? "<label>Marque os parágrafos que devem entrar, depois do texto do modelo</label>" + fundExterno.map((p, k) => `<div class="pp"><label class="chk"><input type="checkbox" data-px="${k}" ${p.on === true ? "checked" : ""}> ${escH(p.x)}</label><small>origem: ${escH(p.fontes.join(" · "))}</small>${(p.avisos || []).map(x => `<small style="display:block;color:#a33"><b>Confira:</b> ${escH(x)}</small>`).join("")}</div>`).join("") : '<p class="hint">Nenhum parágrafo aproveitável.</p>')
+    + (a.desc ? `<p class="hint">${a.desc} parágrafo(s) descartado(s) por não citar fonte enviada.</p>` : "") + "</div>";
+}
+const sigCopilot = () => JSON.stringify([partes().map(p => p.a.id + "/" + p.v.id), resPrincipal, itensPedido.map(i => i.res), [2, 3, 4, 6, 7, 8].map(i => $("q" + i).value.trim())]);
+const LOC_SISTEMA = `Você apoia um parecerista da Corregedoria da Receita Federal (Coger) em análise de conflito de interesses (Lei nº 12.813/2013). O parecer já tem o texto do modelo da Coger (M1). Não o reescreva nem o repita.
+Tarefas:
+1. caso_concreto: até 3 parágrafos curtos ligando os FATOS deste caso (atividade, função exercida, vínculos, acesso a informações, poder decisório) aos incisos do art. 5º que importam. Cite fatos do caso; não escreva frases que serviriam a qualquer caso. Se nada houver a acrescentar ao modelo, devolva lista vazia.
+2. revisao: contradições, riscos não tratados no modelo e informações que faltam. Só o que muda a análise.
+3. opiniao: se a conclusão indicada se sustenta nos fatos.
+Regras: use só o que está abaixo; não invente fatos, normas, pareceres nem números; não afirme como certo o que o caso não diz; não escreva relatório nem conclusão; chame a pessoa de "SERVIDOR_TRAT"; linguagem de parecer, direta e impessoal; indique em "fontes" os marcadores usados e não os escreva no texto.
+Responda só com este JSON:
+{"caso_concreto":[{"texto":"...","fontes":["C1","N1"]}],"revisao":[{"tipo":"contradicao|risco|falta","ponto":"..."}],"opiniao":"sim|nao|depende","motivo":"uma frase"}`;
 const LOC_ROT = {2: "Atividade pretendida", 3: "Vínculo com outra pessoa ou entidade", 4: "Vínculo dessa pessoa com a RFB", 6: "Atividades exercidas na lotação",
   7: "Acesso a informações sigilosas ou privilegiadas", 8: "Poder decisório", 9: "Possível conflito, segundo o servidor"};
 function locContexto(limite){
@@ -2458,40 +2480,37 @@ function locContexto(limite){
     if (e.pontos.length) linhas.push("Pontos de atenção (etapa 1): " + e.pontos.join(" | "));
     if (e.faltam.length) linhas.push("Informações que faltam no caso: " + e.faltam.join(" | "));
   }
-  const itens = [];
-  (KB.normativos || []).forEach(n => itens.push({l: "N", titulo: n.titulo, fonte: n.fonte, texto: n.texto}));
-  const qb = bibConsulta();
-  bibBuscar(qb, "normativo", 3).filter(r => !/12813|333[_ ]2013/.test(r.c.fonte)).slice(0, 2).forEach(r => itens.push({l: "N", titulo: r.c.titulo, fonte: r.c.fonte, texto: mascaraBib(r.c.texto, d.nome)}));
-  precSugeridos(3).forEach(p => itens.push({l: "P", titulo: `Precedente CGU/SeCI nº ${p.n} (${dmy(p.d)}) - ${p.r}`, fonte: "precedentes da CGU (SeCI)", texto: an(p.x)}));
-  bibBuscar(qb, "precedente", 3).forEach(r => itens.push({l: "P", titulo: r.c.un ? r.c.titulo : `Precedente da COGER: ${r.c.titulo}`, fonte: r.c.fonte, texto: mascaraBib(r.c.texto, d.nome)}));
-  bibBuscar(qb, "parecer", 3).forEach(r => itens.push({l: "A", titulo: `Parecer da COGER: ${r.c.titulo}`, fonte: r.c.fonte, texto: mascaraBib(r.c.texto, d.nome)}));
-  if (atv && vari){
-    const ps = vari.corpo.filter(b => (!b.opc || b.opc.padrao) && b.t === "p");
-    itens.push({l: "M", titulo: `Modelo da COGER: ${atv.nome} - ${vari.rotulo}`, fonte: `modelo ${atv.id}/${vari.id} (${vari.fonte || ""})`,
-      texto: [vari.ementaTitulo || "", ...(vari.ementa || []), ...ps.slice(0, -1).map(b => b.x)].map(limpaModelo).join("\n")});
-    atv.variantes.filter(v => v.id !== vari.id).slice(0, 2).forEach(v => itens.push({l: "M", titulo: `Modelo da COGER: ${atv.nome} - ${v.rotulo}`,
-      fonte: `modelo ${atv.id}/${v.id} (${v.fonte || ""})`, texto: limpaModelo([v.quandoUsar || "", ...(v.ementa || [])].join(" "))}));
-  }
   if (!(KB.normativos || []).length) throw new Error("Os normativos embutidos não foram encontrados nesta versão do gerador.");
-  if (!itens.some(x => x.l !== "N")) throw new Error("Escolha a atividade antes de gerar o prompt: sem precedente ou modelo, o Copilot não recebe base suficiente.");
-  const sistema = KB.prompts.reasoning + "\n\n" + KB.prompts.draft + (res ? `\nO parecerista já definiu o resultado: ${res}. Fundamente nessa direção, apontando eventuais riscos.` : "");
-  const regras = limite >= 20000 ? KB.regras : resumeRegras(KB.regras).slice(0, Math.floor(limite * 0.2));
-  const cabeca = "=== CASO CONCRETO ===\n" + linhas.join("\n") + "\n\n";
-  const base = cabeca.length + regras.length + 120 + 90 * 5;
-  let it = itens.slice(), cap = Math.min(1800, Math.floor((limite - base) / Math.max(it.length, 1)));
-  while (cap < 300 && it.length > 2){ it.pop(); cap = Math.min(1800, Math.floor((limite - base) / it.length)); }
-  cap = Math.max(cap, 150);
-  const mapa = {R1: {titulo: "Regras institucionais da COGER", fonte: "regras_coger.md"}}, blocos = [`=== REGRAS INSTITUCIONAIS DA COGER ===\n[R1] Regras institucionais da COGER (regras_coger.md)\n${regras}`];
-  const tit = {N: "NORMATIVOS", P: "PRECEDENTES", A: "PARECERES DA COGER", M: "MODELOS INSTITUCIONAIS"}, cont = {}; let ult = "";
-  for (const x of it){
-    cont[x.l] = (cont[x.l] || 0) + 1; const id = x.l + cont[x.l];
-    const corpo = x.texto.length <= cap ? x.texto : x.texto.slice(0, cap).replace(/\s+\S*$/, "") + " [...]";
-    if (x.l !== ult){ blocos.push(`=== ${tit[x.l]} ===`); ult = x.l; }
-    mapa[id] = {titulo: x.titulo, fonte: x.fonte}; blocos.push(`[${id}] ${x.titulo} (${x.fonte})\n${corpo}`);
+  if (!atv || !vari) throw new Error("Escolha a atividade antes de gerar o prompt.");
+  const folga = limite >= 20000, mapa = {C1: {titulo: "Caso concreto", fonte: "formulário SeCI"}}, blocos = [], cont = {}, avisos = [];
+  const rotRes = r => r && RES_ROT[r] && r !== "pendente" ? RES_ROT[r] : "ainda não definida pelo parecerista (não presuma; aponte os argumentos dos dois lados na revisão)";
+  linhas.push(itensPedido.length >= 2 ? "Conclusão indicada: " + itensPedido.map(i => `${i.letra}) ${rotRes(i.res)}`).join("; ") : "Conclusão indicada: " + rotRes(res));
+  const sistema = LOC_SISTEMA.replace("SERVIDOR_TRAT", $("genero").value === "f" ? "a servidora" : "o servidor");
+  blocos.push("=== CASO CONCRETO ===\n[C1]\n" + linhas.join("\n"));
+  const tam = () => sistema.length + 2 + blocos.join("\n\n").length;
+  const por = (l, titulo, fonte, corpo) => { cont[l] = (cont[l] || 0) + 1; const id = l + cont[l]; mapa[id] = {titulo, fonte}; blocos.push(`[${id}] ${titulo}\n${corpo}`); };
+  // o art. 5º vai sempre inteiro: é a base da análise
+  const lei = KB.normativos[0], k5 = lei.texto.indexOf("Art. 5º"); if (k5 < 0) throw new Error("O art. 5º não foi encontrado no acervo desta versão.");
+  por("N", folga ? lei.titulo : "Lei nº 12.813/2013, art. 5º", lei.fonte, (folga ? lei.texto : lei.texto.slice(k5).split(/\nCAP[ÍI]TULO/)[0]).replace(/-\n/g, "-").replace(/\s*\n(?!(Art\.|[IVX]+ -|Parágrafo|§|CAP))/g, " ").trim());
+  // modelo: parágrafos inteiros, nunca frase cortada
+  for (const pt of partes()){
+    const ps = pt.v.corpo.filter(b => (!b.opc || valoresOpc[pt.a.id + "/" + pt.v.id + "/" + b.opc.id]) && b.t === "p" && b.x !== "{{fundamentos}}").map(b => limpaModelo(b.x)), livre = pt.v.id === "__livre__";
+    const nome = `Modelo da Coger (já no parecer): ${pt.a.nome} - ${pt.v.rotulo}`; let corpo = "", foi = 0;
+    if (livre){ por("M", `Sem modelo da Coger para: ${pt.rot || pt.a.nome}`, "sem modelo", "Não há texto pronto: os parágrafos do caso concreto serão a fundamentação (podem ser até 4)."); continue; }
+    for (const x of ps){ if (!folga && tam() + nome.length + corpo.length + x.length + 90 > limite) break; corpo += (corpo ? "\n" : "") + x; foi++; }
+    if (foi < ps.length){ avisos.push(`O modelo “${pt.v.rotulo}” foi com ${foi} de ${ps.length} parágrafos.`); corpo += `\n(o modelo tem mais ${ps.length - foi} parágrafo(s), não mostrados)`; }
+    por("M", nome, `modelo ${pt.a.id}/${pt.v.id} (${pt.v.fonte || ""})`, corpo);
   }
-  const ctx = (cabeca + blocos.join("\n\n")).slice(0, limite), vis = {};
-  for (const k in mapa) if (ctx.includes("[" + k + "]")) vis[k] = mapa[k];
-  return {ctx, mapa: vis, sistema};
+  const qb = bibConsulta(), extra = precSugeridos(folga ? 4 : 2).map(p => ["P", `Precedente CGU/SeCI nº ${p.n} (${dmy(p.d)}) - ${p.r}`, "precedentes da CGU (SeCI)", an(p.x)]);
+  bibBuscar(qb, "precedente", 2).forEach(r => extra.push(["P", r.c.un ? r.c.titulo : `Precedente da COGER: ${r.c.titulo}`, r.c.fonte, mascaraBib(r.c.texto, d.nome)]));
+  bibBuscar(qb, "parecer", 2).forEach(r => extra.push(["A", `Parecer da COGER: ${r.c.titulo}`, r.c.fonte, mascaraBib(r.c.texto, d.nome)]));
+  if (folga){
+    KB.normativos.slice(1).forEach(n => extra.push(["N", n.titulo, n.fonte, n.texto]));
+    bibBuscar(qb, "normativo", 3).filter(r => !/12813|333[_ ]2013/.test(r.c.fonte)).slice(0, 2).forEach(r => extra.push(["N", r.c.titulo, r.c.fonte, mascaraBib(r.c.texto, d.nome)]));
+  }
+  for (const [l, t, f, x] of extra) if (folga || tam() + t.length + x.length + 12 <= limite) por(l, t, f, x);
+  if (!folga && tam() > limite) avisos.unshift(`O prompt tem ${tam()} caracteres e passa do limite de ${limite}, porque o relato do caso é longo e não foi cortado. Use o modo prompt curto + arquivo.`);
+  return {ctx: blocos.join("\n\n"), mapa, sistema, avisos};
 }
 function locMostrarPrompt(){
   const P = LOC.pacote; if (!P) return;
@@ -2503,11 +2522,10 @@ document.querySelectorAll('input[name="locModo"]').forEach(r => r.onchange = loc
 $("locPacote").onclick = () => {
   try {
     const limite = Math.max(2000, parseInt($("locLimite").value, 10) || 7500);
-    const cheio = locContexto(200000), c = locContexto(Math.max(limite - cheio.sistema.length - 2, 1000));
-    const trunc = Object.keys(c.mapa).length < Object.keys(cheio.mapa).length;
-    LOC.pacote = {prompt: cheio.sistema + "\n\n" + c.ctx, limite, completo: cheio.ctx, mapaTexto: c.mapa, mapaArquivo: cheio.mapa,
-      curto: cheio.sistema + "\n\nO contexto completo (caso concreto, regras da COGER, normativos, precedentes e modelos) está no arquivo anexo contexto_AICI.md. Use somente ele e cite os marcadores [N1], [P1], [M1], [R1].",
-      avisos: trunc ? [`O contexto não coube em ${limite} caracteres: ${Object.keys(cheio.mapa).length - Object.keys(c.mapa).length} trecho(s) ficaram de fora. Para levar tudo, use o modo prompt curto + arquivo.`] : []};
+    const cheio = locContexto(200000), c = locContexto(limite);
+    LOC.pacote = {prompt: cheio.sistema + "\n\n" + c.ctx, limite, completo: cheio.ctx, mapaTexto: c.mapa, mapaArquivo: cheio.mapa, sig: sigCopilot(), v: 2,
+      curto: cheio.sistema + "\n\nO caso, o art. 5º, o modelo e os precedentes estão no arquivo anexo contexto_AICI.md. Use somente ele e cite os marcadores [C1], [N1], [M1], [P1].",
+      avisos: c.avisos.length ? c.avisos.concat(c.avisos[0].startsWith("O prompt tem") ? [] : ["Para levar tudo, use o modo prompt curto + arquivo."]) : []};
     $("locPacoteBox").style.display = ""; locMostrarPrompt(); locMsg(""); salvarCaso(true);
   } catch(e){ locMsg(e.message, true); }
 };
@@ -2523,21 +2541,31 @@ $("locAplicar").onclick = () => {
   const t = $("locResp").value.trim(); if (!t){ locMsg("Cole a resposta do Copilot.", true); return; }
   const m = t.match(/\{[\s\S]*\}/);
   if (!m){ locMsg("A resposta não contém o JSON pedido. Peça ao Copilot para responder apenas com o JSON do formato indicado.", true); return; }
-  let dado; try { dado = JSON.parse(m[0]); } catch(e){ locMsg("O JSON da resposta está incompleto ou inválido. Copie a resposta inteira (do primeiro { ao último }).", true); return; }
-  const mapa = document.querySelector('input[name="locModo"]:checked').value === "arquivo" ? LOC.pacote.mapaArquivo : LOC.pacote.mapaTexto;
-  const ok = []; let desc = 0;
-  for (const p of (dado.fundamentacao || [])){
-    const fontes = (p.fontes || []).filter(x => mapa[x]).map(x => mapa[x].titulo);
-    if (!fontes.length || !String(p.texto || "").trim()){ desc++; continue; }
-    ok.push({x: String(p.texto).trim(), fontes});
+  let dado = null; for (const x of [m[0], m[0].replace(/[“”]/g, '"')]) try { dado = JSON.parse(x); break; } catch(e){}
+  if (!dado){ locMsg("O JSON da resposta está incompleto ou inválido. Copie a resposta inteira (do primeiro { ao último }).", true); return; }
+  const arq = document.querySelector('input[name="locModo"]:checked').value === "arquivo", mapa = arq ? LOC.pacote.mapaArquivo : LOC.pacote.mapaTexto;
+  const lista = x => Array.isArray(x) ? x : [], ok = []; let desc = 0;
+  const enviado = norm(arq ? LOC.pacote.completo || locContexto(200000).ctx : LOC.pacote.prompt), res = resPrincipal || (vari ? vari.resultado : "");
+  for (const p of lista(dado.caso_concreto || dado.fundamentacao)){
+    const fontes = lista(p && p.fontes).map(x => String(x).replace(/[\[\]\s]/g, "")).filter(x => mapa[x]).map(x => mapa[x].titulo);
+    const x = String(p && p.texto || "").replace(/【[^】]*】/g, "").replace(/\s*[\[(]\s*[CNPAMR]\d+(?:\s*[,;e]\s*[CNPAMR]\d+)*\s*[\])]/g, "").replace(/\s+/g, " ").trim();
+    if (!fontes.length || !x){ desc++; continue; }
+    const avisos = [], t = norm(x);
+    // norma, parecer, protocolo ou artigo que não estava no material enviado
+    const fora = [...new Set(t.match(/\b(?:art(?:igo)?s?\.?\s*\d+|(?:lei|decreto|portaria|par|parecer|sumula|resolucao|instrucao normativa|orientacao normativa)(?: complementar| interministerial| \w{2,8})?\s*(?:n[.ºo°]*\s*)?\d[\d.]*(?:\/\d{2,4})?)/g) || [])].filter(c => { const n = c.match(/\d[\d.]*(?:\/\d+)?/)[0].replace(/\.$/, ""), e = n.replace(/[.\/]/g, "\\$&"); return !(/^art/.test(c) ? new RegExp("art(?:igo)?s?\\.?\\s*" + e + "(?!\\d)") : new RegExp("(?:^|[^\\d])" + e + "(?!\\d)")).test(enviado); });
+    if (fora.length) avisos.push("cita o que não foi enviado ao Copilot (" + fora.join("; ") + "). Confirme se existe.");
+    if (/^sem_/.test(res) ? /(?<!nao )(configura|caracteriza|ha|existe) (\w+ ){0,2}(risco relevante|conflito de interesses)/.test(t) : res === "conflito" && /nao (configura|caracteriza|ha|existe|se verifica|se identifica) (\w+ ){0,3}conflito/.test(t)) avisos.push("parece contrariar a conclusão escolhida.");
+    ok.push({x, fontes, avisos, on: false});
   }
-  if (!ok.length){ locMsg("Nenhum parágrafo da resposta citou fonte válida do que foi enviado; nada foi aplicado.", true); return; }
+  const revisao = lista(dado.revisao).map(r => typeof r === "string" ? {tipo: "", ponto: r} : {tipo: norm(String(r && r.tipo || "")), ponto: String(r && r.ponto || "").trim()}).filter(r => r.ponto).concat(lista(dado.lacunas).map(x => ({tipo: "falta", ponto: String(x)}))).slice(0, 10);
+  const opiniao = {sim: "sim", nao: "nao", depende: "depende"}[norm(String(dado.opiniao || ""))] || "";
+  if (!ok.length && !revisao.length && !opiniao){ locMsg("A resposta não trouxe parágrafo com fonte válida nem ponto de revisão; nada foi aproveitado.", true); return; }
   fundExterno = ok; for (const k of [...EDICOES.keys()]) if (k.startsWith("x/")) EDICOES.delete(k);
-  LOC.aplicado = {desc, lacunas: (dado.lacunas || []).map(String), resultado: RES_ROT[dado.resultado_sugerido] ? dado.resultado_sugerido : ""};
-  $("locRemover").style.display = ""; locMsg(`Resposta validada: ${ok.length} parágrafo(s) aceito(s), ${desc} descartado(s). Revise no gerador antes de gerar o Word.`);
+  LOC.aplicado = {desc, revisao, opiniao, motivo: String(dado.motivo || "").slice(0, 400), sig: LOC.pacote.sig || sigCopilot()};
+  $("locRemover").style.display = ""; locMsg(ok.length ? `${ok.length} parágrafo(s) sugerido(s). Leia e marque abaixo o que deve entrar no parecer.` : "O Copilot não sugeriu parágrafos; veja os pontos de revisão abaixo.");
   render(); locMostrar();
 };
-$("locRemover").onclick = () => { fundExterno = null; LOC.aplicado = null; $("locRemover").style.display = "none"; locMsg("Fundamentação do Copilot removida; voltou a do modelo."); render(); locMostrar(); };
+$("locRemover").onclick = () => { fundExterno = null; LOC.aplicado = null; $("locRemover").style.display = "none"; locMsg("Resposta do Copilot descartada."); render(); locMostrar(); };
 
 /* ---------- etapa 1 com o Copilot: entender o caso (atividade, termos de busca, incisos, pontos de atenção) ---------- */
 const ROMANOS_LEI = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];

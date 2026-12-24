@@ -1,6 +1,6 @@
 /* ========== versão 2: casos guardados, desfazer, campos pendentes, edição na prévia, favoritos e tempos ==========
    Tudo fica no localStorage deste navegador, com o prefixo "aici2:"; nada é enviado. */
-const VERSAO = {n: "2.1", data: "23/12/2026"};
+const VERSAO = {n: "2.2", data: "24/12/2026"};
 const PRE = "aici2:", DIA = 86400000;
 const guarda = {   // o localStorage pode faltar (navegação privada, política da máquina, espaço cheio)
   ler(k, padrao){ try { const s = localStorage.getItem(PRE + k); return s === null ? padrao : JSON.parse(s); } catch(e){ return padrao; } },
@@ -93,7 +93,7 @@ function abrirCaso(id){
   if (id !== CASO.id && temConteudo() && !salvarCaso() && !confirm("O caso atual não está sendo guardado e será perdido. Abrir o outro mesmo assim?")) return;
   CASO = Object.assign({}, c.caso, {ult: Date.now(), em: c.em}); FALTAS.length = 0;
   aplicarEstado(c.estado); reiniciarHist(); ultSalvo = HIST.atual; estadoWord = CASO.gerado && !CASO.alterado ? HIST.atual : ""; $("salvo").textContent = "";
-  if (c.pacote){ LOC.pacote = c.pacote; $("locPacoteBox").style.display = ""; locMostrarPrompt(); }
+  if (c.pacote && c.pacote.v === 2){ LOC.pacote = c.pacote; $("locPacoteBox").style.display = ""; locMostrarPrompt(); }
   $("avisoRetomar").style.display = "none"; if ($("dlgCasos").open) $("dlgCasos").close();
   window.scrollTo({top: 0}); toast("Caso reaberto.");
 }
@@ -268,7 +268,7 @@ function iniciarTempo(t0){ if (!CASO.inicio){ const a = Date.now(); CASO.inicio 
 for (const ev of ["pointerdown", "keydown", "wheel"]) document.addEventListener(ev, () => { if (!CASO.inicio) return; const a = Date.now(); CASO.ativo += Math.min(a - CASO.ult, 120000); CASO.ult = a; }, {passive: true, capture: true});   // pausa acima de 2 min não conta
 function registrarTempo(){
   iniciarTempo(); const T = guarda.ler("tempos", {}), a = Date.now(), min = ms => Math.round(ms / 6000) / 10, r = T[CASO.id] || {primeiro: min(CASO.ativo), corrido: min(a - CASO.inicio), n: 0};
-  Object.assign(r, {em: a, numero: $("numero").value.trim(), ano: $("data").value.slice(0, 4), atividade: atv.nome, situacao: vari.rotulo, ultimo: min(CASO.ativo), n: r.n + 1, edicoes: EDICOES.size + (ementaEditada ? 1 : 0), copilot: !!fundExterno,
+  Object.assign(r, {em: a, numero: $("numero").value.trim(), ano: $("data").value.slice(0, 4), atividade: atv.nome, situacao: vari.rotulo, ultimo: min(CASO.ativo), n: r.n + 1, edicoes: EDICOES.size + (ementaEditada ? 1 : 0), copilot: doCopilot().length > 0,
     sugAtv: CASO.sugerida ? (CASO.sugerida === atv.id ? "sim" : "não") : "sem sugestão", sugVar: CASO.sugVar ? (CASO.sugerida === atv.id && CASO.sugVar === vari.id ? "sim" : "não") : "sem sugestão", versao: VERSAO.n});
   T[CASO.id] = r; guarda.por("tempos", T);
 }
