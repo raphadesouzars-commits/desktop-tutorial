@@ -56,7 +56,8 @@ function riscos(texto, id){
 }
 /* devolve {res, motivos}: res "pendente" quando a conclusão do modelo não deve ser presumida */
 function juizo(texto, m, v, seguro){
-  const lista = []; if (!texto.trim() || !v) return {res: "", motivos: lista};
+  const lista = []; if (!v) return {res: "", motivos: lista};
+  if (!texto.trim()) return v.id === "__livre__" || $("consulta").value.trim() || respostas() ? {res: "pendente", motivos: ["A pergunta 2 (descrição da atividade) está vazia ou não foi lida. Preencha antes de concluir."]} : {res: "", motivos: lista};   // sem descrição, nenhum resultado é presumido
   if (v.resultado === "complementar") return {res: "", motivos: ["O pedido não diz qual é a atividade. Sugestão: pedir complementação antes de concluir."]};
   if (!seguro) lista.push("A atividade não foi reconhecida com segurança. Escolha o modelo que descreve o caso ou redija a análise.");
   else if (v.id === "__livre__") lista.push("Nenhuma situação do modelo descreve o caso. Redija os fundamentos e escolha a conclusão.");
@@ -65,8 +66,10 @@ function juizo(texto, m, v, seguro){
   if (m.id === "comercio" && v.resultado === "outro"){ const e = soPretensao(fichaTexto(texto)).match(/\b((?:roupa|movel|moveis|objeto|livro|coisa|peca|item|itens)s? usad[oa]s?|que nao usamos?|artesan\w*|croche\w*|trico|bordad\w*|caseir[oa]s?|por encomenda|eu mesm[oa] (faco|fiz|produzo)|fabricacao propria|producao propria|de vez em quando|eventual\w*)\b/); if (e) lista.push(`O pedido fala em “${e[0]}”: venda eventual, de bens próprios ou de produção pessoal pode não ser exercício do comércio (art. 117, X, da Lei nº 8.112/1990). Avalie habitualidade, escala e estrutura.`); }
   { const e = v.resultado.startsWith("sem_") && soPretensao(fichaTexto(texto)).match(/\b(rifas?|bingos?|sorteios? pagos?|jogo do bicho|agiota\w*)\b/); if (e) lista.push(`O pedido envolve “${e[0]}”, exploração que pode ser ilícita sem autorização legal. Verifique antes de concluir.`); }
   if (v.resultado.startsWith("sem_")){ const t = soPretensao(fichaTexto(texto)); if (RE_RECURSO.test(t)) lista.push("O pedido envolve usar recursos da repartição (art. 117, XVI, da Lei nº 8.112/1990)."); if (RE_AFASTA.test(t)) lista.push("A atividade exige afastamento prolongado. Verifique a jornada e se há licença ou férias que a cubram."); }
+  if (m.id === "perito_judicial" && v.resultado.startsWith("sem_") && /assistente tecnic/.test(norm(texto)) && !/trabalhist/.test(norm(texto)) && /tribut|contab|credito\w* (fisca|da uniao)/.test(norm(base(2) + " " + base(4)))) lista.push("O pedido inclui assistência técnica contratada por uma das partes, e o formulário fala em matéria contábil ou tributária. Os pareceres da Coger tratam essa atuação como conflito (Portaria RFB nº 444/2015). Escolha a conclusão.");
   if (JUIZO.sempre[m.id]) lista.push(JUIZO.sempre[m.id]);
   let leves = []; if (v.resultado.startsWith("sem_")){ const r = riscos(texto, m.id); lista.push(...r); leves = r.leves; }   // poder decisório, sozinho, só avisa
+  if (v.resultado === "outro" && !lista.length){ const r = riscos(texto, m.id); if (r.length) leves = ["Além do impedimento de outra ordem, há indício de conflito de interesses. " + r[0]].concat(r.leves || []); }
   return {res: lista.length ? "pendente" : "", motivos: lista.concat(leves)};
 }
 let AUTO_ATV = false, ATV_SEGURA = true, DECIDIDO = false, juizoSig = "";
@@ -126,6 +129,7 @@ function desenharJuizo(){
 }
 /* tratamento: só o que a pessoa escreve de si mesma serve de prova; sem prova, pergunta */
 function provaTratamento(resp, bruto){
+  if (/^[ \t*•·-]*Servidora (?:h[áa]|lotada|com|desde)(?![a-zà-ÿ])/im.test(bruto)) return "f";
   const t = resp.replace(/(^|[^a-zà-ÿ])(espos[ao]|marido|c[ôo]njuge|filh[oa]|irm[ãa]o?|m[ãa]e|pai|companheir[oa]|amig[oa]|s[óo]ci[oa] d)(?![a-zà-ÿ])[^.;,\n]*/gi, " ");
   const EU = "(?:^|[^a-zà-ÿ])(?:sou|fui|era|serei|seria|estou|estaria|ficaria|fiquei|me tornei)\\s+(?:j[áa]\\s+|tamb[ée]m\\s+|um\\s+|uma\\s+|s[óo]\\s+)?", FIM = "(?![a-zà-ÿ])";
   let f = new RegExp(EU + "(?!(?:jornada|toda|cada|nada|vida|embora|fora|agora|hora|segunda|quarta|pessoa f)" + FIM + ")[a-zà-ÿ]{2,}(?:ada|ida|eira|ora|[áa]ria|[óo]loga|[óo]grafa|[ée]dica|[íi]ndica|cnica|osa|ada-?)" + FIM, "i").test(t) || /eu mesma\b|\bobrigada\b|\bsozinha\b/i.test(t) || tratamentoFem(resp) || /Cargo[^:\n]{0,20}:\s*(AUDITORA|ANALISTA[- ]TRIBUT[ÁA]RIA|T[ÉE]CNICA|ENGENHEIRA)/i.test(bruto);

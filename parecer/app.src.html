@@ -570,6 +570,7 @@ function identificar(){
   const alvo = rec ? rec.id : "generico/__livre__"; CASO.sugerida = alvo.split("/")[0];
   if (CASO.base && atv){ desenharSugestoes(); listarPrecedentes(); montarCampos(); render(); return; }   // "usar como base": o modelo já foi escolhido
   selecionarAtividade(alvo); AUTO_ATV = true; DECIDIDO = false; julgarPrincipal(); ajustarPadroes(); montarOvr(); render();
+  if (!FICHA.u && itensPedido.length >= 2) for (const i of itensPedido) if (i.outra){ const [a, v] = i.outra.split("/"); adicionarExtra(a, v); }   // cada atividade reconhecida entra com os seus fundamentos
   CASO.sugVar = vari ? vari.id : "";
   $("trocarBox").open = !rec; dicaFicha(rec);
 }
@@ -607,7 +608,7 @@ function porque(x){
 // trechos que identificam cada pergunta, na redação atual e na do manual
 const CHAVES = [
   ["sua duvida tem relacao"],
-  ["descreva a atividade que voce pretende"],
+  ["descreva a atividade que voce pretende","descreva a atividade que pretende"],
   ["voce estaria vinculado"],
   ["essa pessoa fisica ou juridica","mantem algum vinculo","mantenha algum vinculo"],
   ["quais sao as atribuicoes","atribuicoes de seu cargo"],
@@ -617,17 +618,21 @@ const CHAVES = [
   ["descreva como a situacao","poderia gerar um conflito","qual o possivel conflito"],
   ["a partir das informacoes prestadas","a partir dessas informacoes","voce gostaria de receber","seu interesse e receber"]
 ];
+/* linha numerada com redação próxima da pergunta oficial (o texto do formulário varia entre versões e cópias) */
+const palPerg = t => [...new Set((norm(t).match(/[a-z]{4,}/g) || []))], PAL_SECI = SECI.map(palPerg);
+const parecePergunta = (t, i) => { const w = palPerg(t); if (w.length < 4) return false; const c = w.filter(x => PAL_SECI[i].includes(x)).length; return c >= 3 && c / w.length >= 0.5; };
 function separarPerguntas(texto){
   const linhas = texto.replace(/\r/g,"").split("\n");
   const resp = {}; let atual = 0, naPergunta = false;
   const abre = (l, i) => CHAVES[i].some(k => { const p = norm(l).indexOf(k); return p >= 0 && p <= 4; });
-  const comNumero = new Set(linhas.map(l => { const m = l.match(/^\s*(\d{1,2})\s*[-–—.)]/); return m && CHAVES[+m[1] - 1] && CHAVES[+m[1] - 1].some(k => norm(l).includes(k)) ? +m[1] : 0; }));   // pergunta que aparece numerada só é aberta pela linha com o número; sem número, só se ele se perdeu na leitura
+  const comNumero = new Set(linhas.map(l => { const m = l.match(/^\s*(\d{1,2})\s*[-–—.)]/); return m && CHAVES[+m[1] - 1] && (CHAVES[+m[1] - 1].some(k => norm(l).includes(k)) || parecePergunta(l, +m[1] - 1)) ? +m[1] : 0; }));   // pergunta que aparece numerada só é aberta pela linha com o número; sem número, só se ele se perdeu na leitura
   for (let nl = 0; nl < linhas.length; nl++){
     const ln = linhas[nl], mn = ln.match(/^\s*(\d{1,2})\s*[-–—.)]/), num = mn ? +mn[1] : 0;
     const semNum = norm(ln).replace(/^\s*\d{1,2}\s*[-–—.)]*\s*/,"");
     let q = 0;
     // com numeração, o número tem de bater; sem numeração, a frase da pergunta tem de abrir a linha
     for (let i = atual; i < 10 && !q; i++) if (CHAVES[i].some(k => { const p = semNum.indexOf(k); return num ? (num === i + 1 && p >= 0) : (!comNumero.has(i + 1) && p >= 0 && p <= 4); })) q = i + 1;
+    if (!q && num > atual && num <= 10 && parecePergunta(semNum, num - 1)) q = num;
     // sem número e pulando perguntas que ainda vêm adiante: é frase da resposta, não a pergunta
     if (q && !num && Array.from({length: Math.max(0, q - atual - 1)}, (_, x) => atual + x).some(i => linhas.slice(nl + 1).some(l => comNumero.has(i + 1) ? new RegExp("^\\s*" + (i + 1) + "\\s*[-–—.)]").test(l) : abre(l, i)))) q = 0;
     if (q){
@@ -680,7 +685,7 @@ const RE_FEM = new RegExp("(?:^|[^a-zà-ÿ])(?:(?:sou|estou|fui|serei|encontro-m
 const tratamentoFem = t => RE_FEM.test(t.replace(/(^|[^a-zà-ÿ])(espos[ao]|c[ôo]njuge|filha|irm[ãa]|m[ãa]e|companheira)(?![a-zà-ÿ])[^.;\n]*/gi, " "));
 const respostas = () => [1,2,3,4,5,6,7,8,9].map(i => $("q" + i).value).join(" ").trim();
 /* o texto é de outra pessoa que não a do caso aberto? A matrícula decide; sem ela, o nome (aceita abreviação: mesmo primeiro e último nome) */
-const acharMatricula = t => ((t.match(/matr[íi]cula\s*:?\s*(\d[\d.\-]{3,11}\d)/i) || [])[1] || "").replace(/\D/g, "");
+const acharMatricula = t => ((t.match(/matr[íi]cula(?:\s+(?:siape|funcional))?\s*:?\s*(\d[\d.\-]{3,11}\d)/i) || [])[1] || "").replace(/\D/g, "");
 function outraPessoa(texto){
   const n = chaveRot(acharNome(texto)).split(" "), a = chaveRot($("nome").value).split(" "), m = $("matricula").value.replace(/\D/g, ""), mt = acharMatricula(texto);
   if (m && mt) return m !== mt;
@@ -696,6 +701,7 @@ function outraConsulta(t){
   return confirm("O texto colado é diferente do anterior e não identifica o servidor. É a consulta de OUTRO servidor?\n\nOK: abre um parecer novo (o atual fica em Meus pareceres).\nCancelar: atualiza o parecer aberto.");
 }
 function extrairDados(texto){
+  texto = texto.replace(/^[ \t]*[*•·▪●◦][ \t]+/gm, "");   // rótulos em lista: "* Nome: ..."
   const L = texto.split("\n"), achados = [];
   const por = (id, v, rot) => { if (v && !$(id).value.trim()){ $(id).value = v; achados.push(rot); } };
   const titulo = t => t.toLowerCase().replace(/(^|[\s'’-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Da|Do|Das|Dos|E)\b/g, m => m.toLowerCase());
@@ -762,6 +768,7 @@ function sugestaoCampo(id){
     if (c.length > 160) c = c.slice(0, 160).replace(/\s+\S*$/, "");
     return c && !/^[A-ZÀ-Ý]{2}/.test(c) ? c[0].toLowerCase() + c.slice(1) : c;
   }
+  { const v = campoDaFicha(id); if (v) return v; }
   const q = CAMPO_DE_PERGUNTA[id]; if (!q || !$("q" + q)) return "";
   let t = (q === 2 ? base(2) : $("q" + q).value).replace(/\s+/g," ").trim().replace(/[.;]+$/,"");
   if (q === 2) t = semPretensao(t);
@@ -925,8 +932,9 @@ function conferir(B, d){
   const res = resEf(), libera = res.some(r => r.startsWith("sem_")), nega = res.includes("conflito");
   if (itensPedido.length >= 2 && !porItemAtivo()) A.push(`O pedido lista ${itensPedido.length} atividades (${itensPedido.map(i => i.letra + ")").join(" ")}), mas a conclusão trata o conjunto de uma só vez. Marque "Tratar cada atividade na conclusão" para que cada uma tenha a sua conclusão.`);
   if (porItemAtivo()){
-    const semC = itensPedido.filter(i => !i.res); if (semC.length) A.push(`Falta a conclusão de ${semC.map(i => i.letra + ")").join(", ")}: a atividade não foi reconhecida e nada foi presumido.`);
+    const semC = itensPedido.filter(i => !i.res); if (semC.length) A.push(`Falta a conclusão de ${semC.map(i => i.letra + ")").join(", ")}: o gerador não presumiu o resultado. O motivo está em cada item.`);
     const dif = itensPedido.filter(i => i.res && i.res !== "nao_tratada" && (i.manual || !i.comp || i.outra) && !usoDe(i) && partes().every(pt => pt.v.resultado !== i.res));
+    { const sem = itensPedido.filter(i => i.res && i.res !== "nao_tratada" && i.res !== "complementar" && !usoDe(i) && !PS.some(p => itensDaParteCrua(p).includes(i))); if (sem.length) A.push(`Falta fundamentação para ${sem.map(i => i.letra + ")").join(", ")}: há conclusão, mas nenhum parágrafo trata da atividade.`); }
     if (dif.length) A.push(`A conclusão de ${dif.map(i => i.letra + ")").join(", ")} difere da(s) do(s) modelo(s) escolhido(s): confira se os fundamentos e a ementa sustentam essa conclusão.`);
     if (itensPedido.some(i => i.res === "outro" && !i.motivo.trim())) A.push("Há atividade com conclusão de impedimento sem o fundamento: preencha o campo do item.");
     if (itensPedido.some(i => i.res === "nao_tratada")) A.push("Há atividade marcada como não analisada neste parecer: confira se o encaminhamento prevê o pedido próprio para ela.");
@@ -971,7 +979,7 @@ function conferir(B, d){
   const resp = [1,2,3,4,5,6,7,8,9].map(i => $("q" + i).value).join(" ");
   if (!d.fem && tratamentoFem(resp)) A.push("As respostas do formulário estão no feminino e o tratamento escolhido é “o servidor”.");
   const em = PS.flatMap(pt => pt.v.ementa).join(" ");
-  if (d.tipo === "consulta" && !$("converter").checked && /Pedido de autoriza/i.test(em)) A.push("A demanda é consulta, mas a ementa do modelo fala em pedido de autorização; marque o parágrafo que trata a consulta como pedido ou ajuste a ementa.");
+  if (!porItemAtivo() && d.tipo === "consulta" && !$("converter").checked && /Pedido de autoriza/i.test(em)) A.push("A demanda é consulta, mas a ementa do modelo fala em pedido de autorização; marque o parágrafo que trata a consulta como pedido ou ajuste a ementa.");
   if (d.tipo === "pedido" && /(^|\. )Consulta (sobre|acerca|formulada)/.test(em)) A.push("A demanda é pedido de autorização, mas a ementa do modelo fala em consulta; ajuste a ementa no Word ou o tipo de demanda.");
   if (nega && !ROMANOS.some((_, i) => inc(i))) A.push("Conclusão de risco relevante sem enquadramento: marque os incisos do art. 5º que fundamentam o conflito.");
   if (res.includes("outro") && !porItemAtivo() && $("incluirEnc").checked && PS.length === 1) A.push("Esta variante costuma concluir por devolução ou impedimento de outra ordem; confira se o encaminhamento à Comissão de Ética se aplica.");
@@ -1110,7 +1118,7 @@ function extrairItens(txt){
     if (m && (itens.length || /^(a|i|1)$/i.test(m[1]))){ atual = {letra: m[1].toLowerCase(), rot: m[2]}; itens.push(atual); }
     else if (atual) atual.rot += " " + l;
   }
-  const ult = itens[itens.length - 1]; if (ult) ult.rot = ult.rot.replace(/[.;]\s+(?=(quais|qual|gostaria|solicito|pergunto|consulto|minha d[úu]vida|posso|h[áa] (algum|conflito)|esclare[çc]o|informo|declaro|ressalto|todas as atividades)(?![a-zà-ÿ])).*$/i, "");   // frase final do pedido não é do último item
+  const ult = itens[itens.length - 1]; if (ult) ult.rot = ult.rot.replace(/[.;]\s+(?=(quais|qual|gostaria|solicito|pergunto|consulto|minha d[úu]vida|posso|h[áa] (algum|conflito)|esclare[çc]o|informo|declaro|ressalto|todas as atividades|as atividades (?:ser[ãa]o|s[ãa]o)|n[ãa]o pretendo)(?![a-zà-ÿ])).*$/i, "");   // frase final do pedido não é do último item
   const lim = t => t.replace(/\s+/g, " ").replace(/\s+([,;.:])/g, "$1").replace(/[;,.\s]+$/, "").replace(/-me\b/g, "-se").trim();
   return itens.map(i => ({letra: i.letra, rot: lim(i.rot)})).filter(i => i.rot.length > 8);
 }
@@ -1129,7 +1137,7 @@ function itemPorRecomendador(rot){
   if (gere && /\b(empresa|empresari[oa]|comerci\w*|lojas?|soci[oa]|sociedade|negocio|franquia|mei|vend\w*)\b/.test(norm(fichaTexto(rot))) && v.resultado.startsWith("sem_"))
     return {resultado: "", rotulo: `o item fala em “${gere[0]}”. Servidor em exercício não pode gerir empresa nem exercer o comércio (art. 117, X, da Lei nº 8.112/1990): escolha a conclusão.`, outra: ""};
   const j = juizo(rot, r.m, v, true);
-  return {resultado: j.res ? "" : v.resultado, motivo: v.resultado === "outro" ? (/117, X/.test(v.rotulo + v.ementa) ? "configurar gerência de sociedade privada ou exercício do comércio (art. 117, X, da Lei nº 8.112/1990)" : "") : "", rotulo: `${r.m.nome}: ${v.rotulo} (base: ${v.fonte || "modelo"})` + (j.res ? `. Conclusão não presumida: ${j.motivos.join(" ")}` : ""), outra: vari && r.m.id !== atv.id ? r.m.id + "/" + v.id : ""};
+  return {resultado: j.res ? "" : v.resultado, motivo: v.resultado === "outro" ? (/117, X/.test(v.rotulo + v.ementa) ? "configurar gerência de sociedade privada ou exercício do comércio (art. 117, X, da Lei nº 8.112/1990)" : "") : "", rotulo: `${r.m.nome}: ${v.rotulo} (base: ${v.fonte || "modelo"})` + (j.res ? `. Conclusão não presumida: ${j.motivos.join(" ")}` : v.resultado === "outro" && j.motivos.length ? `. ${j.motivos[0]}` : ""), outra: vari && r.m.id !== atv.id ? r.m.id + "/" + v.id : ""};
 }
 function atualizarItens(){
   const sig = sigItens();
@@ -1281,7 +1289,7 @@ function blocos(){
   B.push({k:"cab", x:`${g("Servidor","Servidora")}: ${d.nome || falta("nome do servidor")}`});
   if (!vari) return {B, d};
   const pedido = d.tipo === "pedido", iEm = B.length;
-  B.push({k:"em", first:true, x:"Assunto: " + (pedido ? "Pedido de autorização para exercício de atividade privada formulado por meio do SeCI." : (vari.assunto || "Consulta SeCI."))});
+  B.push({k:"em", first:true, x:"Assunto: " + (pedido ? "Pedido de autorização para exercício de atividade privada formulado por meio do SeCI." : porItemAtivo() ? "Consulta formulada por meio do SeCI." : (vari.assunto || "Consulta SeCI."))});
   const porItem = porItemAtivo(), PS = partesTexto(); OMITIDOS = [];
   const usos = porItem ? itensPedido.map((it, k) => ({it, k, u: usoDe(it)})).filter(x => x.u) : [];
   const ordem = pt => { const l = itensDaParte(pt); return l.length ? l[0].k : pt.a === atv ? -1 : 99; };

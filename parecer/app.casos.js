@@ -1,6 +1,6 @@
 /* ========== versão 2: casos guardados, desfazer, campos pendentes, edição na prévia, favoritos e tempos ==========
    Tudo fica no localStorage deste navegador, com o prefixo "aici2:"; nada é enviado. */
-const VERSAO = {n: "2.5", data: "24/12/2026"};
+const VERSAO = {n: "2.6", data: "24/12/2026"};
 const PRE = "aici2:", DIA = 86400000;
 const guarda = {   // o localStorage pode faltar (navegação privada, política da máquina, espaço cheio)
   ler(k, padrao){ try { const s = localStorage.getItem(PRE + k); return s === null ? padrao : JSON.parse(s); } catch(e){ return padrao; } },

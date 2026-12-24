@@ -44,6 +44,15 @@ Pedido vago recebe a conclusão "Faltam informações". As regras são sinais de
 
 Para mudar uma regra: edite `gerar_juizo.py` e rode `python3 parecer/gerar_juizo.py && python3 parecer/build.py`.
 
+## Correções após o teste com cinco casos (versão 2.6)
+
+- **Leitura do formulário.** Aceita rótulos em lista ("* Nome: ...") e perguntas com redação próxima da oficial, desde que numeradas.
+- **Descrição vazia.** Se a pergunta 2 não for lida, a conclusão fica pendente. Antes, o parecer saía favorável.
+- **Reconhecimento.** Diretor de empresa, constituição de empresa própria, perícia contábil ou tributária e laudos sobre tributos.
+- **Fundamentos.** Sem ficha, cada atividade reconhecida também entra com os seus parágrafos. A conferência avisa quando há conclusão sem fundamento.
+- **Pontos acrescentados ao texto.** Administração de empresa em caso de conflito (art. 117, X) e patrocínio de canal por interessado (inciso II).
+- **Ficha.** Preenche a relação com o trabalho e os contratantes nos modelos que pedem esses dados.
+
 ## Texto no padrão da Receita (versão 2.5)
 
 Base: leitura dos textos autênticos da Coger e de 24 pareceres completos.

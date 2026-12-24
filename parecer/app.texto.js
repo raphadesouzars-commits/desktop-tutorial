@@ -2,14 +2,14 @@
 const juntaE = l => l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0] || "";
 const letraMin = s => /^[A-ZÀ-Ý][a-zà-ÿ]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
 const INF = "\\p{L}{2,}(?:ar|er|ir|or)";
-const NOMINAL = {vender: "venda", revender: "revenda", produzir: "produção", criar: "criação", fabricar: "fabricação", elaborar: "elaboração", organizar: "organização", administrar: "administração", gravar: "gravação", traduzir: "tradução", alugar: "locação", locar: "locação", gerenciar: "gerência", desenvolver: "desenvolvimento", avaliar: "avaliação", revisar: "revisão", importar: "importação", exportar: "exportação", transportar: "transporte", instalar: "instalação", representar: "representação"};
+const NOMINAL = {vender: "venda", revender: "revenda", produzir: "produção", criar: "criação", fabricar: "fabricação", elaborar: "elaboração", organizar: "organização", administrar: "administração", gravar: "gravação", traduzir: "tradução", alugar: "locação", locar: "locação", gerenciar: "gerência", desenvolver: "desenvolvimento", avaliar: "avaliação", revisar: "revisão", importar: "importação", exportar: "exportação", transportar: "transporte", instalar: "instalação", representar: "representação", constituir: "constituição", publicar: "publicação", manter: "manutenção"};
 /* "Atuar como mediador" -> "mediador"; "vender doces" -> "venda de doces". Com mais de um verbo, mantém o infinitivo, que os pareceres também usam ("a atividade de ministrar aulas") */
 const OUTRO_VERBO = new RegExp("(?:\\be|\\bou|,) (?:" + INF + ")(?![\\p{L}])", "iu");
 function nominal(t){
   let s = letraMin(semPretensao(String(t).replace(/\s+/g, " ").trim()).replace(/[.;,:\s]+$/, ""));
   s = s.replace(/^(?:exercer|desempenhar) (?:as? |o )?(?:atividades?|fun[çc][ãa]o|cargo|encargo) (?:de|como) (?!\p{L}+[aei]r(?![\p{L}]))/iu, "");
   if (OUTRO_VERBO.test(s)) return s;   // "ministrar aulas e orientar casos": trocar só o primeiro verbo quebraria a frase
-  s = s.replace(/^(exercer|desempenhar|realizar|desenvolver) (?:as? |o )?(?:atividades?|fun[çc][ãa]o|cargo|encargo|profiss[ãa]o|of[íi]cio)(?: privadas?| remuneradas?)? (?:de|como) /i, "").replace(/^(?:exercer|praticar) [ao]s? /i, "").replace(/^(?:atuar|trabalhar) como /i, "").replace(/^ser (?!contrat|remuner)/i, "").replace(/^(?:ministrar|dar|proferir|lecionar) (?=(?:aulas?|cursos?|palestras?|treinamentos?|oficinas?|mentorias?)\b)/i, "").replace(/^prestar (?=consultoria|assessoria|mentoria|assist[êe]ncia)/i, "").replace(/^prestar servi[çc]os? /i, "prestação de serviços ");
+  s = s.replace(/^(exercer|desempenhar|realizar|desenvolver) (?:as? |o )?(?:atividades?|fun[çc][ãa]o|cargo|encargo|profiss[ãa]o|of[íi]cio)(?: privadas?| remuneradas?)? (?:de|como) /i, "").replace(/^(?:exercer|praticar) [ao]s? /i, "").replace(/^(?:atuar|trabalhar) como /i, "").replace(/^ser (?!contrat|remuner)/i, "").replace(/^(?:ministrar|dar|proferir|lecionar) (?=(?:aulas?|cursos?|palestras?|treinamentos?|oficinas?|mentorias?)\b)/i, "").replace(/^prestar (?=consultoria|assessoria|mentoria|assist[êe]ncia)/i, "").replace(/^participar d(?:[eao]|as|os) /i, "participação em ").replace(/^prestar servi[çc]os? /i, "prestação de serviços ");
   const m = s.match(/^(\p{L}+) (?:(os|as|o|a) )?(.+)$/u);
   if (m && NOMINAL[m[1]] && !/^(?:em|para|por|com|n[ao]s?|pel[ao]s?|de|d[ao]s?)\b/i.test(m[3])) s = `${NOMINAL[m[1]]} d${m[2] || "e"} ${m[3]}`;
   return letraMin(s);
@@ -17,8 +17,9 @@ function nominal(t){
 /* como o parecer cita a atividade: o nome da ficha, a forma nominal do que o pedido diz ou, se for um relato, o próprio trecho entre aspas */
 function nomeAtv(rot){
   const f = fichaDe(rot); if (f && f.nome) return lit(letraMin(f.nome.replace(/[.;,:\s]+$/, "")));
-  const n = nominal(f && f.desc || rot);
-  return f || n.length <= 110 && !/\b(eu|meus?|minhas?|sou|pretendo|gostaria|tenho|estou|consulto)\b/i.test(n) ? lit(n) : `“${lit(String(rot).trim().replace(/[.;]+$/, ""))}”`;
+  const curto = t => { let s = String(t).trim().split(/\.\s+(?=[A-ZÀ-Ý])/)[0]; if (s.length > 110) s = s.split(/,? (?=mediante |destinad[oa]s? |com monetiza|para publica)/)[0].replace(/[,\s]+$/, ""); return s; };   // só a primeira frase, sem o complemento
+  const n = nominal(f && f.desc || curto(rot));
+  return f || n.length <= 200 && !/\b(eu|meus?|minhas?|sou|pretendo|gostaria|tenho|estou|consulto)\b/i.test(n) ? lit(n) : `“${lit(String(rot).trim().replace(/[.;]+$/, ""))}”`;
 }
 const fechaAposto = n => /,/.test(n) && !/”$/.test(n) ? n + "," : n;
 const juntaNomes = l => l.length > 1 && l.some(x => /,| e /.test(x)) ? l.slice(0, -1).join("; de ") + "; e de " + l[l.length - 1] : juntaE(l);
@@ -39,7 +40,35 @@ function incisosDe(it){
 }
 /* o texto do modelo sai quando a análise de todas as atividades dele foi redigida para o caso concreto: um só bloco por atividade */
 const substituida = pt => { const l = itensDaParte(pt); return l.length > 0 && l.every(({it}) => usoDe(it)) || porItemAtivo() && pt.v.id === "__livre__" && !(valoresCampos.fundamentos || "").trim() && LOGICA.uso.length > 0; };
-const partesTexto = () => partes().filter(pt => !substituida(pt));
+/* pontos do caso que o texto do modelo não trata: administração de empresa em situação de conflito e patrocínio de canal ou conteúdo */
+const RE_GERE = /\b(socio[- ]?administrador|socia[- ]?administradora|administrador(a)? d[aeo]|gerente d[aeo]|gerir|diretor(a)? (administrativ|financeir|comercial|geral|executiv)\w*|(administrar|gerenciar|dirigir) (a |uma |sua |minha )?(empresa|sociedade|firma)|(administracao|gerencia|gestao) d[aeo] (uma |sua |minha )?(empresa|sociedade|firma))/;
+const RE_PATRO = /patroc|parceri|publicidade|anunciant|monetiz/;
+const PARA_GERE = () => "Além do conflito de interesses, cabe registrar que a gerência ou a administração de sociedade privada é vedada ao servidor pelo art. 117, inciso X, da Lei nº 8.112, de 11 de dezembro de 1990, ainda que exercida por procuração ou em empresa de familiares, o que constitui impedimento autônomo à pretensão.";
+function paraPatrocinio(rot){
+  const f = fichaDe(rot), t = norm((f ? [f.desc, f.detalhes, f.interesse].join(" ") : rot) + " " + base(2)); if (!RE_PATRO.test(t)) return "";
+  const fato = f && f.interesse && RE_PATRO.test(norm(f.interesse)) ? ` Consta das informações prestadas que ${minuscula(f.interesse.replace(/[.;\s]+$/, "").replace(/^segundo [oa] servidora?, /i, ""))}. Vínculo dessa natureza não deve ser estabelecido sem nova consulta, com a identificação da empresa e de seus interesses perante a RFB.` : "";
+  return `Quanto à monetização, {{g:o servidor|a servidora}} não pode aceitar patrocínio, publicidade contratada ou parceria de pessoa ou empresa que tenha interesse em decisão sua ou na atuação da unidade em que trabalha, sob pena de incidência no inciso II do art. 5º da Lei nº 12.813, de 2013.${fato}`;
+}
+function completar(pt){
+  if (pt.v.id === "__livre__" || !Array.isArray(pt.v.corpo)) return pt;
+  const its = itensDaParteCrua(pt), rot = its.length ? its[0].rot : porItemAtivo() ? "" : textoPrincipal(); if (!rot) return pt;
+  const f = fichaDe(rot), t = norm(f ? [f.desc, f.nome, f.papel].filter(Boolean).join("; ") : rot), corpo = JSON.stringify(pt.v.corpo), novo = [];
+  if (pt.v.resultado === "conflito" && RE_GERE.test(t) && !/117/.test(corpo)) novo.push(PARA_GERE());
+  if (pt.a.id === "conteudo_digital" && pt.v.resultado.startsWith("sem_") && !/patroc/i.test(corpo)){ const p = paraPatrocinio(rot); if (p) novo.push(p); }
+  if (!novo.length) return pt; const c = pt.v.corpo.slice(), fim = c.length && c[c.length - 1].t === "p" ? c.length - 1 : c.length;   // antes do parágrafo de conclusão
+  c.splice(fim, 0, ...novo.map(x => ({t: "p", x}))); return {...pt, v: {...pt.v, corpo: c}};
+}
+/* campo do modelo que a ficha já responde */
+function campoDaFicha(id){
+  if (!FICHA.u || !["relacao_funcao", "contratantes", "descricao_correlacao"].includes(id)) return "";
+  if (id === "descricao_correlacao") return FICHA.u.func.atua ? "que atua " + FICHA.u.func.atua.replace(/[.;\s]+$/, "") : "";
+  const pt = partes().find(p => (p.v.campos || []).some(c => c.id === id)); if (!pt) return "";
+  const rots = porItemAtivo() ? itensDaParteCrua(pt).map(i => i.rot) : [textoPrincipal()], fs = rots.map(fichaDe).filter(Boolean);
+  if (id === "contratantes") return [...new Set(fs.map(f => f.quem).filter(q => q && !/ju[íi]z|justi[çc]a|judici[áa]rio/i.test(q)))].map(q => minuscula(q.replace(/[.;\s]+$/, ""))).join(" e ");
+  const f = fs.find(f => f.nexo); if (!f) return ""; const lim = t => minuscula(t.replace(/[.;\s]+$/, ""));
+  return lim(f.nexo) + (f.rfb === "sim" && f.interesse ? `. Além disso, ${lim(f.interesse)}` : "");
+}
+const partesTexto = () => partes().filter(pt => !substituida(pt)).map(completar);
 
 /* frase com campo opcional vazio que ficaria quebrada ("concedida pela, nos moldes do,"): o parágrafo sai e a conferência avisa */
 let OMITIDOS = [];
