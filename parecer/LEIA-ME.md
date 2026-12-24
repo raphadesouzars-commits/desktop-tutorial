@@ -16,6 +16,8 @@ O arquivo `gerador-parecer-conflito-v2.html` (na raiz) é montado a partir desta
 - `modelos/*.json` – um arquivo por atividade, com uma variante por conclusão/situação
 - `cabecalho.jpg` – imagem padrão do cabeçalho
 - `build.py` – junta tudo em um arquivo único
+- `documentacao/` – documentação técnica para a Cotec (hospedagem, dados, segurança, publicação)
+- `manual/` – manual do primeiro uso
 
 Para incluir ou corrigir um modelo, edite ou crie um JSON em `modelos/` (copie um existente) e rode:
 
