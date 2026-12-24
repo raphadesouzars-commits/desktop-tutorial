@@ -101,6 +101,7 @@ nav.tabs button.on small{color:var(--navy-800)}
 details>summary{color:var(--navy-900)}
 .aviso{border:1px solid #f0d9a8}
 .juizo{border:1px solid #c0392b;border-left-width:5px;background:#fdf1ef;color:#5b1a12;border-radius:6px;padding:9px 11px;margin-top:10px;font-size:13px}
+.fat{border-top:1px solid #d9dfe8;margin-top:10px;padding-top:4px}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}@media(max-width:600px){.tri{grid-template-columns:1fr}}
 .juizo.leve{border-color:#d8a72b;background:#fff9e8;color:#5a4300}.juizo ul{margin:5px 0 7px 18px;padding:0}.juizo p{margin:4px 0 6px}.juizo button{margin:2px 0}
 .pchip{color:var(--navy-700)}
 .actions{background:var(--bg)}
@@ -167,6 +168,20 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
       <textarea id="consulta" rows="6" aria-label="Texto da consulta" placeholder="2 - Descreva a atividade que você pretende exercer fora da administração pública...&#10;Pretendo exercer a função de síndico do condomínio onde resido..."></textarea>
       <div style="margin-top:8px"><button id="btnIdent">Preencher a partir do texto</button></div>
     </details>
+    <div id="fichaDica"></div>
+    <details id="fichaBox" style="margin-top:8px">
+      <summary>Organizar o pedido com o Copilot <span class="hint">- opcional, antes da análise</span></summary>
+      <p class="hint">O Copilot separa as atividades e os fatos do pedido em uma ficha. Você confere, e o gerador analisa a partir dela. O Copilot não opina sobre conflito nesta etapa. O pedido vai completo, com os dados do servidor: use somente o Copilot Chat com a conta corporativa da RFB.</p>
+      <label>1. Copie o prompt e cole no Copilot</label>
+      <div class="links"><button type="button" class="sec mini" id="fichaPrTexto">Copiar prompt com o pedido</button><button type="button" class="sec mini" id="fichaPrAnexo">Copiar prompt para anexar o arquivo</button><a class="chip" href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener">Abrir Copilot Chat ↗</a></div>
+      <p class="hint">O segundo prompt serve para formulário digitalizado ou que o gerador não conseguiu ler: anexe o arquivo no próprio Copilot.</p>
+      <p class="hint" id="fichaInfo" role="status"></p>
+      <textarea id="fichaPrompt" rows="4" readonly style="display:none" aria-label="Prompt da ficha"></textarea>
+      <label for="fichaResp">2. Cole aqui a resposta do Copilot</label><textarea id="fichaResp" rows="4"></textarea>
+      <div style="margin-top:6px"><button type="button" id="fichaLer">Ler ficha</button></div>
+      <div id="fichaMsg" class="hint" role="status"></div>
+      <div id="fichaCard"></div>
+    </details>
     <div id="atencao"></div>
   </div>
 
@@ -214,20 +229,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 
   <div class="card">
     <details id="copBox">
-      <summary>Apoio do Copilot Chat <span class="hint">- opcional</span></summary>
-      <details id="locE1Box" style="margin-top:10px"><summary>Etapa 1: entender o caso</summary>
-        <p class="hint">O Copilot Chat lê o caso e devolve a atividade, os termos de busca (sinônimos e vocabulário dos pareceres), os incisos do art. 5º e os pontos de atenção. O gerador usa isso para <b>refazer a busca</b> nos precedentes e na biblioteca. Pode pular esta etapa.</p>
-        <button class="sec" id="locE1Gerar">1. Gerar prompt da etapa 1</button>
-        <div id="locE1Corpo" style="display:none">
-          <label for="locE1Prompt">Prompt da etapa 1 (cole no Copilot Chat com a conta corporativa)</label><textarea id="locE1Prompt" rows="5" readonly></textarea>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="sec mini" id="locE1Copiar">Copiar prompt</button><a class="chip" href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener">Abrir Copilot Chat ↗</a></div>
-          <p class="hint" id="locE1Info"></p>
-          <label for="locE1Resp">2. Cole aqui a resposta do Copilot (o JSON completo)</label><textarea id="locE1Resp" rows="5"></textarea>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button id="locE1Aplicar">Aplicar entendimento</button><button class="sec" id="locE1Remover" style="display:none">Descartar entendimento</button></div>
-        </div>
-        <div id="locE1Res"></div>
-      </details>
-      <details id="locChatBox" style="margin-top:10px"><summary>Etapa 2: complementar e revisar o parecer</summary>
+      <summary>Revisão com o Copilot Chat <span class="hint">- opcional</span></summary>
+      <div id="locChatBox" style="margin-top:10px">
         <p class="hint">O texto do modelo da Coger <b>não é substituído</b>. O Copilot sugere até três parágrafos sobre o caso concreto e aponta contradições, riscos e informações que faltam. Só entram no parecer os parágrafos que você marcar. Use somente o Copilot Chat com a sua conta corporativa da RFB.</p>
         <label class="chk"><input type="radio" name="locModo" value="texto" checked> Prompt completo (cabe na caixa do chat)</label>
         <label class="chk"><input type="radio" name="locModo" value="arquivo"> Prompt curto + arquivo de contexto anexado</label>
@@ -249,7 +252,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
           </div>
         </div>
         <div id="locFundRes"></div>
-      </details>
+      </div>
       <div id="locMsg" class="hint" role="status"></div>
     </details>
   </div>
@@ -555,20 +558,20 @@ const citados = new Set(); // protocolos de precedentes da CGU a citar
 
 /* ---------- identificação do tema ---------- */
 /* pontuar() e o recomendador estão na seção "recomendador de atividade e de situação" */
-const sugeridas = () => { const foco = [2,3,9].map(i => $("q" + i).value).join(" ").trim(), txt = $("consulta").value.trim();
+const sugeridas = () => { const foco = (FICHA.u ? [2] : [2,3,9]).map(base).join(" ").trim(), txt = $("consulta").value.trim();
   if (!foco && !txt) return [];
-  return pontuar(foco.length > 15 ? foco : (txt || foco), foco.length > 15 ? $("q2").value : undefined).slice(0, 4); };
+  return pontuar(foco.length > 15 ? foco : (txt || foco), foco.length > 15 ? base(2) : undefined).slice(0, 4); };
 function identificar(){
-  if (!$("consulta").value.trim() && !$("q2").value.trim()){ toast("Cole o texto da consulta primeiro."); return; }
+  if (!$("consulta").value.trim() && !base(2).trim()){ toast("Cole o texto da consulta primeiro."); return; }
   if (!SECI.slice(0,9).some((_, i) => $("q" + (i+1)).value.trim())) distribuir();
   const r = sugeridas();
-  const itens = extrairItens($("q2").value); let rec = itens.length >= 2 ? itens.map(i => reconhecer(i.rot)).find(x => x) : reconhecer($("q2").value);
+  const itens = itensDoPedido(); let rec = itens.length >= 2 ? itens.map(i => reconhecer(i.rot)).find(x => x) : reconhecer(base(2));
   AUTO_ATV = true; ATV_SEGURA = !!rec; DECIDIDO = false;
   const alvo = rec ? rec.id : "generico/__livre__"; CASO.sugerida = alvo.split("/")[0];
   if (CASO.base && atv){ desenharSugestoes(); listarPrecedentes(); montarCampos(); render(); return; }   // "usar como base": o modelo já foi escolhido
   selecionarAtividade(alvo); AUTO_ATV = true; DECIDIDO = false; julgarPrincipal(); ajustarPadroes(); montarOvr(); render();
   CASO.sugVar = vari ? vari.id : "";
-  $("trocarBox").open = !rec;
+  $("trocarBox").open = !rec; dicaFicha(rec);
 }
 /* mostra a sugestão, o trecho da consulta que levou a ela e as alternativas; não muda a escolha */
 function desenharSugestoes(){
@@ -576,7 +579,7 @@ function desenharSugestoes(){
   $("trocarTit").textContent = atv ? "Trocar a atividade" : "Escolher a atividade";
   if (!r.length){ box.innerHTML = $("consulta").value.trim() || $("q2").value.trim() ? '<p class="hint">Nenhuma atividade reconhecida no texto. Escolha na lista abaixo.</p>' : ""; if (atv) box.innerHTML += `<p style="margin:4px 0"><b>${escH(atv.nome)}</b></p>`; return; }
   const x = r.find(o => atv && o.m.id === atv.id), prim = r[0], alt = r.filter(o => !atv || o.m.id !== atv.id), usados = new Set(partes().map(p => p.a.id));
-  let h = atv ? `<p style="margin:4px 0"><b>${escH(atv.nome)}</b> <span class="badge b-outro">${prim.m.id === atv.id ? "sugerida pelo texto" : "escolhida por você"}</span></p>` : "";
+  let h = atv ? `<p style="margin:4px 0"><b>${escH(atv.nome)}</b> <span class="badge b-outro">${FICHA.u && FICHA.u.ats.some(a => a.cat === atv.id) ? "identificada na ficha" : prim.m.id === atv.id ? "sugerida pelo texto" : "escolhida por você"}</span></p>` : "";
   if (x) h += porque(x);
   if (atv && prim.m.id === atv.id && r[1] && r[1].sc >= 0.85 * prim.sc) h += `<div class="aviso">Outra atividade ficou muito próxima: ${escH(r[1].m.nome)}. Confira antes de seguir.</div>`;
   if (alt.length) h += '<p class="hint">Outras possíveis:</p><div class="chips">' + alt.map(o => `<button type="button" class="chip" data-id="${o.m.id}">${escH(o.m.nome)}</button>`).join("") + "</div>";
@@ -589,7 +592,7 @@ function desenharSugestoes(){
 function porque(x){
   const sing = t => t.length > 4 && t.endsWith("s") ? t.slice(0, -1) : t, termos = new Set();
   x.hits.forEach(h => norm(h.replace(" (assunto)", "")).split(/[^a-z0-9]+/).filter(t => t.length > 2 && !BIB_STOP.has(t)).forEach(t => termos.add(sing(t))));
-  const voc = VOCAB[x.m.id] || {}, texto = [2,3].map(i => $("q" + i).value).join(" ").replace(/\s+/g, " ").trim() || $("consulta").value.replace(/\s+/g, " ").trim();
+  const voc = VOCAB[x.m.id] || {}, texto = [2,3].map(base).join(" ").replace(/\s+/g, " ").trim() || $("consulta").value.replace(/\s+/g, " ").trim();
   const bate = w => { const t = sing(norm(w)); return t.length > 2 && !BIB_STOP.has(t) && (termos.has(t) || [...termos].some(k => k.length >= 5 && t.startsWith(k)) || voc[t] > 0); };
   const pal = [...texto.matchAll(/[\p{L}\d]+/gu)].filter(m => bate(m[0]));
   if (!pal.length) return x.evid.length ? `<div class="porque"><b>Por que esta sugestão?</b> ${x.evid.length} precedente(s) parecido(s) da CGU ou da biblioteca.</div>` : "";
@@ -753,12 +756,12 @@ function textoItens(outra){
 function sugestaoCampo(id){
   if (itensPedido.length >= 2 && (id === "atividade_caso" || CAMPO_DE_PERGUNTA[id] === 2)) return textoItens("");
   if (id === "atividade_caso"){   // a atividade (sem o assunto) em até 160 caracteres, em minúscula: "proferir palestras e dar aulas ..."
-    let c = semPretensao(cabTop($("q2").value.trim()).cab).replace(/[.;,\s]+$/, "").replace(/-me\b/g, "-se");
+    let c = semPretensao(cabTop(base(2).trim()).cab).replace(/[.;,\s]+$/, "").replace(/-me\b/g, "-se");
     if (c.length > 160) c = c.slice(0, 160).replace(/\s+\S*$/, "");
     return c && !/^[A-ZÀ-Ý]{2}/.test(c) ? c[0].toLowerCase() + c.slice(1) : c;
   }
   const q = CAMPO_DE_PERGUNTA[id]; if (!q || !$("q" + q)) return "";
-  let t = $("q" + q).value.replace(/\s+/g," ").trim().replace(/[.;]+$/,"");
+  let t = (q === 2 ? base(2) : $("q" + q).value).replace(/\s+/g," ").trim().replace(/[.;]+$/,"");
   if (q === 2) t = semPretensao(t);
   if (!t || t.length > 160) return ""; // respostas longas não encaixam na frase do modelo
   if (!/^[A-ZÀ-Ý]{2}/.test(t)) t = t[0].toLowerCase() + t.slice(1);
@@ -931,7 +934,12 @@ function conferir(B, d){
     if (LOC.aplicado && LOC.aplicado.sig && LOC.aplicado.sig !== sigCopilot()) A.push("O caso, a situação ou a conclusão mudou depois da resposta do Copilot: confira se os parágrafos marcados ainda servem ou gere outro prompt.");
   }
   if (!porItemAtivo() && PS.some(p => p.v.resultado === "pendente")) A.push("Falta escolher a conclusão: o gerador não presumiu o resultado.");
-  { const o = outrasNoTexto($("q2").value, PS.map(p => p.a.id)); if (o.length) A.push(`O texto parece tratar também de: ${o.map(id => MODELOS.find(m => m.id === id).nome).join("; ")}. Inclua a atividade no parecer ou registre que ela não foi analisada.`); else if (variasNoTexto($("q2").value)) A.push("O texto parece tratar de mais de uma atividade, e só uma foi incluída no parecer. Confira a pergunta 2."); }
+  if (FICHA.u){
+    if (FICHA.u.sig !== sigRespostas()) A.push("As respostas do formulário mudaram depois da ficha do pedido: confira a ficha no passo 1 e atualize a análise.");
+    if (FICHA.u.ats.some(a => !a.achou) || !FICHA.u.func.achou) A.push("A ficha do pedido tem informação cujo trecho não foi encontrado no formulário: confira no passo 1.");
+    if (FICHA.u.transcrito) A.push("As respostas do formulário foram copiadas pelo Copilot: compare o relatório com o original.");
+    if (FICHA.u.faltam.length) A.push("O pedido não informa: " + FICHA.u.faltam.join("; ") + ".");
+  } else { const o = outrasNoTexto($("q2").value, PS.map(p => p.a.id)); if (o.length) A.push(`O texto parece tratar também de: ${o.map(id => MODELOS.find(m => m.id === id).nome).join("; ")}. Inclua a atividade no parecer ou registre que ela não foi analisada.`); else if (variasNoTexto($("q2").value)) A.push("O texto parece tratar de mais de uma atividade, e só uma foi incluída no parecer. Confira a pergunta 2."); }
   if (CASO.trat === "?") A.push(`Tratamento não confirmado pelo formulário: o parecer usa “${d.fem ? "a servidora" : "o servidor"}”.`);
   PS.forEach(pt => { if (/redação nova/.test(pt.v.fonte || "")) A.push(`${pt.a.nome}: texto de redação nova, sem parecer da COGER de referência. Revise os fundamentos antes de assinar.`); });
   PS.forEach(pt => { if (pt.v.trocada) A.push(`${pt.a.nome}: a conclusão foi trocada de “${RES_ROT[pt.v.trocada]}” para “${RES_ROT[pt.v.resultado]}”. Os fundamentos do modelo foram mantidos; revise-os para que sustentem a nova conclusão (e marque os incisos do art. 5º, se for o caso).`); });
@@ -984,7 +992,7 @@ function listarPrecedentes(){
   if (f) lista = its.filter(p => norm(p.x + " " + p.r).includes(f));
   else {
     const termos = new Set(atv && atv.id !== "generico" ? (atv.palavrasChave||[]).map(norm) : []);
-    norm($("q2") ? $("q2").value : "").split(/[^a-z0-9]+/).filter(w => w.length >= 7).forEach(w => termos.add(w));
+    norm(base(2)).split(/[^a-z0-9]+/).filter(w => w.length >= 7).forEach(w => termos.add(w));
     if (iniciado) (LOC.termos || []).map(norm).filter(t => t.length >= 4).forEach(t => termos.add(t));
     lista = its.map(p => { const t = norm(p.x); let sc = 0; termos.forEach(k => { if (k && t.includes(k)) sc += k.includes(" ") ? 2 : 1; }); return {p, sc}; })
       .filter(o => o.sc >= 2 || citados.has(o.p.n)).sort((a,b) => b.sc - a.sc).slice(0,6).map(o => o.p);
@@ -1036,7 +1044,7 @@ function selecionarAtividade(id, idVar){
   $("trocarBox").open = false;
   const sugerida = melhorVariante(atv);
   const pedida = atv.variantes.some(v => v.id === idVar);
-  selecionarVariante(pedida ? idVar : situacaoVedada(atv.id, $("q2").value) || sugerida, !pedida);
+  selecionarVariante(pedida ? idVar : situacaoVedada(atv.id, base(2)) || sugerida, !pedida);
 }
 /* situações: a sugerida e as mais próximas primeiro; as demais em "ver todas" */
 function desenharVariantes(){
@@ -1102,7 +1110,7 @@ function extrairItens(txt){
   return itens.map(i => ({letra: i.letra, rot: lim(i.rot)})).filter(i => i.rot.length > 8);
 }
 function itemComponente(rot){
-  const t = norm(rot); let melhor = null, nm = 0; if (!nucleos(rot).length) return null;
+  const t = norm(fichaTexto(rot)), daFicha = fichaDe(rot); let melhor = null, nm = 0; if (daFicha ? !atv || daFicha.cat !== atv.id : !nucleos(rot).length) return null;
   for (const c of (vari && vari.componentes) || []){ const n = (c.palavras || []).filter(k => t.includes(norm(k))).length; if (n > nm){ nm = n; melhor = c; } }
   if (melhor && melhor.resultado.startsWith("sem_")){ const l = riscos(rot, atv.id); if (l.length) return {...melhor, resultado: "", rotulo: l.join(" ")}; }
   return melhor;
@@ -1112,16 +1120,16 @@ function itemPorRecomendador(rot){
   const rec = reconhecer(rot); if (!rec) return null;
   const [ia, iv] = rec.id.split("/"), r = {m: MODELOS.find(m => m.id === ia)};
   const v = r.m.variantes.find(v => v.id === (iv || ordenarVariantes(r.m, rot, "", true).id)); if (!v || v.id === "__livre__") return null;
-  const gere = semNegacao(rot).match(/\b(gerente|gerencia|gerenciar|gerir|administradora?|administrar|empresari[oa] individual|mei)\b/);
-  if (gere && /\b(empresa|empresari[oa]|comerci\w*|lojas?|soci[oa]|sociedade|negocio|franquia|mei|vend\w*)\b/.test(norm(rot)) && v.resultado.startsWith("sem_"))
+  const gere = semNegacao(fichaTexto(rot)).match(/\b(gerente|gerencia|gerenciar|gerir|administradora?|administrar|empresari[oa] individual|mei)\b/);
+  if (gere && /\b(empresa|empresari[oa]|comerci\w*|lojas?|soci[oa]|sociedade|negocio|franquia|mei|vend\w*)\b/.test(norm(fichaTexto(rot))) && v.resultado.startsWith("sem_"))
     return {resultado: "", rotulo: `o item fala em “${gere[0]}”. Servidor em exercício não pode gerir empresa nem exercer o comércio (art. 117, X, da Lei nº 8.112/1990): escolha a conclusão.`, outra: ""};
   const j = juizo(rot, r.m, v, true);
   return {resultado: j.res ? "" : v.resultado, motivo: v.resultado === "outro" ? (/117, X/.test(v.rotulo + v.ementa) ? "configurar gerência de sociedade privada ou exercício do comércio (art. 117, X, da Lei nº 8.112/1990)" : "") : "", rotulo: `${r.m.nome}: ${v.rotulo} (base: ${v.fonte || "modelo"})` + (j.res ? `. Conclusão não presumida: ${j.motivos.join(" ")}` : ""), outra: vari && r.m.id !== atv.id ? r.m.id + "/" + v.id : ""};
 }
 function atualizarItens(){
-  const q2 = $("q2") ? $("q2").value : "", sig = sigItens();
+  const sig = sigItens();
   if (sig === itensSig) return; itensSig = sig;
-  const refaz = !restaurando && Object.keys(AUTO).filter(k => valoresCampos[k] === AUTO[k] && k in valoresCampos), novos = extrairItens(q2), velhos = new Map(itensPedido.map(i => [norm(i.rot), i]));
+  const refaz = !restaurando && Object.keys(AUTO).filter(k => valoresCampos[k] === AUTO[k] && k in valoresCampos), novos = itensDoPedido(), velhos = new Map(itensPedido.map(i => [norm(i.rot), i]));
   itensPedido = novos.map(n => {
     const ant = velhos.get(norm(n.rot)); const c = itemComponente(n.rot) || itemPorRecomendador(n.rot);
     if (ant && ant.manual) return Object.assign(ant, {letra: n.letra, comp: c ? c.rotulo : "", outra: c ? c.outra || "" : ""});
@@ -1179,7 +1187,8 @@ function adicionarExtra(id, idVar){
   const usados = new Set(partes().map(p => p.a.id));
   const m = MODELOS.find(m => m.id === id) || MODELOS.find(m => !usados.has(m.id) && m.id !== "generico");
   if (!m || usados.has(m.id)) return;
-  extras.push({a: m, v: m.variantes.find(v => v.id === (idVar || (id && ordenarVariantes(m, $("q2").value, $("q3").value).id))) || m.variantes[0], res: "", rot: rotPadrao(m)}); { const e = extras[extras.length - 1]; e.res = juizo($("q2").value, m, e.v, true).res; }
+  const daFicha = FICHA.u && FICHA.u.ats.find(a => a.cat === m.id), txt = daFicha ? daFicha.desc : base(2);
+  extras.push({a: m, v: m.variantes.find(v => v.id === (idVar || (id && ordenarVariantes(m, txt, base(3)).id))) || m.variantes[0], res: "", rot: rotPadrao(m)}); { const e = extras[extras.length - 1]; e.res = juizo(txt, m, e.v, true).res; }
   ajustarPadroes(); montarExtras(); montarCampos(); listarPrecedentes(); render();
 }
 function montarExtras(){
@@ -1738,13 +1747,17 @@ const MOTIVO = {base: "", lista: []};
 // sinais de enumeração: avisa mesmo quando a outra atividade não é reconhecida
 const RE_VARIAS = /\b(duas|dois|tres|quatro) (coisas|atividades|pedidos|consultas|situacoes)\b|\ba (segunda|terceira) (e|consiste|seria|atividade)\b|\boutra (coisa|atividade|duvida)\b|\b(tambem|tb|tbm|alem disso|paralelamente|ao mesmo tempo|por fim),? (eu )?(quero|queria|penso|pretendo|gostaria|desejo|me chamaram|fui convidad[oa]|obtive|passei|uma? \w+ .{0,60}quer)\b|[.;] e (uma? |tb |tambem )/;
 function variasNoTexto(texto){ return extrairItens(texto).length < 2 && partes().length < 2 && RE_VARIAS.test(norm(texto).replace(/\s+/g, " ")); }
+function orientaParticulares(t){
+  const m = t.match(/pagar menos (imposto|tribut)\w*|(escritorio|banca|consultoria|empresa) de (advocacia|contabilidade|consultoria|auditoria) tribut\w*|o que (a|o) (receita|fisco) (\w+ )?(olh|verific|fiscaliz|observ|busc|analis)\w*|(vencer|ganhar) (uma? )?(licitac|pregao|pregoes)\w*|(evitar|escapar d[ae]|se preparar para) .{0,20}(fiscalizac|autuac|malha)\w*/);
+  return m ? `O pedido envolve orientar particulares em matéria de atuação do órgão (“${m[0].slice(0, 50)}”). Avalie os incisos I, III e IV do art. 5º.` : "";
+}
 function riscos(texto, id){
+  const daFicha = fichaDe(texto); if (daFicha) return riscosFicha(daFicha, id);
   // "a) sim ... b) não": usa só a parte da resposta que trata do item
   const it = extrairItens($("q2").value), k = it.findIndex(i => i.rot === texto), parte = i => { const s = $("q" + i).value, p = k >= 0 && it.length >= 2 ? extrairItens(s.replace(/([a-z]\)\s*)(n[ãa]o|sim|nenhum\w*)(?=\s*[;.,\n]|\s+[a-z]\)|$)/gi, "$1$2 (resposta curta)")) : [], x = p.find(o => o.letra === it[k].letra); return x ? x.rot : s; };
   const l = [], leves = [], t = soPretensao(texto), f = semNegacao($("q6").value), v4 = parte(4), v = norm(v4), v8 = parte(8), q8 = norm(v8), sim = x => /^\s*[“"]?sim\b/i.test(x);
   for (const x of JR.t){ if (x.exceto.includes(id)) continue; const a = t.match(x.a), b = f.match(x.f); if (a && b) l.push(`A atividade (“${a[0].trim().slice(0, 40)}”) e a função atual (“${b[0].trim().slice(0, 40)}”) tratam do mesmo assunto: ${x.nome}. Avalie os incisos I, II e III do art. 5º.`); }
-  const trib = t.match(/pagar menos (imposto|tribut)\w*|(escritorio|banca|consultoria|empresa) de (advocacia|contabilidade|consultoria|auditoria) tribut\w*|o que (a|o) (receita|fisco) (\w+ )?(olh|verific|fiscaliz|observ|busc|analis)\w*|(vencer|ganhar) (uma? )?(licitac|pregao|pregoes)\w*|(evitar|escapar d[ae]|se preparar para) .{0,20}(fiscalizac|autuac|malha)\w*/);
-  if (trib) l.push(`O pedido envolve orientar particulares em matéria de atuação do órgão (“${trib[0].slice(0, 50)}”). Avalie os incisos I, III e IV do art. 5º.`);
+  { const o = orientaParticulares(t); if (o) l.push(o); }
   if (sim(v4) || /(unidade|equipe|setor|alfandega|delegacia|regiao|porto|aeroporto) (em )?(que|onde) (eu )?(atuo|trabalho|estou)|(minha|nossa) (unidade|equipe|delegacia|alfandega|regiao)|perante a (receita|rfb|alfandega)|aqui (da|na) (delegacia|receita|alfandega|unidade)/.test(semNegacao(v))) l.push("A pessoa ou empresa com quem o servidor se relacionará tem ligação com a RFB (pergunta 4). Avalie os incisos II e VII.");
   if (sim(v8) && !/\b(mas|porem|contudo|entretanto)\b.{0,60}\b(nao|nenhum)/.test(q8)) leves.push("O servidor declarou poder decisório (pergunta 8). Verifique se ele alcança a pessoa ou empresa do pedido (inciso II).");
   l.leves = leves; return l;
@@ -1757,17 +1770,19 @@ function juizo(texto, m, v, seguro){
   else if (v.id === "__livre__") lista.push("Nenhuma situação do modelo descreve o caso. Redija os fundamentos e escolha a conclusão.");
   const cargo = $("cargoSel").value, carreira = /^(AFRFB|ATRFB)$/.test(cargo);
   if (seguro && !carreira && cargo && /^(contabilidade|advocacia|pratico)$/.test(m.id) && v.resultado === "conflito" && !/cargo_administrativo/.test(v.id)) lista.push("O modelo se apoia na incompatibilidade prevista para a Carreira Tributária e Aduaneira (Portaria RFB nº 444/2015), e o cargo informado é outro. Confira se o fundamento se aplica.");
+  if (m.id === "comercio" && v.resultado === "outro"){ const e = soPretensao(fichaTexto(texto)).match(/\b(usad[oa]s?|que nao usamos?|artesan\w*|croche\w*|trico|bordad\w*|caseir[oa]s?|por encomenda|eu mesm[oa] (faco|fiz|produzo)|fabricacao propria|producao propria|de vez em quando|eventual\w*)\b/); if (e) lista.push(`O pedido fala em “${e[0]}”: venda eventual, de bens próprios ou de produção pessoal pode não ser exercício do comércio (art. 117, X, da Lei nº 8.112/1990). Avalie habitualidade, escala e estrutura.`); }
   if (JUIZO.sempre[m.id]) lista.push(JUIZO.sempre[m.id]);
   let leves = []; if (v.resultado.startsWith("sem_")){ const r = riscos(texto, m.id); lista.push(...r); leves = r.leves; }   // poder decisório, sozinho, só avisa
   return {res: lista.length ? "pendente" : "", motivos: lista.concat(leves)};
 }
 let AUTO_ATV = false, ATV_SEGURA = true, DECIDIDO = false, juizoSig = "";
+const textoPrincipal = () => { const a = FICHA.u && atv && FICHA.u.ats.find(x => x.cat === atv.id); return a ? a.desc : base(2); };
 function julgarPrincipal(){   // só enquanto a conclusão for do gerador; depois que o parecerista decide, nada muda sozinho
   if (!vari) { MOTIVO.lista = []; return; }
-  const j = juizo($("q2").value, atv, vari, !AUTO_ATV || ATV_SEGURA);
+  const j = juizo(textoPrincipal(), atv, vari, !AUTO_ATV || ATV_SEGURA);
   MOTIVO.lista = j.motivos; if (!DECIDIDO) resPrincipal = j.res;
 }
-const sigItens = () => $("q2").value + "|" + (vari ? vari.id : "") + "|" + [4, 6, 8].map(i => $("q" + i).value).join("|") + $("cargoSel").value;
+const sigItens = () => $("q2").value + "|" + (vari ? vari.id : "") + "|" + [4, 6, 8].map(i => $("q" + i).value).join("|") + $("cargoSel").value + (FICHA.u ? JSON.stringify(FICHA.u.ats) + JSON.stringify(FICHA.u.func) : "");
 const sigJuizo = () => sigItens() + (atv ? atv.id : "");
 function rejulgar(){
   const sig = sigJuizo();
@@ -1783,10 +1798,15 @@ function decidir(r){
 }
 /* qual situação usar quando a atividade tem regra própria (contabilidade, gerência, procuração...) */
 function situacaoVedada(id, texto){
-  const t = soPretensao(texto), carreira = /^(AFRFB|ATRFB)$/.test($("cargoSel").value) || !$("cargoSel").value;
+  const t = soPretensao(fichaTexto(texto)), carreira = /^(AFRFB|ATRFB)$/.test($("cargoSel").value) || !$("cargoSel").value;
   const r = JR.v.find(v => v.a === id && (!v.cargo || carreira) && (!v.re || v.re.test(t))); return r ? r.v : "";
 }
 function reconhecer(texto){
+  const f = fichaDe(texto);
+  if (f){   // a atividade foi identificada pelo Copilot e conferida pelo parecerista; sem tipo na ficha, nada é presumido
+    if (f.cat === "vaga") return {id: "generico/informacoes_insuficientes", seguro: true};
+    if (!f.cat) return null; const v = situacaoVedada(f.cat, texto); return {id: f.cat + (v ? "/" + v : ""), seguro: true};
+  }
   if (/\b(uns|umas|alguns|algumas|certos|outros|diversos) (servicos?|trabalhos?|bicos?|atividades?)\b|(nao sei|a definir|ainda vou ver) (qual|o que|que tipo)/.test(norm(texto)) && !nucleos(texto).length) return {id: "generico/informacoes_insuficientes", seguro: true};
   const n = nucleos(texto); if (!n.length) return null;
   const v = situacaoVedada(n[0].id, texto); return {id: n[0].id + (v ? "/" + v : ""), seguro: true, n};
@@ -1795,8 +1815,8 @@ function desenharJuizo(){
   const box = $("juizoBox"); if (!box) return; let h = "";
   if (CASO.trat === "?") h += `<div class="juizo leve"><b>Confirme o tratamento</b><p>O formulário não deixa claro como tratar a pessoa no parecer.</p><button type="button" class="sec mini" data-g="m">o servidor</button> <button type="button" class="sec mini" data-g="f">a servidora</button></div>`;
   if (vari){
-    const outras = outrasNoTexto($("q2").value, partes().map(p => p.a.id));
-    if (!outras.length && variasNoTexto($("q2").value)) h += `<div class="juizo"><b>O texto parece tratar de mais de uma atividade</b><p>O gerador não identificou as demais. Leia a pergunta 2 e, se for o caso, use “Adicionar outra atividade ao mesmo parecer”.</p></div>`;
+    const outras = FICHA.u ? [] : outrasNoTexto($("q2").value, partes().map(p => p.a.id));
+    if (!FICHA.u && !outras.length && variasNoTexto($("q2").value)) h += `<div class="juizo"><b>O texto parece tratar de mais de uma atividade</b><p>O gerador não identificou as demais. Leia a pergunta 2 e, se for o caso, use “Adicionar outra atividade ao mesmo parecer”.</p></div>`;
     if (outras.length) h += `<div class="juizo"><b>O texto parece tratar de mais de uma atividade</b><p>O parecer só trata do que estiver incluído.</p>${outras.map(id => `<button type="button" class="sec mini" data-inc="${id}">＋ incluir ${escH(MODELOS.find(m => m.id === id).nome)}</button>`).join(" ")}</div>`;
     if (!porItemAtivo() && MOTIVO.lista.length){
       const pend = resPrincipal === "pendente", mod = (RES_ROT[vari.resultado] || "").replace(/ \(.*/, "").toLowerCase();
@@ -1821,9 +1841,155 @@ function provaTratamento(resp, bruto){
   return f && !m ? "f" : m && !f ? "m" : "?";
 }
 
+/* ---------- ficha do pedido: o Copilot separa os fatos ANTES da análise; o parecerista confere; as regras do gerador analisam a ficha ----------
+   d = rascunho lido do Copilot (editável na tela); u = ficha confirmada, usada na análise. O relatório do parecer usa sempre o formulário original. */
+const FICHA = {d: null, u: null};
+// códigos pouco claros sozinhos: explicação curta que vai no prompt quando os nomes completos não cabem
+const DICA_CAT = {fotografia: "e música, artes", servicos_pessoais: "ofícios, reparos, cuidados, beleza", procuracao_orgaos: "representar terceiros ou redigir recurso/defesa", conselho_administracao: "ou diretoria", contabilidade: "ou consultoria tributária", tecnico_esportivo: "ou árbitro", presentes_hospitalidade: "receber viagem, brinde"};
+const TEMAS_FICHA = JUIZO.temas.map(t => t.nome), TRI = {sim: "sim", nao: "não", nao_informado: "não informado"};
+const fichaLimpa = t => String(t || "").replace(/\s+/g, " ").replace(/(^|[\s;:,.])\(?[a-z\d]{1,2}\)\s+/gi, "$1").replace(/[;,.\s]+$/, "").replace(/-me\b/g, "-se").trim();
+/* texto que a análise lê: a ficha confirmada ou, sem ela, a resposta do formulário */
+function base(i){
+  const u = FICHA.u; if (!u) return $("q" + i) ? $("q" + i).value : "";
+  if (i === 2) return u.ats.length > 1 ? u.ats.map((a, k) => a.letra + ") " + a.desc).join(";\n") : u.ats[0].desc;
+  if (i === 3) return u.ats.map(a => a.papel).filter(Boolean).join("; ");
+  if (i === 6) return [u.func.desc, ...u.func.assuntos].join("; ");
+  return $("q" + i).value;
+}
+const itensDoPedido = () => FICHA.u ? (FICHA.u.ats.length > 1 ? FICHA.u.ats.map(a => ({letra: a.letra, rot: a.desc})) : []) : extrairItens($("q2") ? $("q2").value : "");
+const fichaDe = texto => { const u = FICHA.u; if (!u) return null; const n = norm(texto).trim(); return u.ats.find(a => norm(a.desc) === n) || (u.ats.length === 1 && n === norm(base(2)).trim() ? u.ats[0] : null); };
+const fichaTexto = t => { const f = fichaDe(t); return f ? [f.desc, f.papel && "como " + f.papel, f.quem && "para " + f.quem, f.detalhes].filter(Boolean).join("; ") : t; };
+const sigRespostas = () => [2, 3, 4, 6, 7, 8].map(i => $("q" + i).value.trim()).join("|");
+/* razões de cautela a partir dos fatos da ficha; os dois lados do cruzamento usam a mesma lista de assuntos */
+function riscosFicha(f, id){
+  const u = FICHA.u, l = [], leves = [];
+  const t = soPretensao(fichaTexto(f.desc)), tc = soPretensao([f.desc, f.papel, f.quem].filter(Boolean).join("; ")), fu = semNegacao(base(6));
+  for (const x of JR.t){ if (x.exceto.includes(id)) continue; if ((f.assuntos.includes(x.nome) && u.func.assuntos.includes(x.nome)) || (x.a.test(tc) && x.f.test(fu))) l.push(`A atividade e a função atual tratam do mesmo assunto: ${x.nome}. Avalie os incisos I, II e III do art. 5º.`); }
+  if (f.rfb === "sim") l.push("A pessoa ou empresa com quem o servidor se relacionará tem ligação com a RFB (ficha). Avalie os incisos II e VII.");
+  if (f.orgao === "sim") l.push("A atividade envolve atuar perante órgão público em nome de outra pessoa (ficha). Avalie o inciso IV.");
+  if (f.decide === "sim") l.push("O servidor decide sobre a pessoa ou empresa do pedido (ficha). Avalie o inciso II.");
+  else if (f.decide !== "nao" && /^\s*[“"]?sim\b/i.test($("q8").value)) leves.push("O servidor declarou poder decisório (pergunta 8). Verifique se ele alcança a pessoa ou empresa do pedido (inciso II).");
+  const o = orientaParticulares(t); if (o) l.push(o);
+  l.leves = leves; return l;
+}
+function fichaPrompt(anexo, limite){
+  const nomes = anexo || limite >= 20000, cats = c => MODELOS.filter(m => m.id !== "generico").map(m => c ? `${m.id} (${m.nome})` : m.id + (DICA_CAT[m.id] ? ` (${DICA_CAT[m.id]})` : "")).join("; ");
+  const corpo = c => `Você prepara a ficha de um pedido de servidor da Receita Federal sobre atividade privada (Lei nº 12.813/2013). Só organize os FATOS. Não diga se há conflito.
+${anexo ? "O pedido está no arquivo anexo (formulário SeCI). Se não houver anexo legível, responda apenas: SEM ANEXO." : "O pedido está no fim desta mensagem."}
+Responda só com este JSON:
+{"servidor":{"nome":"","matricula":"","cargo":"","unidade":"","tratamento":"o servidor|a servidora|nao_informado"},"tipo":"consulta|autorizacao",
+${anexo ? '"respostas":{"1":"cópia literal da resposta à pergunta 1","2":"...","3":"","4":"","5":"","6":"","7":"","8":"","9":""},\n' : ""}"atividades":[{"descricao":"verbo no infinitivo, até 150 caracteres","categoria":"id da lista","papel":"autônomo, empregado, sócio sem gerência, administrador, voluntário...","para_quem":"","relacao_com_rfb":"sim|nao|nao_informado","perante_orgao_publico":"sim|nao|nao_informado","decide_sobre_essa_pessoa":"sim|nao|nao_informado","assuntos":[],"detalhes":"outros fatos que pesam: remuneração, gerência, tema, público, frequência","trecho":"cópia literal"}],
+"funcao":{"descricao":"o que faz hoje na lotação","assuntos":[],"trecho":"cópia literal"},
+"faltam":["informação ausente que mudaria a análise"],"ignorar":[{"trecho":"cópia literal","motivo":"passada|de parente|negada|contexto"}],"termos_busca":["até 8 termos, com sinônimos"]}
+Regras:
+1. Uma entrada para cada atividade que o servidor PRETENDE exercer ou situação sobre a qual pergunta, mesmo que venham na mesma frase. Etapas do mesmo trabalho são uma só atividade, salvo quando uma delas é feita perante órgão público ou tem outro papel (ex.: ser sócio e fazer a contabilidade são duas).
+2. Atividade passada, de parente, negada ou simples contexto vai em "ignorar".
+3. Não deduza. O que o pedido não diz é "nao_informado" ou vai em "faltam".
+4. relacao_com_rfb: "sim" só se quem contrata, paga ou é atendido tem contrato, processo, fiscalização, habilitação ou outro interesse em curso na Receita, ou é acompanhado pela unidade do servidor. Ser apenas contribuinte é "nao".
+5. perante_orgao_publico: "sim" só se o servidor vai representar alguém, protocolar, acompanhar processo ou tratar de interesse de terceiro em órgão público.
+6. assuntos: só nomes da lista ASSUNTOS, pelo conteúdo do trabalho e não por palavra solta. Vazio se nenhum servir.
+7. categoria: a que descreve o que será feito. Se nenhuma descrever, "nenhuma". Se o pedido não diz qual é a atividade, "vaga".
+8. trecho: 4 a 25 palavras copiadas exatamente do pedido.
+ASSUNTOS: ${TEMAS_FICHA.join("; ")}
+CATEGORIAS: ${cats(c)}`;
+  const ped = anexo ? "" : "\n\n=== PEDIDO ===\n" + [`Nome: ${$("nome").value.trim() || "não lido"}`, `Matrícula: ${$("matricula").value.trim() || "não lida"}`, `Cargo: ${dados().cargo || "não lido"}`].join("\n") + "\n"
+    + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => [i, $("q" + i).value.trim()]).filter(x => x[1]).map(([i, r]) => `${i} - ${SECI[i - 1].replace(/ Se sim.*$/, "").slice(0, 110)}\n${r}`).join("\n");
+  const cheio = corpo(true) + ped; return nomes || cheio.length <= limite ? cheio : corpo(false) + ped;
+}
+/* lê o JSON do Copilot (com ou sem texto em volta, com aspas curvas) */
+function jsonDoCopilot(t){
+  const m = String(t || "").match(/\{[\s\S]*\}/); if (!m) return null;
+  for (const x of [m[0], m[0].replace(/[“”]/g, '"'), m[0].replace(/,\s*([}\]])/g, "$1")]) try { return JSON.parse(x); } catch(e){}
+  return null;
+}
+const soLetras = t => norm(String(t || "")).replace(/[^a-z0-9]+/g, " ").trim();
+function lerFicha(dado, transcrito){
+  const tri = v => ({sim: "sim", nao: "nao"}[norm(String(v || "")).trim()] || "nao_informado"), txt = (v, n) => fichaLimpa(typeof v === "string" ? v.replace(/【[^】]*】/g, "") : "").slice(0, n || 400), lista = v => Array.isArray(v) ? v : [];
+  const naoInf = t => /^(nao[ _]informad[oa]|n\/a|-|nenhum[a]?)$/.test(norm(t)) ? "" : t;
+  const temas = v => [...new Set(lista(v).map(x => TEMAS_FICHA.find(t => norm(t) === norm(String(x)).trim())).filter(Boolean))], ids = new Set(MODELOS.map(m => m.id));
+  const tudo = " " + soLetras([1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => $("q" + i).value).join(" ")) + " ";
+  const existe = t => { const ps = String(t || "").split(/\[?(?:\.\.\.|…)\]?/).map(soLetras).filter(p => p.length > 3); return ps.length > 0 && ps.every(p => tudo.includes(p)); };
+  const ats = lista(dado.atividades).slice(0, 8).map(a => {
+    const c = norm(String(a.categoria || "")).split(/[\s(]/)[0], tr = String(a.trecho || "").trim();
+    return {desc: txt(a.descricao, 200), cat: c === "vaga" ? "vaga" : ids.has(c) && c !== "generico" ? c : "", papel: naoInf(txt(a.papel, 120)), quem: naoInf(txt(a.para_quem, 160)), rfb: tri(a.relacao_com_rfb), orgao: tri(a.perante_orgao_publico), decide: tri(a.decide_sobre_essa_pessoa), assuntos: temas(a.assuntos), detalhes: naoInf(txt(a.detalhes, 400)), trecho: tr, achou: existe(tr)};
+  }).filter(a => a.desc);
+  for (const a of ats) if (!a.cat){ const n = nucleos(a.desc)[0]; if (n){ a.cat = n.id; a.regra = true; } }   // o Copilot não achou o tipo: o gerador propõe, o parecerista confere
+  if (!ats.length) return null;
+  const f = dado.funcao || {}, ft = String(f.trecho || "").trim();
+  return {ats, func: {desc: txt(f.descricao, 400), assuntos: temas(f.assuntos), trecho: ft, achou: existe(ft)}, faltam: lista(dado.faltam).map(x => txt(x, 200)).filter(Boolean).slice(0, 8), ignorar: lista(dado.ignorar).map(x => ({trecho: txt(x && x.trecho, 200), motivo: txt(x && x.motivo, 60)})).filter(x => x.trecho).slice(0, 8),
+    termos: lista(dado.termos_busca).map(x => txt(x, 60)).filter(Boolean).slice(0, 10), trat: {"o servidor": "m", "a servidora": "f"}[norm(String((dado.servidor || {}).tratamento || "")).trim()] || "", transcrito: !!transcrito, sig: sigRespostas()};
+}
+const fichaMsg = (t, erro) => { $("fichaMsg").innerHTML = t ? `<span class="${erro ? "ai-erro" : "ai-ok"}">${escH(t)}</span>` : ""; };
+$("fichaLer").onclick = () => {
+  const bruto = $("fichaResp").value.trim(); if (!bruto){ fichaMsg("Cole a resposta do Copilot.", true); return; }
+  if (/^\W*SEM ANEXO\W*$/i.test(bruto)){ fichaMsg("O Copilot não conseguiu ler o anexo. Anexe o formulário na conversa e envie o prompt de novo.", true); return; }
+  const dado = jsonDoCopilot(bruto); if (!dado){ fichaMsg("Não encontrei a ficha na resposta. Copie a resposta inteira, do primeiro { ao último }.", true); return; }
+  const s = dado.servidor || {}, mat = String(s.matricula || "").replace(/\D/g, ""), aqui = $("matricula").value.replace(/\D/g, "");
+  if (mat && aqui && mat.replace(/^0+/, "") !== aqui.replace(/^0+/, "")){ fichaMsg("A matrícula da ficha é diferente da matrícula deste caso. Clique em “Nova análise” se for outro servidor.", true); return; }
+  let transcrito = false; const r = dado.respostas || {};
+  if (!respostas() && Object.values(r).some(x => String(x || "").trim())){   // o gerador não tinha o formulário: usa a transcrição do Copilot
+    transcrito = true; iniciarTempo(); const cab = `Nome Completo: ${s.nome || ""}\nMatrícula: ${s.matricula || ""}\nCargo emprego: ${s.cargo || ""}\n`;
+    for (let i = 1; i <= 9; i++) $("q" + i).value = String(r[i] || r["q" + i] || "").trim();
+    CASO.texto = cab + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `${i} - ${SECI[i - 1]}\n${$("q" + i).value}`).join("\n"); $("consulta").value = CASO.texto; extrairDados(cab);
+    if (s.unidade && !$("unidade").value.trim() && !/nao.informad/.test(norm(s.unidade))) $("unidade").value = String(s.unidade).trim();
+    if (/^(consulta|autorizacao)$/.test(norm(String(dado.tipo || "")))){ $("tipo").value = norm(dado.tipo) === "consulta" ? "consulta" : "pedido"; $("tipo").onchange(); }
+    const g = provaTratamento(respostas(), cab); CASO.trat = g === "?" ? "?" : "ok"; if (g !== "?") $("genero").value = g; $("servBox").open = !$("nome").value.trim(); avisos();
+  }
+  if (!respostas()){ fichaMsg("O gerador ainda não tem o pedido. Envie o formulário acima ou use o prompt para anexar o arquivo, que devolve também as respostas.", true); return; }
+  const d = lerFicha(dado, transcrito); if (!d){ fichaMsg("A resposta não trouxe nenhuma atividade. Peça ao Copilot para refazer a ficha.", true); return; }
+  FICHA.d = d; fichaMsg(`Ficha lida: ${d.ats.length} atividade(s). Confira, corrija o que precisar e clique em “Usar na análise”.`); desenharFicha(); render(); agendar();
+};
+function desenharFicha(){
+  const d = FICHA.d, box = $("fichaCard"); if (!d){ box.innerHTML = ""; return; }
+  const sel = (k, c, v) => `<select data-c="${c}" data-k="${k}">${Object.entries(TRI).map(([x, r]) => `<option value="${x}"${x === v ? " selected" : ""}>${r}</option>`).join("")}</select>`;
+  const cats = v => `<option value="">nenhuma da lista</option><option value="vaga"${v === "vaga" ? " selected" : ""}>o pedido não diz qual é</option>` + MODELOS.filter(m => m.id !== "generico").map(m => [m.id, m.nome]).sort((a, b) => a[1].localeCompare(b[1])).map(([i, n]) => `<option value="${i}"${i === v ? " selected" : ""}>${escH(n)}</option>`).join("");
+  const tre = (t, ok) => t ? `<p class="hint">Trecho: “${escH(t)}”</p>${ok ? "" : '<p class="aviso">Este trecho não foi encontrado no formulário. Confira se a informação existe.</p>'}` : '<p class="aviso">O Copilot não indicou o trecho do pedido. Confira a informação.</p>';
+  const resumo = a => [a.papel, a.quem && "para " + a.quem, "interesse na RFB: " + TRI[a.rfb], "perante órgão público: " + TRI[a.orgao], "servidor decide sobre a pessoa: " + TRI[a.decide], a.assuntos.length && "assuntos: " + a.assuntos.join(", "), a.detalhes].filter(Boolean).join(" · ");
+  const ass = (k, l) => l.length ? `<div class="chips">${l.map(x => `<button type="button" class="chip" data-tira="${k}" data-x="${escH(x)}" title="Retirar este assunto">${escH(x)} ✕</button>`).join("")}</div>` : '<p class="hint">Nenhum assunto da lista.</p>';
+  box.innerHTML = `<div class="extra"><b>Ficha do pedido</b> <span class="badge ${FICHA.u ? "b-sem_conflito" : "b-outro"}">${FICHA.u ? "em uso na análise" : "aguardando sua conferência"}</span>`
+    + (d.transcrito ? '<p class="aviso">As respostas do formulário foram copiadas pelo Copilot. Compare com o original antes de assinar: elas vão para o relatório do parecer.</p>' : "")
+    + d.ats.map((a, k) => `<div class="fat"><label>Atividade ${k + 1}</label><textarea rows="2" data-c="desc" data-k="${k}">${escH(a.desc)}</textarea><label>Tipo de atividade</label><select data-c="cat" data-k="${k}">${cats(a.cat)}</select>
+      ${a.regra ? '<p class="aviso">Tipo proposto pelo gerador, porque o Copilot não encontrou um na lista. Confira.</p>' : a.cat ? "" : '<p class="aviso">Sem tipo na lista: a análise será redigida por você, ou escolha um tipo acima.</p>'}<p class="hint resumo">${escH(resumo(a))}</p>${a.achou ? "" : tre(a.trecho, false)}
+      <details${a.cat && a.desc ? "" : " open"}><summary class="hint">Ver o trecho e corrigir os fatos</summary><label>Papel</label><input type="text" data-c="papel" data-k="${k}" value="${escH(a.papel)}" placeholder="não informado"><label>Para quem</label><input type="text" data-c="quem" data-k="${k}" value="${escH(a.quem)}" placeholder="não informado">
+      <div class="tri"><div><label>Tem interesse na RFB?</label>${sel(k, "rfb", a.rfb)}</div><div><label>Atua perante órgão?</label>${sel(k, "orgao", a.orgao)}</div><div><label>Servidor decide sobre ela?</label>${sel(k, "decide", a.decide)}</div></div>
+      <label>Outros fatos</label><textarea rows="2" data-c="detalhes" data-k="${k}">${escH(a.detalhes)}</textarea><label>Assuntos</label>${ass(k, a.assuntos)}${a.achou ? tre(a.trecho, true) : ""}</details>${d.ats.length > 1 ? `<button type="button" class="lk" data-del="${k}">Retirar esta atividade</button>` : ""}</div>`).join("")
+    + `<div class="fat"><label>Função atual do servidor</label><textarea rows="2" data-c="func">${escH(d.func.desc)}</textarea><label>Assuntos</label>${ass("f", d.func.assuntos)}${tre(d.func.trecho, d.func.achou)}</div>`
+    + (d.faltam.length ? `<label>O pedido não informa</label><ul class="hint">${d.faltam.map(x => `<li>${escH(x)}</li>`).join("")}</ul>` : "")
+    + (d.ignorar.length ? `<label>Deixado de fora da análise</label><ul class="hint">${d.ignorar.map(x => `<li>“${escH(x.trecho)}”${x.motivo ? " (" + escH(x.motivo) + ")" : ""}</li>`).join("")}</ul>` : "")
+    + `<div class="links"><button type="button" id="fichaUsar">${FICHA.u ? "Atualizar a análise" : "Usar na análise"}</button><button type="button" class="sec" id="fichaDescartar">Descartar ficha</button></div></div>`;
+  box.querySelectorAll("[data-c]").forEach(e => e.onchange = () => { const c = e.dataset.c; if (c === "func") d.func.desc = fichaLimpa(e.value); else { const a = d.ats[+e.dataset.k]; a[c] = e.tagName === "SELECT" ? e.value : fichaLimpa(e.value); const r = e.closest(".fat").querySelector("p.resumo"); if (c === "cat") a.regra = false; if (r) r.textContent = resumo(a); } if (FICHA.u) fichaMsg("Ficha alterada. Clique em “Atualizar a análise”."); agendar(); });
+  box.querySelectorAll("[data-tira]").forEach(b => b.onclick = () => { const o = b.dataset.tira === "f" ? d.func : d.ats[+b.dataset.tira]; o.assuntos = o.assuntos.filter(x => x !== b.dataset.x); if (FICHA.u) fichaMsg("Ficha alterada. Clique em “Atualizar a análise”."); desenharFicha(); agendar(); });
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { d.ats.splice(+b.dataset.del, 1); if (FICHA.u) fichaMsg("Ficha alterada. Clique em “Atualizar a análise”."); desenharFicha(); agendar(); });
+  $("fichaUsar").onclick = usarFicha; $("fichaDescartar").onclick = () => { limparFicha(); LOC.termos = []; analisarDeNovo(); fichaMsg("Ficha descartada; a análise voltou a ler o formulário."); };
+}
+function analisarDeNovo(){ itensSig = ""; juizoSig = ""; extras.length = 0; for (const k of Object.keys(AUTO)) if (valoresCampos[k] === AUTO[k]) { delete valoresCampos[k]; delete AUTO[k]; } const b = CASO.base; CASO.base = false; if (respostas()) identificar(); CASO.base = b; locMostrar(); }
+function usarFicha(){
+  const d = FICHA.d; if (!d || d.ats.some(a => !a.desc)){ fichaMsg("Descreva cada atividade antes de usar a ficha.", true); return; }
+  const raw = extrairItens($("q2").value), u = JSON.parse(JSON.stringify(d)), mesma = raw.length === u.ats.length; u.ats.forEach((a, k) => a.letra = mesma ? raw[k].letra : String.fromCharCode(97 + k)); u.sig = sigRespostas(); FICHA.u = u;
+  LOC.termos = u.termos.slice(); if (u.trat && CASO.trat === "?"){ $("genero").value = u.trat; CASO.trat = "ok"; }
+  itensPedido = []; analisarDeNovo();
+  for (const i of itensPedido) if (i.outra){ const [a, v] = i.outra.split("/"); adicionarExtra(a, v); }   // a ficha já foi conferida: cada atividade entra com os seus fundamentos
+  $("fichaDica").innerHTML = ""; desenharFicha(); desenharSugestoes(); render(); fichaMsg("Ficha em uso. Siga para a atividade e a situação no passo 3."); toast("Análise refeita com a ficha."); salvarCaso(true);
+}
+function limparFicha(){ FICHA.d = null; FICHA.u = null; for (const id of ["fichaResp", "fichaPrompt"]) $(id).value = ""; $("fichaPrompt").style.display = "none"; $("fichaInfo").textContent = ""; fichaMsg(""); desenharFicha(); $("fichaDica").innerHTML = ""; }
+/* quando a leitura automática é menos confiável, recomenda a ficha */
+function dicaFicha(rec){
+  const t = $("q2").value, m = []; if (FICHA.u || !t.trim()){ $("fichaDica").innerHTML = ""; return; }
+  if (!rec) m.push("a atividade não foi reconhecida"); if (extrairItens(t).length < 2 && (variasNoTexto(t) || outrasNoTexto(t, partes().map(p => p.a.id)).length)) m.push("o texto parece ter mais de uma atividade"); if (t.length > 700) m.push("o relato é longo");
+  $("fichaDica").innerHTML = m.length ? `<div class="juizo leve"><b>Recomendado neste caso: organizar o pedido com o Copilot</b><p>Motivo: ${m.join("; ")}.</p><button type="button" class="sec mini" id="fichaAbrir">Abrir esta etapa</button></div>` : "";
+  if ($("fichaAbrir")) $("fichaAbrir").onclick = () => { $("fichaBox").open = true; $("fichaBox").scrollIntoView({behavior: "smooth", block: "start"}); };
+}
+async function gerarFichaPrompt(anexo){
+  if (!anexo && !respostas()){ fichaMsg("O gerador ainda não tem o texto do pedido. Envie o formulário acima ou use o prompt para anexar o arquivo no Copilot.", true); return; }
+  const lim = Math.max(2000, parseInt($("locLimite").value, 10) || 7500), p = fichaPrompt(anexo, lim); $("fichaPrompt").value = p; $("fichaPrompt").style.display = "";
+  const ok = await copiarTexto(p, $("fichaPrompt")); fichaMsg("");
+  $("fichaInfo").textContent = (ok ? "Prompt copiado. " : "Selecione o texto abaixo e copie (Ctrl+C). ") + (anexo ? "No Copilot, anexe o formulário do servidor e cole o prompt." : "Cole no Copilot e traga a resposta.") + (p.length > lim ? ` O prompt tem ${p.length} caracteres e pode não caber (limite configurado: ${lim}). Nesse caso, use o prompt para anexar o arquivo.` : "");
+}
+$("fichaPrTexto").onclick = () => gerarFichaPrompt(false); $("fichaPrAnexo").onclick = () => gerarFichaPrompt(true);
+
 /* ========== versão 2: casos guardados, desfazer, campos pendentes, edição na prévia, favoritos e tempos ==========
    Tudo fica no localStorage deste navegador, com o prefixo "aici2:"; nada é enviado. */
-const VERSAO = {n: "2.2", data: "24/12/2026"};
+const VERSAO = {n: "2.3", data: "24/12/2026"};
 const PRE = "aici2:", DIA = 86400000;
 const guarda = {   // o localStorage pode faltar (navegação privada, política da máquina, espaço cheio)
   ler(k, padrao){ try { const s = localStorage.getItem(PRE + k); return s === null ? padrao : JSON.parse(s); } catch(e){ return padrao; } },
@@ -1858,7 +2024,7 @@ function capturar(){
   const v = {}, c = {}; E_VAL.forEach(id => v[id] = $(id).value); E_CHK.forEach(id => c[id] = $(id).checked);
   return {v, c, atv: atv ? atv.id : "", vari: vari ? vari.id : "", res: resPrincipal, dec: DECIDIDO, auto: AUTO_ATV, seg: ATV_SEGURA, rot: rotPrincipal, extras: extras.map(e => ({a: e.a.id, v: e.v.id, res: e.res, rot: e.rot})),
     campos: {...valoresCampos}, opc: {...valoresOpc}, citados: [...citados].sort(), itens: itensPedido.map(i => ({...i})), porItem: $("porItem") ? $("porItem").checked : true,
-    ementa: ementaEditada ? $("ementaTxt").value : null, ementaDe, ed: [...EDICOES], fund: fundExterno, e1: LOC.e1, termos: LOC.termos, aplicado: LOC.aplicado, info: $("arqInfo").innerHTML};
+    ementa: ementaEditada ? $("ementaTxt").value : null, ementaDe, ed: [...EDICOES], fund: fundExterno, ficha: FICHA.d ? {d: FICHA.d, u: FICHA.u} : null, termos: LOC.termos, aplicado: LOC.aplicado, info: $("arqInfo").innerHTML};
 }
 function aplicarEstado(e, mesmoCaso){
   restaurando = true;
@@ -1871,7 +2037,7 @@ function aplicarEstado0(e, mesmoCaso){
   for (const [o, n] of [[valoresCampos, e.campos], [valoresOpc, e.opc]]){ for (const k in o) delete o[k]; Object.assign(o, n || {}); }
   citados.clear(); (e.citados || []).forEach(n => citados.add(n));
   EDICOES.clear(); (e.ed || []).forEach(([k, x]) => EDICOES.set(k, x));
-  if (!mesmoCaso) limparCopilot(); fundExterno = e.fund || null; LOC.e1 = e.e1 || null; LOC.termos = e.termos || []; LOC.aplicado = e.aplicado || null;
+  if (!mesmoCaso) limparCopilot(); fundExterno = e.fund || null; FICHA.d = e.ficha ? e.ficha.d : null; FICHA.u = e.ficha ? e.ficha.u : null; LOC.termos = e.termos || []; LOC.aplicado = e.aplicado || null;
   atv = MODELOS.find(m => m.id === e.atv) || null; vari = atv ? atv.variantes.find(v => v.id === e.vari) || atv.variantes[0] : null; verTodasVar = false;
   if (e.vari && (!vari || vari.id !== e.vari)) toast("A situação usada neste caso não existe mais nesta versão; confira a escolha.");
   resPrincipal = e.res || ""; rotPrincipal = e.rot || null;
@@ -1885,7 +2051,7 @@ function aplicarEstado0(e, mesmoCaso){
   $("arqInfo").innerHTML = e.info || "";
   if (atv) melhorVariante(atv);
   $("descAtv").textContent = atv ? atv.descricao : ""; $("varBox").style.display = atv ? "" : "none"; $("trocarBox").open = !atv; $("servBox").open = !$("nome").value.trim();
-  listarAtividades(); desenharSugestoes(); desenharVariantes(); montarOvr(); if ($("ovrSel")) $("ovrSel").value = resPrincipal; montarExtras(); montarCampos(); locMostrar(); avisos(); render();
+  desenharFicha(); $("fichaDica").innerHTML = ""; listarAtividades(); desenharSugestoes(); desenharVariantes(); montarOvr(); if ($("ovrSel")) $("ovrSel").value = resPrincipal; montarExtras(); montarCampos(); locMostrar(); avisos(); render();
 }
 
 /* ---------- guardar e reabrir ---------- */
@@ -2251,7 +2417,7 @@ function bibBuscar(consulta, tipo, k){
     const s = sc[i] * peso, chave = c.un ? c.id : c.fonte; if (!melhor[chave] || s > melhor[chave].s) melhor[chave] = {c, s, comuns: q.filter(t => B.tf[i][t])}; }
   return Object.values(melhor).sort((a, b) => b.s - a.s).slice(0, k);
 }
-const bibConsulta = () => [$("q2").value, atv ? atv.nome + " " + (atv.palavrasChave || []).join(" ") : "", $("q3").value, (LOC.termos || []).join(" ")].join(" ");
+const bibConsulta = () => [base(2), atv ? atv.nome + " " + (atv.palavrasChave || []).join(" ") : "", $("q3").value, (LOC.termos || []).join(" ")].join(" ");
 const mascaraBib = (t, nome) => anonimizarTxt(t.replace(/((?:Servidor|Servidora|Interessad[oa]|Requerente|Peticionante)\s*:\s*)[^\n]+/gi, "$1[SERVIDOR]"), nome);
 
 /* ---------- recomendador de atividade e de situação (usa os modelos, as situações e os precedentes) ---------- */
@@ -2363,7 +2529,7 @@ function pontuar(texto, q2){
 /* situação que melhor descreve o caso dentro de uma atividade; "__livre__" se nenhuma se aproxima. VAR_PARECIDAS: as que chegam perto da melhor */
 let VAR_PARECIDAS = new Set(), VAR_ORDEM = [], VAR_ALERTA = "";
 function melhorVariante(a){
-  const q2 = $("q2") ? $("q2").value : "", o = ordenarVariantes(a, q2, $("q3") ? $("q3").value : "");
+  const daFicha = FICHA.u && FICHA.u.ats.find(x => x.cat === a.id), q2 = daFicha ? daFicha.desc : base(2), o = ordenarVariantes(a, q2, base(3));
   VAR_ORDEM = o.ordem; VAR_PARECIDAS = new Set(q2.trim() ? [o.id] : []); VAR_ALERTA = o.alerta || "";
   return o.id;
 }
@@ -2372,13 +2538,14 @@ const semNegacao = t => norm(t).replace(/\s+/g, " ").replace(/\b(sem remuneracao
   .replace(/\b(nao|nem|sem|nenhuma?|tampouco|nunca)\b[^.;,:]*?(?:, \w+(?: \w+)?(?:, \w+(?: \w+)?)* (?:ou|nem) [^.;,:]*?)?(?=[.;,:]|\bmas\b|\bporem\b|$)/g, " ");
 /* a consulta contradiz a situação geral (ex.: "gerente" em "sócio sem gerência")? devolve o aviso */
 function alertaTraco(a, v){
-  const T = TRACOS[a.id], m = T && T.alerta && v && v.id === T.geral && semNegacao($("q2").value).match(new RegExp(T.alerta.se));
+  const T = TRACOS[a.id], m = T && T.alerta && v && v.id === T.geral && semNegacao(FICHA.u ? FICHA.u.ats.map(x => fichaTexto(x.desc)).join(". ") : $("q2").value).match(new RegExp(T.alerta.se));
   return m ? T.alerta.texto.replace("%", m[0]) : "";
 }
 /* q2: descrição da atividade; q3: vínculo (só serve para saber se há sociedade). Os traços estão em situacoes_tracos.json */
 function ordenarVariantes(a, q2, q3, item){
   const naLista = a.variantes.filter(v => v.id !== "__livre__").map(v => v.id), R = recIndice(), T = TRACOS[a.id];
   if (!q2.trim()) return {id: naLista[0] || "__livre__", ordem: naLista};
+  const daFicha = fichaDe(q2); if (daFicha) q2 = fichaTexto(q2);
   const ct = cabTop(q2), vs = recBM(tokensJs(ct.cab)), vt = recBM(tokensJs(ct.top)), lista = [];
   R.vars.forEach((x, i) => { if (x.m.id === a.id) lista.push({id: x.v.id, s: vs[i] + vt[i]}); });
   if (!lista.length) return {id: naLista[0] || "__livre__", ordem: naLista};
@@ -2394,12 +2561,12 @@ function ordenarVariantes(a, q2, q3, item){
   }
   lista.sort((x, y) => y.s - x.s);
   const ordem = lista.map(x => x.id);
-  const certa = naLista.length === 1 || (T && T.geral), nuc = certa && nucleos(q2).some(n => n.id === a.id);   // atividade reconhecida e com situação geral: frase curta não impede a sugestão
+  const certa = naLista.length === 1 || (T && T.geral), nuc = certa && (daFicha && daFicha.cat ? daFicha.cat === a.id : nucleos(q2).some(n => n.id === a.id));   // atividade reconhecida e com situação geral: frase curta não impede a sugestão
   return {id: max < (item || nuc ? 0 : T ? 1 : 3) ? "__livre__" : ordem[0], ordem, alerta};
 }
 
 /* ---------- modo local (sem motor): análise no navegador + Copilot Chat assistido ---------- */
-const LOC = {pacote: null, aplicado: null, e1: null, termos: []};
+const LOC = {pacote: null, aplicado: null, termos: []};
 const locMsg = (t, erro) => { $("locMsg").innerHTML = t ? (erro ? '<div class="ai-erro">' + escH(t) + "</div>" : escH(t)) : ""; if (t) toast(t); };
 try { $("locLimite").value = localStorage.getItem("aiciLimite") || "7500"; } catch(e){}
 $("locLimite").oninput = () => { try { localStorage.setItem("aiciLimite", $("locLimite").value); } catch(e){} };
@@ -2419,21 +2586,20 @@ const limpaModelo = t => t.replace(/\{\{g:([^|}]*)\|[^}]*\}\}/g, "$1").replace(/
 function precSugeridos(n){
   const its = PRECEDENTES.itens || [];
   const termos = new Set(atv && atv.id !== "generico" ? (atv.palavrasChave || []).map(norm) : []);
-  norm($("q2").value).split(/[^a-z0-9]+/).filter(w => w.length >= 7).forEach(w => termos.add(w));
+  norm(base(2)).split(/[^a-z0-9]+/).filter(w => w.length >= 7).forEach(w => termos.add(w));
   (LOC.termos || []).map(norm).filter(t => t.length >= 4).forEach(t => termos.add(t));   // termos da etapa 1 (Copilot)
   return its.map(p => { const t = norm(p.x); let sc = 0; termos.forEach(k => { if (k && t.includes(k)) sc += k.includes(" ") ? 2 : 1; }); return {p, sc}; })
     .filter(o => o.sc >= 2).sort((a, b) => b.sc - a.sc).slice(0, n).map(o => o.p);
 }
 function limparCopilot(){
-  LOC.pacote = null; LOC.aplicado = null; LOC.e1 = null; LOC.termos = []; fundExterno = null;
-  for (const id of ["locE1Resp", "locResp", "locPrompt", "locE1Prompt"]) $(id).value = "";
-  for (const id of ["locE1Corpo", "locPacoteBox", "locE1Remover", "locRemover"]) $(id).style.display = "none";
-  $("locMsg").innerHTML = ""; $("locE1Res").innerHTML = ""; $("locFundRes").innerHTML = ""; $("bibResultado").innerHTML = "";
+  LOC.pacote = null; LOC.aplicado = null; LOC.termos = []; fundExterno = null; limparFicha();
+  for (const id of ["locResp", "locPrompt"]) $(id).value = "";
+  for (const id of ["locPacoteBox", "locRemover"]) $(id).style.display = "none";
+  $("locMsg").innerHTML = ""; $("locFundRes").innerHTML = ""; $("bibResultado").innerHTML = "";
 }
 /* resultados do Copilot e da biblioteca, cada um junto do passo a que pertence */
 function locMostrar(){
-  $("locE1Res").innerHTML = locE1Card(); locE1Ligar();
-  $("locE1Remover").style.display = LOC.e1 ? "" : "none"; $("locRemover").style.display = fundExterno ? "" : "none";
+  $("locRemover").style.display = fundExterno ? "" : "none";
   let h = "";
   if (BIB.chunks.length && $("q2").value.trim()){
     const q = bibConsulta(), pa = bibBuscar(q, "parecer", 4), pr = bibBuscar(q, "precedente", 3);
@@ -2472,14 +2638,8 @@ function locContexto(limite){
   const d = dados(), an = t => anonimizarTxt(t, d.nome), res = resPrincipal || (vari ? vari.resultado : "");
   const linhas = [`Atividade pretendida (categoria): ${atv ? rotPadrao(atv) : "[não definida]"}`, `Cargo: ${d.cargo || "[cargo]"}`,
     `Tipo de demanda: ${d.tipo === "pedido" ? "pedido de autorização" : "consulta"}`];
-  for (const i of [2, 3, 4, 6, 7, 8, 9]){ const r = $("q" + i).value.trim(); if (r) linhas.push(`${LOC_ROT[i]}: ${an(r.replace(/\s+/g, " "))}`); }
-  if (LOC.e1){
-    const e = LOC.e1;
-    if (e.incisos.length) linhas.push("Incisos do art. 5º que podem estar em jogo (sugestão da etapa 1, a confirmar): " + e.incisos.join(", "));
-    if (e.fatos.length) linhas.push("Fatos relevantes (etapa 1): " + e.fatos.join(" | "));
-    if (e.pontos.length) linhas.push("Pontos de atenção (etapa 1): " + e.pontos.join(" | "));
-    if (e.faltam.length) linhas.push("Informações que faltam no caso: " + e.faltam.join(" | "));
-  }
+  for (const i of [2, 3, 4, 6, 7, 8, 9]){ const r = $("q" + i).value.trim(); if (r) linhas.push(`${LOC_ROT[i]}: ${r.replace(/\s+/g, " ")}`); }
+  if (FICHA.u && FICHA.u.faltam.length) linhas.push("O pedido não informa: " + FICHA.u.faltam.join(" | "));
   if (!(KB.normativos || []).length) throw new Error("Os normativos embutidos não foram encontrados nesta versão do gerador.");
   if (!atv || !vari) throw new Error("Escolha a atividade antes de gerar o prompt.");
   const folga = limite >= 20000, mapa = {C1: {titulo: "Caso concreto", fonte: "formulário SeCI"}}, blocos = [], cont = {}, avisos = [];
@@ -2567,68 +2727,6 @@ $("locAplicar").onclick = () => {
 };
 $("locRemover").onclick = () => { fundExterno = null; LOC.aplicado = null; $("locRemover").style.display = "none"; locMsg("Resposta do Copilot descartada."); render(); locMostrar(); };
 
-/* ---------- etapa 1 com o Copilot: entender o caso (atividade, termos de busca, incisos, pontos de atenção) ---------- */
-const ROMANOS_LEI = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
-function locCasoLinhas(d, maxResp){
-  const an = t => anonimizarTxt(t, d.nome);
-  const linhas = [`Cargo: ${d.cargo || "[cargo]"}`, `Tipo de demanda: ${d.tipo === "pedido" ? "pedido de autorização" : "consulta"}`];
-  for (const i of [2, 3, 4, 6, 7, 8, 9]){ const r = $("q" + i).value.trim(); if (r) linhas.push(`${LOC_ROT[i]}: ${an(r.replace(/\s+/g, " ")).slice(0, maxResp)}`); }
-  return linhas;
-}
-function locE1Montar(limite){
-  const d = dados(), cats = MODELOS.filter(m => m.id !== "generico").map(m => `${m.id}: ${rotPadrao(m)}`).join("\n") + "\ngenerico: nenhuma das anteriores";
-  for (const maxResp of [900, 600, 400, 250]){
-    const p = KB.prompts.understand + "\n\n=== CASO CONCRETO ===\n" + locCasoLinhas(d, maxResp).join("\n") + "\n\n=== CATEGORIAS VÁLIDAS (id: atividade) ===\n" + cats;
-    if (p.length <= limite || maxResp === 250) return p;
-  }
-}
-const locE1Limite = () => Math.max(2000, parseInt($("locLimite").value, 10) || 7500);
-$("locE1Gerar").onclick = () => {
-  try {
-    const p = locE1Montar(locE1Limite());
-    $("locE1Prompt").value = p; $("locE1Corpo").style.display = "";
-    $("locE1Info").textContent = `${p.length} de ${locE1Limite()} caracteres.` + (p.length > locE1Limite() ? " Acima do limite: reduza o limite no campo da etapa 2 ou o texto da consulta." : "");
-  } catch(e){ locMsg(e.message, true); }
-};
-$("locE1Copiar").onclick = async () => { const ok = await copiarTexto($("locE1Prompt").value, $("locE1Prompt")); locMsg(ok ? "Prompt copiado. Cole no Copilot Chat." : "Não consegui copiar automaticamente: selecione o texto e copie (Ctrl+C).", !ok); };
-$("locE1Aplicar").onclick = () => {
-  const t = $("locE1Resp").value.trim(); if (!t){ locMsg("Cole a resposta do Copilot.", true); return; }
-  const m = t.match(/\{[\s\S]*\}/);
-  if (!m){ locMsg("A resposta não contém o JSON pedido. Peça ao Copilot para responder apenas com o JSON do formato indicado.", true); return; }
-  let dado; try { dado = JSON.parse(m[0]); } catch(e){ locMsg("O JSON da resposta está incompleto ou inválido. Copie a resposta inteira (do primeiro { ao último }).", true); return; }
-  const ids = new Set(MODELOS.map(x => x.id)), av = [];
-  const lista = (v, n, max) => (Array.isArray(v) ? v : []).map(x => String(x).replace(/\s+/g, " ").trim()).filter(Boolean).map(x => x.slice(0, max)).slice(0, n);
-  let ativ = ids.has(dado.atividade_id) ? dado.atividade_id : "";
-  if (!ativ){ av.push(dado.atividade_id ? `A atividade "${String(dado.atividade_id).slice(0, 40)}" não está na lista de categorias e foi descartada.` : "A resposta não indicou a atividade."); }
-  const adic = lista(dado.atividades_adicionais, 4, 60).filter(x => ids.has(x) && x !== ativ);
-  const incisos = lista(dado.incisos_art5, 11, 6).map(x => x.toUpperCase().replace(/[^IVX]/g, "")).filter(x => ROMANOS_LEI.includes(x));
-  const termos = [...new Set(lista(dado.termos_busca, 20, 60))];
-  if (!termos.length) av.push("A resposta não trouxe termos de busca; a busca continua como antes.");
-  LOC.e1 = {ativ, adic, incisos: [...new Set(incisos)], fatos: lista(dado.fatos_relevantes, 6, 300), pontos: lista(dado.pontos_de_atencao, 8, 300), faltam: lista(dado.informacoes_faltantes, 8, 300), avisos: av};
-  LOC.termos = termos;
-  $("locE1Remover").style.display = "";
-  locMsg(`Entendimento aplicado: ${termos.length} termo(s) de busca${ativ ? ", atividade sugerida: " + (MODELOS.find(x => x.id === ativ) || {}).nome : ""}. Confira e ajuste abaixo.`);
-  locMostrar();
-};
-$("locE1Remover").onclick = () => { LOC.e1 = null; LOC.termos = []; $("locE1Remover").style.display = "none"; locMsg("Entendimento do Copilot descartado; a busca voltou ao normal."); locMostrar(); };
-function locE1Card(){
-  const e = LOC.e1; if (!e) return "";
-  const nomeDe = id => (MODELOS.find(x => x.id === id) || {nome: id}).nome;
-  const ul = (t, l) => l.length ? `<p class="hint" style="margin-top:8px"><b>${t}</b></p><ul style="margin:2px 0 0;padding-left:18px;font-size:13px">${l.map(x => "<li>" + escH(x) + "</li>").join("")}</ul>` : "";
-  return '<div class="extra"><b>Entendimento do Copilot</b><p class="hint">Sugestão do Copilot, não decisão: confira. Os termos abaixo ampliam a busca; edite à vontade (um por linha).</p>'
-    + (e.ativ ? `<p style="margin:6px 0"><b>Atividade sugerida:</b> ${escH(nomeDe(e.ativ))} ${atv && atv.id === e.ativ ? '<span class="ai-ok">(já selecionada)</span>' : '<button class="sec mini" id="locE1UsarAtiv">Usar esta atividade</button>'}</p>` : "")
-    + (e.adic.length ? `<p style="margin:6px 0"><b>Outras atividades no caso:</b> ${e.adic.map(id => `<button class="sec mini" data-add="${escH(id)}">＋ ${escH(nomeDe(id))}</button>`).join(" ")}</p>` : "")
-    + (e.incisos.length ? `<p style="margin:6px 0"><b>Incisos do art. 5º apontados:</b> ${escH(e.incisos.join(", "))} ${e.incisos.some(i => ROMANOS.includes(i)) ? '<button class="sec mini" id="locE1Incisos">Marcar no parecer</button>' : ""}</p>` : "")
-    + `<label for="locTermos">Termos de busca (um por linha)</label><textarea id="locTermos" rows="5">${escH(LOC.termos.join("\n"))}</textarea>`
-    + ul("Fatos relevantes", e.fatos) + ul("Pontos de atenção", e.pontos) + ul("Informações que faltam", e.faltam) + e.avisos.map(a => '<div class="aviso">' + escH(a) + "</div>").join("") + "</div>";
-}
-function locE1Ligar(){
-  const r = $("locE1Res");
-  if ($("locTermos")) $("locTermos").onchange = e => { LOC.termos = e.target.value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 25); locMostrar(); };
-  if ($("locE1UsarAtiv")) $("locE1UsarAtiv").onclick = () => { selecionarAtividade(LOC.e1.ativ); locMostrar(); };
-  r.querySelectorAll("button[data-add]").forEach(b => b.onclick = () => { if (!vari) selecionarAtividade(b.dataset.add); else adicionarExtra(b.dataset.add); b.remove(); });
-  if ($("locE1Incisos")) $("locE1Incisos").onclick = () => { LOC.e1.incisos.forEach(i => { const k = ROMANOS.indexOf(i); if (k >= 0) $("inc" + k).checked = true; }); render(); locMsg("Incisos marcados no parecer."); };
-}
 /* ---------- aba Análise Inteligente: conversa com o motor AICI (Python) ---------- */
 const AI = {cid: null, an: null, minuta: null, cats: null};
 try { $("aiUrl").value = localStorage.getItem("aiciUrl") || "http://127.0.0.1:8765"; } catch(e){ $("aiUrl").value = "http://127.0.0.1:8765"; }
@@ -2745,6 +2843,7 @@ function aiAplicar(){
   else if (s.cargo){ $("cargoSel").value = "outro"; $("cargoTxt").value = s.cargo; }
   $("cargoSel").onchange();
   $("genero").value = /auditora|servidora|tributaria/.test(c) ? "f" : "m";
+  limparFicha();
   for (let i = 1; i <= 9; i++) $("q" + i).value = (f.respostas && f.respostas[i]) || "";
   selecionarAtividade(ativ);
   const m = MODELOS.find(x => x.id === ativ);

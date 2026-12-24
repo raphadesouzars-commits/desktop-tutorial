@@ -39,13 +39,17 @@ const MOTIVO = {base: "", lista: []};
 // sinais de enumeração: avisa mesmo quando a outra atividade não é reconhecida
 const RE_VARIAS = /\b(duas|dois|tres|quatro) (coisas|atividades|pedidos|consultas|situacoes)\b|\ba (segunda|terceira) (e|consiste|seria|atividade)\b|\boutra (coisa|atividade|duvida)\b|\b(tambem|tb|tbm|alem disso|paralelamente|ao mesmo tempo|por fim),? (eu )?(quero|queria|penso|pretendo|gostaria|desejo|me chamaram|fui convidad[oa]|obtive|passei|uma? \w+ .{0,60}quer)\b|[.;] e (uma? |tb |tambem )/;
 function variasNoTexto(texto){ return extrairItens(texto).length < 2 && partes().length < 2 && RE_VARIAS.test(norm(texto).replace(/\s+/g, " ")); }
+function orientaParticulares(t){
+  const m = t.match(/pagar menos (imposto|tribut)\w*|(escritorio|banca|consultoria|empresa) de (advocacia|contabilidade|consultoria|auditoria) tribut\w*|o que (a|o) (receita|fisco) (\w+ )?(olh|verific|fiscaliz|observ|busc|analis)\w*|(vencer|ganhar) (uma? )?(licitac|pregao|pregoes)\w*|(evitar|escapar d[ae]|se preparar para) .{0,20}(fiscalizac|autuac|malha)\w*/);
+  return m ? `O pedido envolve orientar particulares em matéria de atuação do órgão (“${m[0].slice(0, 50)}”). Avalie os incisos I, III e IV do art. 5º.` : "";
+}
 function riscos(texto, id){
+  const daFicha = fichaDe(texto); if (daFicha) return riscosFicha(daFicha, id);
   // "a) sim ... b) não": usa só a parte da resposta que trata do item
   const it = extrairItens($("q2").value), k = it.findIndex(i => i.rot === texto), parte = i => { const s = $("q" + i).value, p = k >= 0 && it.length >= 2 ? extrairItens(s.replace(/([a-z]\)\s*)(n[ãa]o|sim|nenhum\w*)(?=\s*[;.,\n]|\s+[a-z]\)|$)/gi, "$1$2 (resposta curta)")) : [], x = p.find(o => o.letra === it[k].letra); return x ? x.rot : s; };
   const l = [], leves = [], t = soPretensao(texto), f = semNegacao($("q6").value), v4 = parte(4), v = norm(v4), v8 = parte(8), q8 = norm(v8), sim = x => /^\s*[“"]?sim\b/i.test(x);
   for (const x of JR.t){ if (x.exceto.includes(id)) continue; const a = t.match(x.a), b = f.match(x.f); if (a && b) l.push(`A atividade (“${a[0].trim().slice(0, 40)}”) e a função atual (“${b[0].trim().slice(0, 40)}”) tratam do mesmo assunto: ${x.nome}. Avalie os incisos I, II e III do art. 5º.`); }
-  const trib = t.match(/pagar menos (imposto|tribut)\w*|(escritorio|banca|consultoria|empresa) de (advocacia|contabilidade|consultoria|auditoria) tribut\w*|o que (a|o) (receita|fisco) (\w+ )?(olh|verific|fiscaliz|observ|busc|analis)\w*|(vencer|ganhar) (uma? )?(licitac|pregao|pregoes)\w*|(evitar|escapar d[ae]|se preparar para) .{0,20}(fiscalizac|autuac|malha)\w*/);
-  if (trib) l.push(`O pedido envolve orientar particulares em matéria de atuação do órgão (“${trib[0].slice(0, 50)}”). Avalie os incisos I, III e IV do art. 5º.`);
+  { const o = orientaParticulares(t); if (o) l.push(o); }
   if (sim(v4) || /(unidade|equipe|setor|alfandega|delegacia|regiao|porto|aeroporto) (em )?(que|onde) (eu )?(atuo|trabalho|estou)|(minha|nossa) (unidade|equipe|delegacia|alfandega|regiao)|perante a (receita|rfb|alfandega)|aqui (da|na) (delegacia|receita|alfandega|unidade)/.test(semNegacao(v))) l.push("A pessoa ou empresa com quem o servidor se relacionará tem ligação com a RFB (pergunta 4). Avalie os incisos II e VII.");
   if (sim(v8) && !/\b(mas|porem|contudo|entretanto)\b.{0,60}\b(nao|nenhum)/.test(q8)) leves.push("O servidor declarou poder decisório (pergunta 8). Verifique se ele alcança a pessoa ou empresa do pedido (inciso II).");
   l.leves = leves; return l;
@@ -58,17 +62,19 @@ function juizo(texto, m, v, seguro){
   else if (v.id === "__livre__") lista.push("Nenhuma situação do modelo descreve o caso. Redija os fundamentos e escolha a conclusão.");
   const cargo = $("cargoSel").value, carreira = /^(AFRFB|ATRFB)$/.test(cargo);
   if (seguro && !carreira && cargo && /^(contabilidade|advocacia|pratico)$/.test(m.id) && v.resultado === "conflito" && !/cargo_administrativo/.test(v.id)) lista.push("O modelo se apoia na incompatibilidade prevista para a Carreira Tributária e Aduaneira (Portaria RFB nº 444/2015), e o cargo informado é outro. Confira se o fundamento se aplica.");
+  if (m.id === "comercio" && v.resultado === "outro"){ const e = soPretensao(fichaTexto(texto)).match(/\b(usad[oa]s?|que nao usamos?|artesan\w*|croche\w*|trico|bordad\w*|caseir[oa]s?|por encomenda|eu mesm[oa] (faco|fiz|produzo)|fabricacao propria|producao propria|de vez em quando|eventual\w*)\b/); if (e) lista.push(`O pedido fala em “${e[0]}”: venda eventual, de bens próprios ou de produção pessoal pode não ser exercício do comércio (art. 117, X, da Lei nº 8.112/1990). Avalie habitualidade, escala e estrutura.`); }
   if (JUIZO.sempre[m.id]) lista.push(JUIZO.sempre[m.id]);
   let leves = []; if (v.resultado.startsWith("sem_")){ const r = riscos(texto, m.id); lista.push(...r); leves = r.leves; }   // poder decisório, sozinho, só avisa
   return {res: lista.length ? "pendente" : "", motivos: lista.concat(leves)};
 }
 let AUTO_ATV = false, ATV_SEGURA = true, DECIDIDO = false, juizoSig = "";
+const textoPrincipal = () => { const a = FICHA.u && atv && FICHA.u.ats.find(x => x.cat === atv.id); return a ? a.desc : base(2); };
 function julgarPrincipal(){   // só enquanto a conclusão for do gerador; depois que o parecerista decide, nada muda sozinho
   if (!vari) { MOTIVO.lista = []; return; }
-  const j = juizo($("q2").value, atv, vari, !AUTO_ATV || ATV_SEGURA);
+  const j = juizo(textoPrincipal(), atv, vari, !AUTO_ATV || ATV_SEGURA);
   MOTIVO.lista = j.motivos; if (!DECIDIDO) resPrincipal = j.res;
 }
-const sigItens = () => $("q2").value + "|" + (vari ? vari.id : "") + "|" + [4, 6, 8].map(i => $("q" + i).value).join("|") + $("cargoSel").value;
+const sigItens = () => $("q2").value + "|" + (vari ? vari.id : "") + "|" + [4, 6, 8].map(i => $("q" + i).value).join("|") + $("cargoSel").value + (FICHA.u ? JSON.stringify(FICHA.u.ats) + JSON.stringify(FICHA.u.func) : "");
 const sigJuizo = () => sigItens() + (atv ? atv.id : "");
 function rejulgar(){
   const sig = sigJuizo();
@@ -84,10 +90,15 @@ function decidir(r){
 }
 /* qual situação usar quando a atividade tem regra própria (contabilidade, gerência, procuração...) */
 function situacaoVedada(id, texto){
-  const t = soPretensao(texto), carreira = /^(AFRFB|ATRFB)$/.test($("cargoSel").value) || !$("cargoSel").value;
+  const t = soPretensao(fichaTexto(texto)), carreira = /^(AFRFB|ATRFB)$/.test($("cargoSel").value) || !$("cargoSel").value;
   const r = JR.v.find(v => v.a === id && (!v.cargo || carreira) && (!v.re || v.re.test(t))); return r ? r.v : "";
 }
 function reconhecer(texto){
+  const f = fichaDe(texto);
+  if (f){   // a atividade foi identificada pelo Copilot e conferida pelo parecerista; sem tipo na ficha, nada é presumido
+    if (f.cat === "vaga") return {id: "generico/informacoes_insuficientes", seguro: true};
+    if (!f.cat) return null; const v = situacaoVedada(f.cat, texto); return {id: f.cat + (v ? "/" + v : ""), seguro: true};
+  }
   if (/\b(uns|umas|alguns|algumas|certos|outros|diversos) (servicos?|trabalhos?|bicos?|atividades?)\b|(nao sei|a definir|ainda vou ver) (qual|o que|que tipo)/.test(norm(texto)) && !nucleos(texto).length) return {id: "generico/informacoes_insuficientes", seguro: true};
   const n = nucleos(texto); if (!n.length) return null;
   const v = situacaoVedada(n[0].id, texto); return {id: n[0].id + (v ? "/" + v : ""), seguro: true, n};
@@ -96,8 +107,8 @@ function desenharJuizo(){
   const box = $("juizoBox"); if (!box) return; let h = "";
   if (CASO.trat === "?") h += `<div class="juizo leve"><b>Confirme o tratamento</b><p>O formulário não deixa claro como tratar a pessoa no parecer.</p><button type="button" class="sec mini" data-g="m">o servidor</button> <button type="button" class="sec mini" data-g="f">a servidora</button></div>`;
   if (vari){
-    const outras = outrasNoTexto($("q2").value, partes().map(p => p.a.id));
-    if (!outras.length && variasNoTexto($("q2").value)) h += `<div class="juizo"><b>O texto parece tratar de mais de uma atividade</b><p>O gerador não identificou as demais. Leia a pergunta 2 e, se for o caso, use “Adicionar outra atividade ao mesmo parecer”.</p></div>`;
+    const outras = FICHA.u ? [] : outrasNoTexto($("q2").value, partes().map(p => p.a.id));
+    if (!FICHA.u && !outras.length && variasNoTexto($("q2").value)) h += `<div class="juizo"><b>O texto parece tratar de mais de uma atividade</b><p>O gerador não identificou as demais. Leia a pergunta 2 e, se for o caso, use “Adicionar outra atividade ao mesmo parecer”.</p></div>`;
     if (outras.length) h += `<div class="juizo"><b>O texto parece tratar de mais de uma atividade</b><p>O parecer só trata do que estiver incluído.</p>${outras.map(id => `<button type="button" class="sec mini" data-inc="${id}">＋ incluir ${escH(MODELOS.find(m => m.id === id).nome)}</button>`).join(" ")}</div>`;
     if (!porItemAtivo() && MOTIVO.lista.length){
       const pend = resPrincipal === "pendente", mod = (RES_ROT[vari.resultado] || "").replace(/ \(.*/, "").toLowerCase();

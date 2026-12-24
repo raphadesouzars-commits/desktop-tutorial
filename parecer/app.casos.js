@@ -1,6 +1,6 @@
 /* ========== versão 2: casos guardados, desfazer, campos pendentes, edição na prévia, favoritos e tempos ==========
    Tudo fica no localStorage deste navegador, com o prefixo "aici2:"; nada é enviado. */
-const VERSAO = {n: "2.2", data: "24/12/2026"};
+const VERSAO = {n: "2.3", data: "24/12/2026"};
 const PRE = "aici2:", DIA = 86400000;
 const guarda = {   // o localStorage pode faltar (navegação privada, política da máquina, espaço cheio)
   ler(k, padrao){ try { const s = localStorage.getItem(PRE + k); return s === null ? padrao : JSON.parse(s); } catch(e){ return padrao; } },
@@ -35,7 +35,7 @@ function capturar(){
   const v = {}, c = {}; E_VAL.forEach(id => v[id] = $(id).value); E_CHK.forEach(id => c[id] = $(id).checked);
   return {v, c, atv: atv ? atv.id : "", vari: vari ? vari.id : "", res: resPrincipal, dec: DECIDIDO, auto: AUTO_ATV, seg: ATV_SEGURA, rot: rotPrincipal, extras: extras.map(e => ({a: e.a.id, v: e.v.id, res: e.res, rot: e.rot})),
     campos: {...valoresCampos}, opc: {...valoresOpc}, citados: [...citados].sort(), itens: itensPedido.map(i => ({...i})), porItem: $("porItem") ? $("porItem").checked : true,
-    ementa: ementaEditada ? $("ementaTxt").value : null, ementaDe, ed: [...EDICOES], fund: fundExterno, e1: LOC.e1, termos: LOC.termos, aplicado: LOC.aplicado, info: $("arqInfo").innerHTML};
+    ementa: ementaEditada ? $("ementaTxt").value : null, ementaDe, ed: [...EDICOES], fund: fundExterno, ficha: FICHA.d ? {d: FICHA.d, u: FICHA.u} : null, termos: LOC.termos, aplicado: LOC.aplicado, info: $("arqInfo").innerHTML};
 }
 function aplicarEstado(e, mesmoCaso){
   restaurando = true;
@@ -48,7 +48,7 @@ function aplicarEstado0(e, mesmoCaso){
   for (const [o, n] of [[valoresCampos, e.campos], [valoresOpc, e.opc]]){ for (const k in o) delete o[k]; Object.assign(o, n || {}); }
   citados.clear(); (e.citados || []).forEach(n => citados.add(n));
   EDICOES.clear(); (e.ed || []).forEach(([k, x]) => EDICOES.set(k, x));
-  if (!mesmoCaso) limparCopilot(); fundExterno = e.fund || null; LOC.e1 = e.e1 || null; LOC.termos = e.termos || []; LOC.aplicado = e.aplicado || null;
+  if (!mesmoCaso) limparCopilot(); fundExterno = e.fund || null; FICHA.d = e.ficha ? e.ficha.d : null; FICHA.u = e.ficha ? e.ficha.u : null; LOC.termos = e.termos || []; LOC.aplicado = e.aplicado || null;
   atv = MODELOS.find(m => m.id === e.atv) || null; vari = atv ? atv.variantes.find(v => v.id === e.vari) || atv.variantes[0] : null; verTodasVar = false;
   if (e.vari && (!vari || vari.id !== e.vari)) toast("A situação usada neste caso não existe mais nesta versão; confira a escolha.");
   resPrincipal = e.res || ""; rotPrincipal = e.rot || null;
@@ -62,7 +62,7 @@ function aplicarEstado0(e, mesmoCaso){
   $("arqInfo").innerHTML = e.info || "";
   if (atv) melhorVariante(atv);
   $("descAtv").textContent = atv ? atv.descricao : ""; $("varBox").style.display = atv ? "" : "none"; $("trocarBox").open = !atv; $("servBox").open = !$("nome").value.trim();
-  listarAtividades(); desenharSugestoes(); desenharVariantes(); montarOvr(); if ($("ovrSel")) $("ovrSel").value = resPrincipal; montarExtras(); montarCampos(); locMostrar(); avisos(); render();
+  desenharFicha(); $("fichaDica").innerHTML = ""; listarAtividades(); desenharSugestoes(); desenharVariantes(); montarOvr(); if ($("ovrSel")) $("ovrSel").value = resPrincipal; montarExtras(); montarCampos(); locMostrar(); avisos(); render();
 }
 
 /* ---------- guardar e reabrir ---------- */

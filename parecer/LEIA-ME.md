@@ -5,6 +5,7 @@ O arquivo `gerador-parecer-conflito-v2.html` (na raiz) é montado a partir desta
 
 - `app.src.html` – tela, prévia e geração do Word
 - `app.casos.js` – casos guardados, desfazer, quadro "Falta preencher", edição na prévia, favoritos e tempos
+- `app.ficha.js` – ficha do pedido preparada com o Copilot antes da análise
 - `app.juizo.js` e `juizo.json` – o que o gerador presume e o que deixa para o parecerista (regras editadas em `gerar_juizo.py`)
 - `novos_modelos.py` – gera os modelos de redação nova, sem parecer da COGER de referência (**a validar pela COGER**)
 - `situacoes_tracos.json` – expressões que indicam cada situação específica
@@ -40,7 +41,15 @@ Pedido vago recebe a conclusão "Faltam informações". As regras são sinais de
 
 Para mudar uma regra: edite `gerar_juizo.py` e rode `python3 parecer/gerar_juizo.py && python3 parecer/build.py`.
 
-## Apoio do Copilot Chat (versão 2.2)
+## Ficha do pedido, antes da análise (versão 2.3)
+
+`app.ficha.js`. O Copilot separa atividades, papel, para quem, relação com a RFB, função atual e assuntos; não opina sobre conflito.
+O parecerista confere e clica em "Usar na análise". A partir daí, `base()` e `itensDoPedido()` entregam a ficha às regras, e o
+relatório continua com as respostas originais. Cada fato traz um trecho do pedido, que o gerador procura no formulário.
+Há dois prompts: com o texto do pedido ou para anexar o arquivo no Copilot (formulário digitalizado), que devolve também as respostas.
+O pedido segue com os dados do servidor: usar só o Copilot Chat corporativo.
+
+## Revisão com o Copilot Chat, depois da análise (versão 2.2)
 
 O texto do modelo não é substituído. O prompt leva o caso, o art. 5º inteiro, o modelo (parágrafos inteiros, até o limite) e
 precedentes, se couberem. O Copilot devolve até três parágrafos sobre o caso concreto e uma lista de pontos de revisão.
