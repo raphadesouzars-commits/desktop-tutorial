@@ -117,6 +117,7 @@ function desenharJuizo(){
         + (pend ? `<div class="bts">${vari.id === "__livre__" ? `<button type="button" class="sec mini" data-r="sem_conflito_ressalvas">Sem conflito, com ressalvas</button>` : `<button type="button" class="sec mini" data-r="${vari.resultado}">Manter a do modelo: ${escH(mod)}</button>`} ${vari.resultado === "conflito" ? "" : '<button type="button" class="sec mini" data-r="conflito">Há conflito</button> '}<button type="button" class="sec mini" data-r="complementar">Pedir complementação</button></div>` : "") + "</div>";
     }
   }
+  if (vari && !porItemAtivo() && resPrincipal === "pendente") h += htmlLogica(logica(textoPrincipal()), "p");
   if (box.innerHTML_ === h) return; box.innerHTML_ = h; box.innerHTML = h;
   box.querySelectorAll("[data-r]").forEach(b => b.onclick = () => decidir(b.dataset.r));
   box.querySelectorAll("[data-inc]").forEach(b => b.onclick = () => { adicionarExtra(b.dataset.inc, situacaoVedada(b.dataset.inc, $("q2").value) || undefined); desenharSugestoes(); });

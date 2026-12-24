@@ -102,7 +102,7 @@ details>summary{color:var(--navy-900)}
 .aviso{border:1px solid #f0d9a8}
 .juizo{border:1px solid #c0392b;border-left-width:5px;background:#fdf1ef;color:#5b1a12;border-radius:6px;padding:9px 11px;margin-top:10px;font-size:13px}
 .fat{border-top:1px solid #d9dfe8;margin-top:10px;padding-top:4px}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}@media(max-width:600px){.tri{grid-template-columns:1fr}}
-.juizo.leve{border-color:#d8a72b;background:#fff9e8;color:#5a4300}.juizo ul{margin:5px 0 7px 18px;padding:0}.juizo p{margin:4px 0 6px}.juizo button{margin:2px 0}
+.logica{border:1px solid #c9d2e0;border-left:5px solid #2c4a7c;background:#f5f8fd;color:#1d2a44;border-radius:6px;padding:9px 11px;margin-top:10px;font-size:13px}.logica ul{margin:5px 0 7px 18px;padding:0}.logica p{margin:5px 0}.juizo.leve{border-color:#d8a72b;background:#fff9e8;color:#5a4300}.juizo ul{margin:5px 0 7px 18px;padding:0}.juizo p{margin:4px 0 6px}.juizo button{margin:2px 0}
 .pchip{color:var(--navy-700)}
 .actions{background:var(--bg)}
 #paneAI{max-width:1500px;margin:0 auto;padding:18px}
@@ -542,7 +542,7 @@ function efetiva(p){
     sem_conflito:`Ante o exposto, nos limites das informações prestadas, conclui-se que o exercício da atividade de ${p.rot} não configura conflito de interesses, nos termos da Lei nº 12.813, de 2013, podendo ser autorizado.`,
     sem_conflito_ressalvas:`Ante o exposto, nos limites das informações prestadas, conclui-se que o exercício da atividade de ${p.rot} não configura conflito de interesses, desde que observadas as ressalvas e os deveres acima expostos, podendo ser autorizado nessa condição.`,
     conflito:`Ante o exposto, conclui-se que o exercício da atividade de ${p.rot} configura situação de conflito de interesses, nos termos da Lei nº 12.813, de 2013, razão pela qual não se recomenda a autorização.`,
-    outro:`Ante o exposto, o exercício da atividade de ${p.rot} não pode ser autorizado nos termos pretendidos, em razão de ${falta("fundamento do impedimento")}.`,
+    outro:`Ante o exposto, o exercício da atividade de ${p.rot} não pode ser autorizado nos termos pretendidos, em razão de ${motivoLogica() || falta("fundamento do impedimento")}.`,
     complementar:`Ante o exposto, as informações prestadas não permitem concluir sobre o exercício da atividade de ${p.rot}, razão pela qual se propõe o retorno do processo para que {{g:o servidor|a servidora}} esclareça ${falta("informações a complementar")}. Até nova manifestação, a atividade não está autorizada.`,
     pendente: falta("conclusão da análise")};
   const corpo = v.corpo.slice(); let ic = -1; corpo.forEach((b, i) => { if (b.t === "p") ic = i; });
@@ -929,6 +929,7 @@ function conferir(B, d){
     if (itensPedido.some(i => i.res === "outro" && !i.motivo.trim())) A.push("Há atividade com conclusão de impedimento sem o fundamento: preencha o campo do item.");
     if (itensPedido.some(i => i.res === "nao_tratada")) A.push("Há atividade marcada como não analisada neste parecer: confira se o encaminhamento prevê o pedido próprio para ela.");
   }
+  if (daLogica().length) A.push("O parecer tem fundamentos redigidos pela lógica do caso, sem antecedente da Coger: leia e revise antes de assinar.");
   if (doCopilot().length){
     A.push(`O parecer tem ${doCopilot().length} parágrafo(s) sugerido(s) pelo Copilot Chat: leia e revise antes de assinar.`);
     if (LOC.aplicado && LOC.aplicado.sig && LOC.aplicado.sig !== sigCopilot()) A.push("O caso, a situação ou a conclusão mudou depois da resposta do Copilot: confira se os parágrafos marcados ainda servem ou gere outro prompt.");
@@ -1154,7 +1155,7 @@ function montarItens(){
   $("porItem").onchange = () => { ajustarPadroes(); montarOvr(); montarExtras(); render(); };
   box.querySelectorAll(".extra").forEach(d => {
     const it = itensPedido[+d.dataset.i], sel = d.querySelector('[data-k="res"]'), mot = d.querySelector('[data-k="motivo"]');
-    d.dataset.letra = it.letra;
+    d.dataset.letra = it.letra; if (!it.res) d.insertAdjacentHTML("beforeend", htmlLogica(logica(it.rot), +d.dataset.i));
     sel.onchange = () => { it.res = sel.value; it.manual = true; mot.style.display = it.res === "outro" ? "" : "none"; ajustarPadroes(); render(); };
     const inc = d.querySelector("[data-inc]"); if (inc) inc.onclick = () => { const [a, v] = it.outra.split("/"); adicionarExtra(a, v); montarItens(); };
     mot.oninput = () => { it.motivo = mot.value; it.manual = true; render(); };
@@ -1336,7 +1337,7 @@ function blocos(){
     for (const b of corpo){
       if (b.t === "p" && b.x === "{{fundamentos}}"){   // situação em branco: o texto digitado vira um parágrafo por linha
         const tx = (valoresCampos.fundamentos || "").split("\n").map(l => l.trim()).filter(Boolean);
-        if (!tx.length){ if (!doCopilot().length) fund.push({t: "p", x: falta("fundamentos da análise")}); } else tx.forEach(l => fund.push({t: "p", x: lit(l), campo: "fundamentos"}));
+        if (!tx.length){ if (!doCopilot().length && !daLogica().length) fund.push({t: "p", x: falta("fundamentos da análise")}); } else tx.forEach(l => fund.push({t: "p", x: lit(l), campo: "fundamentos"}));
         continue;
       }
       // com várias atividades, fundamentos idênticos (mesma lei, mesma citação) entram uma vez só
@@ -1346,6 +1347,8 @@ function blocos(){
     if (conc){ const x = preencher(conc.x, d), k = chave("c", x); if (!jaDito.has(k)){ jaDito.add(k); concs.push({x, id: `c/${pt.a.id}/${pt.v.id}/${pt.v.resultado}`}); } }
   }
   PARTE = null;
+  { const pl = daLogica(); if (pl.length){ let pos = fund.length; if (PS.length === 1) for (let i = fund.length - 1; i >= 0; i--) if (fund[i].t === "p" && /compete registrar que a presente resposta/.test(fund[i].x)){ pos = i; break; }
+    fund.splice(pos, 0, ...pl.map((x, k) => ({t: "p", id: "lg/" + k + "/" + norm(x).slice(0, 60), x: preencher(x, d)}))); } }
   if (doCopilot().length){   // complemento sobre o caso concreto: depois do modelo e antes do fecho "compete registrar"
     let pos = fund.length; if (PS.length === 1) for (let i = fund.length - 1; i >= 0; i--) if (fund[i].t === "p" && /compete registrar que a presente resposta/.test(fund[i].x)){ pos = i; break; }
     fund.splice(pos, 0, ...doCopilot().map(p => ({t: "p", id: "x/" + p.k, x: p.x.replace(/\[SERVIDOR\]/g, d.nome || falta("nome do servidor")).replace(/\[MATRÍCULA\]/g, d.matricula || falta("matrícula"))})));
@@ -1708,6 +1711,7 @@ $("btnLimpar").onclick = () => novaAnalise();
 
 /*__APP_JUIZO__*/
 /*__APP_FICHA__*/
+/*__APP_LOGICA__*/
 /*__APP_CASOS__*/
 
 /* ---------- início ---------- */
