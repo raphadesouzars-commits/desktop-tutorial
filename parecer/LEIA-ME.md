@@ -6,6 +6,7 @@ O arquivo `gerador-parecer-conflito-v2.html` (na raiz) é montado a partir desta
 - `app.src.html` – tela, prévia e geração do Word
 - `app.casos.js` – casos guardados, desfazer, quadro "Falta preencher", edição na prévia, favoritos e tempos
 - `app.ficha.js` – ficha do pedido preparada com o Copilot antes da análise
+- `app.logica.js` – lógica para casos sem antecedente e decisões da CGU para outros órgãos
 - `app.juizo.js` e `juizo.json` – o que o gerador presume e o que deixa para o parecerista (regras editadas em `gerar_juizo.py`)
 - `novos_modelos.py` – gera os modelos de redação nova, sem parecer da COGER de referência (**a validar pela COGER**)
 - `situacoes_tracos.json` – expressões que indicam cada situação específica
@@ -40,6 +41,25 @@ Também há aviso para mais de uma atividade em texto corrido e pergunta sobre o
 Pedido vago recebe a conclusão "Faltam informações". As regras são sinais de texto: não substituem a leitura do caso.
 
 Para mudar uma regra: edite `gerar_juizo.py` e rode `python3 parecer/gerar_juizo.py && python3 parecer/build.py`.
+
+## Lógica para casos sem antecedente (versão 2.4)
+
+`app.logica.js`. Quando nenhum modelo decide, o gerador cruza a natureza do trabalho, a matéria da Receita, quem paga e a função exercida.
+
+- **Origem:** leitura de 472 casos públicos da CGU com o resultado à vista (58 da Receita), da Lei 12.813, da Lei 8.112 e do Manual da CGU.
+- **Regra central:** nega-se quando o risco está no núcleo da atividade; ressalva-se quando a parte que toca o órgão pode ser retirada.
+- **Proposta ou hipóteses:** só propõe conclusão com base firme. Fato desconhecido que mudaria o resultado impede propor autorização; sem a ficha, autorização nunca é proposta.
+- **No parecer:** nada entra sem o clique em "Usar no parecer". Os parágrafos saem sozinhos se a conclusão daquela atividade mudar.
+- **Casos parecidos:** `precedentes_outros.json.gz` traz 2.088 decisões da CGU para outros órgãos (`atualizar_precedentes.py` refaz o arquivo). Só carrega quando a lista é aberta.
+
+Medição em provas não vistas durante o ajuste (dezembro de 2026):
+
+| Prova | Resultado |
+|---|---|
+| 49 casos reais da Receita decididos pela CGU, só resumo, protótipo da regra | 29 com o resultado exato; nas respostas de confiança alta, 26 de 35 |
+| 40 consultas incomuns (54 atividades), com ficha, gabarito escrito por IA | 29 certas sem a lógica; 41 com ela, em 47 respondidas |
+
+As falhas vistas nessas provas foram corrigidas depois; os números são os de antes da correção.
 
 ## Ficha do pedido, antes da análise (versão 2.3)
 

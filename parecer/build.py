@@ -43,6 +43,7 @@ def main():
     html = (AQUI / "app.src.html").read_text(encoding="utf8")
     html = html.replace("/*__APP_FICHA__*/", (AQUI / "app.ficha.js").read_text(encoding="utf8"))
     html = html.replace("/*__APP_LOGICA__*/", (AQUI / "app.logica.js").read_text(encoding="utf8"))
+    html = html.replace("/*__CGU_OUTROS__*/", base64.b64encode((AQUI / "precedentes_outros.json.gz").read_bytes()).decode())
     html = html.replace("/*__APP_JUIZO__*/", (AQUI / "app.juizo.js").read_text(encoding="utf8").replace('/*__JUIZO__*/{"nucleo":{},"sempre":{},"vedadas":[],"temas":[]}', json.dumps(json.loads((AQUI / "juizo.json").read_text(encoding="utf8")), ensure_ascii=False, separators=(",", ":"))))
     html = html.replace("/*__APP_CASOS__*/", (AQUI / "app.casos.js").read_text(encoding="utf8"))
     tracos = {k: v for k, v in json.loads((AQUI / "situacoes_tracos.json").read_text(encoding="utf8")).items() if k[0] != "_"}

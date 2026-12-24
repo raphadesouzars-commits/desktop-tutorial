@@ -230,6 +230,28 @@ teste("2ª rodada: edição que sai da tela é avisada; Word e desfazer", async 
 teste("2ª rodada: formulário sem numeração com frase parecida com pergunta", async b => {
   const p = await abrir(b); await enviar(p, arq(fs.readFileSync(CONSULTA, "utf8").replace(/^\d+ - /gm, "").replace("com remuneração.", "com remuneração.\nQuais atividades posso exercer é a dúvida."))); assert.match(await p.inputValue("#q3"), /professora horista/); assert.match(await p.inputValue("#q2"), /é a dúvida/); assert.equal(await p.inputValue("#q6"), "Fiscalização de pessoas jurídicas."); return p; });
 
+/* ---------- lógica para casos sem antecedente ---------- */
+const fichaJ = ats => JSON.stringify({servidor: {}, atividades: ats.map(a => Object.assign({categoria: "nenhuma", papel: "autônomo", para_quem: "clientes", relacao_com_rfb: "nao", perante_orgao_publico: "nao", decide_sobre_essa_pessoa: "nao", assuntos: [], trecho: "x"}, a)), funcao: {descricao: "Conferência de cargas no porto", assuntos: ["comércio exterior e aduana"], trecho: "x"}, faltam: [], ignorar: [], termos_busca: []});
+const comFicha = async (p, q, ats) => { await enviar(p); await q2(p, q); await p.evaluate(j => { fichaBox.open = true; fichaResp.value = j; fichaLer.click(); fichaUsar.click(); }, fichaJ(ats)); };
+teste("lógica: propõe conflito com fundamentos, só depois do clique, e some se a conclusão mudar", async b => {
+  const p = await abrir(b); await comFicha(p, "Mergulhar para limpar cascos de navios no porto.", [{descricao: "Limpar cascos de navios no porto", para_quem: "agências de navegação", relacao_com_rfb: "sim", decide_sobre_essa_pessoa: "sim", assuntos: ["comércio exterior e aduana"]}]);
+  assert.match(await p.textContent("#juizoBox"), /proposta: há conflito/); let t = await texto(p); assert(!/núcleo da atividade/.test(t)); await p.locator('#juizoBox [data-log][data-res="conflito"]').first().click(); t = await texto(p);
+  assert.match(t, /comércio exterior e portos/); assert.match(t, /núcleo da atividade/); assert.match(t, /configura situação de conflito/); assert.match(t, /art\. 5º, I, II, III/); assert(!/\{\{|undefined/.test(t)); assert.match(await p.textContent("#conf"), /sem antecedente da Coger/);
+  const e = await p.evaluate(() => capturar()); assert.equal(e.logica.length, 1); await p.evaluate(() => { resPrincipal = "sem_conflito_ressalvas"; render(); }); assert(!/núcleo da atividade/.test(await texto(p))); return p; });
+teste("lógica: sem saber quem contrata, não propõe autorização; cargo e bens da repartição são impedimento", async b => {
+  const p = await abrir(b); const L = async (q, a) => { await comFicha(p, q, [a]); return p.evaluate(() => { const l = logica(textoPrincipal()); return {r: l.H.map(h => h.res), forte: l.forte, falta: l.falta.length}; }); };
+  let r = await L("Tocar sinos em cerimônias.", {descricao: "Tocar sinos em cerimônias", relacao_com_rfb: "nao_informado"}); assert.equal(r.forte, false); assert(r.falta > 0 && r.r.includes("conflito"));
+  r = await L("Tocar sinos em cerimônias.", {descricao: "Tocar sinos em cerimônias"}); assert.deepEqual([r.r[0], r.forte], ["sem_conflito_ressalvas", true]);
+  r = await L("Ser conselheira tutelar.", {descricao: "Exercer mandato de conselheira tutelar"}); assert.equal(r.r[0], "outro");
+  r = await L("Usar o processamento ocioso.", {descricao: "Alugar o processamento ocioso dos computadores da Receita"}); assert.equal(r.r[0], "outro");
+  r = await L("Emprestar dinheiro.", {descricao: "Emprestar dinheiro próprio a juros a conhecidos"}); assert.equal(r.r[0], "outro"); assert.equal(r.forte, false); return p; });
+teste("lógica: várias atividades, cada uma com a sua análise; casos parecidos da CGU podem ser citados e reabertos", async b => {
+  const p = await abrir(b); await comFicha(p, "a) prestar consultoria em investimentos;\nb) tocar sinos em cerimônias.", [{descricao: "Prestar consultoria em investimentos a famílias"}, {descricao: "Tocar sinos em cerimônias"}]);
+  const it = p.locator('#itensLista [data-letra="a"] .logica'); if (await it.count()) await it.locator('[data-res="conflito"]').first().click(); else await p.evaluate(() => usarLogica("0", "conflito")); assert.equal(await p.evaluate(() => itensPedido[0].res), "conflito"); assert.match(await texto(p), /investimentos de terceiros/);
+  await comFicha(p, "Tocar sinos.", [{descricao: "Prestar consultoria em segurança de barragens", papel: "engenheiro", para_quem: "mineradoras"}]); if (!await p.locator("details.paral").count()) await p.evaluate(() => { resPrincipal = "pendente"; MOTIVO.lista = []; juizoBox.innerHTML_ = ""; juizoBox.innerHTML = htmlLogica(logica(textoPrincipal()), "p"); });
+  await p.locator("details.paral > summary").first().click(); await p.waitForSelector(".par1"); const cx = p.locator(".par1 [data-cita]").first(), n = await cx.getAttribute("data-cita"); await cx.check(); assert((await texto(p)).includes(n)); const e = await p.evaluate(() => JSON.stringify(capturar()));
+  const p2 = await abrir(b); await p2.evaluate(e => aplicarEstado(JSON.parse(e)), e); assert((await texto(p2)).includes(n)); await p2.context().close(); return p; });
+
 (async () => { const b = await chromium.launch(), fila = testes.filter(([n]) => !process.env.SO || n.includes(process.env.SO)), total = fila.length; let ruins = 0;
   const operario = async () => { for (let t; (t = fila.shift());){ const [n, f] = t; try { const p = await f(b); assert.deepEqual(p.erros, []); console.log("ok   " + n); await p.context().close(); } catch (e){ ruins++; console.log("FALHA " + n + "\n   " + String(e.message).slice(0, 900)); } } };
   await Promise.all([1, 2, 3, 4].map(operario)); await b.close(); console.log(`${ruins} falha(s) em ${total} testes`); process.exit(ruins ? 1 : 0); })();

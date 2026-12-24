@@ -102,7 +102,7 @@ details>summary{color:var(--navy-900)}
 .aviso{border:1px solid #f0d9a8}
 .juizo{border:1px solid #c0392b;border-left-width:5px;background:#fdf1ef;color:#5b1a12;border-radius:6px;padding:9px 11px;margin-top:10px;font-size:13px}
 .fat{border-top:1px solid #d9dfe8;margin-top:10px;padding-top:4px}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}@media(max-width:600px){.tri{grid-template-columns:1fr}}
-.logica{border:1px solid #c9d2e0;border-left:5px solid #2c4a7c;background:#f5f8fd;color:#1d2a44;border-radius:6px;padding:9px 11px;margin-top:10px;font-size:13px}.logica ul{margin:5px 0 7px 18px;padding:0}.logica p{margin:5px 0}.juizo.leve{border-color:#d8a72b;background:#fff9e8;color:#5a4300}.juizo ul{margin:5px 0 7px 18px;padding:0}.juizo p{margin:4px 0 6px}.juizo button{margin:2px 0}
+.logica{border:1px solid #c9d2e0;border-left:5px solid #2c4a7c;background:#f5f8fd;color:#1d2a44;border-radius:6px;padding:9px 11px;margin-top:10px;font-size:13px}.logica ul{margin:5px 0 7px 18px;padding:0}.logica p{margin:5px 0}.par1{border-top:1px solid #d6deea;padding:6px 0}.par1 details p{font-size:12px}.juizo.leve{border-color:#d8a72b;background:#fff9e8;color:#5a4300}.juizo ul{margin:5px 0 7px 18px;padding:0}.juizo p{margin:4px 0 6px}.juizo button{margin:2px 0}
 .pchip{color:var(--navy-700)}
 .actions{background:var(--bg)}
 #paneAI{max-width:1500px;margin:0 auto;padding:18px}
@@ -1291,7 +1291,7 @@ function blocos(){
   const pedido = d.tipo === "pedido", iEm = B.length;
   B.push({k:"em", first:true, x:"Assunto: " + (pedido ? "Pedido de autorização para exercício de atividade privada formulado por meio do SeCI." : (vari.assunto || "Consulta SeCI."))});
   const PS = partes();
-  B.push({k:"em", x: [...new Set(PS.map(pt => preencher(pt.v.ementaTitulo, d).trim()))].join(" ")});
+  B.push({k:"em", x: [...new Set(PS.map(pt => { const t = preencher(pt.v.ementaTitulo, d).trim(); return pt.v.id === "__livre__" ? t.toUpperCase() : t; }))].join(" ")});
   const porItem = porItemAtivo();
   if (porItem && itensPedido.some(i => PS.some(pt => i.res !== pt.v.resultado))) B.push({k:"em", x: ementaItens(d)});   // a ementa do modelo diria outra coisa
   else for (const e of new Set(PS.flatMap(pt => pt.v.ementa.map(e => preencher(e, d))))) B.push({k:"em", x: e});
@@ -1348,7 +1348,7 @@ function blocos(){
   }
   PARTE = null;
   { const pl = daLogica(); if (pl.length){ let pos = fund.length; if (PS.length === 1) for (let i = fund.length - 1; i >= 0; i--) if (fund[i].t === "p" && /compete registrar que a presente resposta/.test(fund[i].x)){ pos = i; break; }
-    fund.splice(pos, 0, ...pl.map((x, k) => ({t: "p", id: "lg/" + k + "/" + norm(x).slice(0, 60), x: preencher(x, d)}))); } }
+    fund.splice(pos, 0, ...pl.map((x, k) => x.cit ? {t: "cit", id: "lg/" + k + "/cit", x: x.cit} : {t: "p", id: "lg/" + k + "/" + norm(x).slice(0, 60), x: preencher(x, d)}).filter(b => b.t === "p" || !fund.some(f => f.t === "cit" && b.x.slice(1).every(l => f.x.some(y => norm(y).slice(0, 60) === norm(l).slice(0, 60)))))); } }
   if (doCopilot().length){   // complemento sobre o caso concreto: depois do modelo e antes do fecho "compete registrar"
     let pos = fund.length; if (PS.length === 1) for (let i = fund.length - 1; i >= 0; i--) if (fund[i].t === "p" && /compete registrar que a presente resposta/.test(fund[i].x)){ pos = i; break; }
     fund.splice(pos, 0, ...doCopilot().map(p => ({t: "p", id: "x/" + p.k, x: p.x.replace(/\[SERVIDOR\]/g, d.nome || falta("nome do servidor")).replace(/\[MATRÍCULA\]/g, d.matricula || falta("matrícula"))})));

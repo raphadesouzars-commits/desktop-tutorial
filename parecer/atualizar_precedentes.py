@@ -8,7 +8,7 @@ Gera:
      (o gerador e o motor os indexam como precedentes; cada caso começa por "Protocolo SeCI nº ...").
 Uso:  python3 parecer/atualizar_precedentes.py [--md /caminho/saida] && python3 parecer/build.py
 """
-import argparse, collections, datetime, json, pathlib, re, time, urllib.request
+import argparse, collections, datetime, gzip, json, pathlib, re, time, urllib.request
 
 API = "https://seci.cgu.gov.br/api/BuscaSeci/Avancada"
 ORGAO_RFB = 77
@@ -75,6 +75,10 @@ def main():
     dados = {"orgao": "RFB", "desde": min(i["d"] for i in rfb), "baixadoEm": hoje.isoformat(), "total_cgu": len(todos),
              "itens": [{k: v for k, v in i.items() if k != "o"} for i in rfb]}
     (AQUI / "precedentes_cgu.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf8")
+    # os demais órgãos vão compactados para o gerador: consulta de casos parecidos quando não há antecedente
+    demais = [[i["n"], i["d"], i["r"], i["o"], i["x"]] for i in todos if i not in rfb and i["r"] and i["r"] != "Perda de Objeto" and len(i["x"]) > 200]
+    (AQUI / "precedentes_outros.json.gz").write_bytes(gzip.compress(json.dumps(demais, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0))
+    print(f"Outros órgãos: {len(demais)} casos em precedentes_outros.json.gz")
     print(f"RFB: {len(rfb)} casos ({dados['desde']} a {rfb[0]['d']}) em precedentes_cgu.json; base total da CGU: {len(todos)}")
     if a.md:
         saida = pathlib.Path(a.md); saida.mkdir(parents=True, exist_ok=True)
